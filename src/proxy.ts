@@ -9,7 +9,16 @@ import { auth } from '@/auth';
    Bypassing it reaches a Server Component/Action that re-checks and refuses. */
 
 /* Reachable without a session. Everything else requires one. */
-const PUBLIC = [/^\/login/, /^\/signup/, /^\/landing/, /^\/how-it-works/, /^\/admin\/login/, /^\/api\/auth/];
+const PUBLIC = [
+  /^\/login/,
+  /^\/signup/,
+  /^\/landing/,
+  /^\/how-it-works/,
+  /^\/admin\/login/,
+  /^\/api\/auth/,
+  /^\/apple-icon/,
+  /\/opengraph-image$/,
+];
 
 export default auth((req) => {
   const { pathname } = req.nextUrl;
