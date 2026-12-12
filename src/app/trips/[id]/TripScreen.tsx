@@ -1,0 +1,329 @@
+'use client';
+
+import { useState, useTransition } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import type { Trip, TripDetail } from '@/lib/types';
+import type { TripStanding } from '@/lib/dal/groups';
+import type { ReviewSetView } from '@/lib/dal/social';
+import type { getTripMeta } from '@/lib/dal/trips';
+import { toggleSaveTrip } from '@/lib/actions/social';
+import { useCamino } from '@/lib/state/store';
+import { routes } from '@/lib/routes';
+import { Photo } from '@/components/ui/Photo';
+import { IconBookmark, IconChevronLeft, IconPlay, IconX } from '@/components/ui/Icon';
+import styles from './TripScreen.module.css';
+
+interface TripScreenProps {
+  trip: Trip;
+  detail: TripDetail | null;
+  meta: Awaited<ReturnType<typeof getTripMeta>>;
+  gallery: string[];
+  reviews: ReviewSetView;
+  standing?: TripStanding;
+  saved?: boolean;
+}
+
+export function TripScreen({
+  trip,
+  detail,
+  meta,
+  gallery,
+  reviews,
+  standing,
+  saved = false,
+}: TripScreenProps) {
+  const router = useRouter();
+  const { showToast } = useCamino();
+  const [, startTransition] = useTransition();
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [optimisticSaved, setOptimisticSaved] = useState<boolean | null>(null);
+
+  const isSaved = optimisticSaved ?? saved;
+  const joined = standing === 'member';
+  const orgName = meta?.orgName ?? 'Camino Partner';
+  const organizerName = meta?.organizerName ?? 'Trip Organizer';
+  const organizerInitials = meta?.organizerInitials ?? 'TO';
+
+  async function onToggleSave() {
+    const next = !isSaved;
+    setOptimisticSaved(next);
+    const res = await toggleSaveTrip({ tripId: trip.id });
+    if (!res.ok) {
+      setOptimisticSaved(null);
+      showToast(res.error);
+      return;
+    }
+    showToast(next ? 'Saved to your trips' : 'Removed from saved');
+    startTransition(() => router.refresh());
+  }
+
+  return (
+    <main className={`st-fade ${styles.main}`}>
+      <button
+        type="button"
+        className="btn btn-ghost"
+        style={{ paddingLeft: 10, marginBottom: 16 }}
+        onClick={() => router.push(routes.discover)}
+      >
+        <IconChevronLeft size={18} /> Back to discover
+      </button>
+
+      <header className={styles.head}>
+        <h1 className={styles.h1}>{trip.name}</h1>
+        <span className={`tag ${trip.tagClass}`}>{trip.kind}</span>
+        <span className="tag tag-outline">{trip.place}</span>
+        <Link
+          href={`${routes.reviews}?trip=${trip.id}`}
+          className="btn btn-ghost"
+          style={{ padding: '6px 12px' }}
+        >
+          <span className={styles.star}>★</span> {reviews.avg} · {reviews.count} reviews
+        </Link>
+        <button
+          type="button"
+          className="btn btn-secondary"
+          style={{ padding: '6px 12px', marginLeft: 'auto' }}
+          onClick={onToggleSave}
+          aria-pressed={isSaved}
+        >
+          <IconBookmark
+            size={15}
+            fill={isSaved ? 'var(--color-accent)' : 'none'}
+            stroke={isSaved ? 'var(--color-accent)' : 'currentColor'}
+          />
+          <span style={{ marginLeft: 6 }}>{isSaved ? 'Saved' : 'Save'}</span>
+        </button>
+      </header>
+
+      <div className={styles.gallery}>
+        <button
+          type="button"
+          className={`washed ${styles.gMain}`}
+          style={{ border: 'none', padding: 0, cursor: 'pointer' }}
+          onClick={() => setLightboxIndex(0)}
+          aria-label="Open trip photo gallery"
+        >
+          <Photo src={gallery[0] ?? trip.img} alt={`${trip.name} — main photo`} />
+        </button>
+        {[1, 2, 3, 4].map((idx) => (
+          <button
+            key={idx}
+            type="button"
+            className={`washed ${styles.gCell}`}
+            style={{ border: 'none', padding: 0, cursor: 'pointer' }}
+            onClick={() => setLightboxIndex(idx)}
+            aria-label={`View photo ${idx + 1}`}
+          >
+            <Photo src={gallery[idx] ?? trip.img} alt="" />
+            {idx === 2 && (
+              <span className={styles.playWrap}>
+                <span className={styles.play}>
+                  <IconPlay size={18} />
+                </span>
+              </span>
+            )}
+            {idx === 4 && <span className={styles.more}>View all</span>}
+          </button>
+        ))}
+      </div>
+
+      {lightboxIndex !== null && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Trip photos"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 300,
+            background: 'rgba(15, 14, 12, 0.85)',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 20,
+          }}
+          onClick={() => setLightboxIndex(null)}
+        >
+          <div
+            style={{ maxWidth: 920, width: '100%', position: 'relative' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="btn btn-secondary"
+              style={{ position: 'absolute', top: 12, right: 12, zIndex: 2 }}
+              onClick={() => setLightboxIndex(null)}
+              aria-label="Close gallery"
+            >
+              <IconX size={18} />
+            </button>
+            <div style={{ borderRadius: 'var(--radius-md)', overflow: 'hidden', maxHeight: '72vh' }}>
+              <Photo
+                src={gallery[lightboxIndex] ?? trip.img}
+                alt={`${trip.name} photo ${lightboxIndex + 1}`}
+              />
+            </div>
+            <div style={{ display: 'flex', gap: 8, justifyContent: 'center', marginTop: 12 }}>
+              {gallery.map((g, i) => (
+                <button
+                  key={`${g}-${i}`}
+                  type="button"
+                  onClick={() => setLightboxIndex(i)}
+                  style={{
+                    width: 64,
+                    height: 48,
+                    padding: 0,
+                    borderRadius: 8,
+                    overflow: 'hidden',
+                    cursor: 'pointer',
+                    border: i === lightboxIndex ? '2px solid var(--color-accent)' : '2px solid transparent',
+                  }}
+                >
+                  <Photo src={g} alt="" />
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className={styles.cols}>
+        <div>
+          <h2 className={styles.h2}>About this trip</h2>
+          <p className={styles.body}>{detail?.about1 ?? trip.blurb}</p>
+          {detail?.about2 && (
+            <p className={styles.body} style={{ marginBottom: 30 }}>
+              {detail.about2}
+            </p>
+          )}
+
+          {detail && detail.itinerary.length > 0 && (
+            <>
+              <h2 className={styles.h2} style={{ marginBottom: 16 }}>
+                Itinerary
+              </h2>
+              <div className={styles.stack}>
+                {detail.itinerary.map((d) => (
+                  <div key={d.day} className={`card ${styles.dayCard}`}>
+                    <span className="tag tag-accent" style={{ whiteSpace: 'nowrap', marginTop: 2 }}>
+                      {d.day}
+                    </span>
+                    <div>
+                      <h3 className={styles.dayTitle}>{d.title}</h3>
+                      <p className={styles.dayBody}>{d.body}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+
+          <div className={styles.reviewHead}>
+            <h2 className={styles.h2} style={{ margin: 0 }}>
+              <span className={styles.star}>★</span>
+              {reviews.avg}
+            </h2>
+            <span style={{ color: 'var(--color-neutral-600)' }}>
+              from {reviews.count} {reviews.count === 1 ? 'traveller' : 'travellers'}
+            </span>
+            <span style={{ flex: 1 }} />
+            <Link
+              href={`${routes.reviews}?trip=${trip.id}`}
+              className="btn btn-ghost"
+              style={{ padding: '6px 12px' }}
+            >
+              Read all reviews →
+            </Link>
+          </div>
+
+          {reviews.items.length === 0 ? (
+            <div className="card" style={{ padding: 20, color: 'var(--color-neutral-600)', fontSize: 14 }}>
+              No published reviews for this trip yet.
+            </div>
+          ) : (
+            <div className={styles.stack}>
+              {reviews.items.slice(0, 2).map((r) => (
+                <article key={r.seed} className={`card ${styles.review}`}>
+                  <div className={styles.reviewTop}>
+                    <span className={styles.reviewAvatar}>{r.initials}</span>
+                    <b style={{ fontSize: 14, flex: 1 }}>{r.who}</b>
+                    <span className={styles.stars} aria-label={`${r.rating} out of 5`}>
+                      {'★'.repeat(r.rating)}
+                    </span>
+                  </div>
+                  <p className={styles.reviewText}>{r.text}</p>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <aside className={styles.aside}>
+          <div className={`card elev-md ${styles.book}`}>
+            <div className={styles.dates}>{detail?.dates ?? 'Dates TBC'}</div>
+            <dl className={styles.facts}>
+              <div className={styles.fact}>
+                <dt>Contribution</dt>
+                <dd>{detail?.cost ?? '—'}</dd>
+              </div>
+              <div className={styles.fact}>
+                <dt>Effort</dt>
+                <dd>{detail?.effort ?? 'Moderate'}</dd>
+              </div>
+              <div className={styles.fact}>
+                <dt>Ages</dt>
+                <dd>{detail?.ages ?? '18+'}</dd>
+              </div>
+              <div className={styles.fact}>
+                <dt>Spots left</dt>
+                <dd>{trip.spots}</dd>
+              </div>
+            </dl>
+
+            {joined ? (
+              <Link href={routes.group(trip.id)} className="btn btn-primary btn-block">
+                You’re in — open group
+              </Link>
+            ) : (
+              <Link
+                href={routes.tripRequest(trip.id)}
+                className="btn btn-primary btn-block"
+              >
+                {standing === 'pending'
+                  ? 'Request pending'
+                  : standing === 'approved'
+                    ? 'Confirm & pay deposit'
+                    : 'Request to join'}
+              </Link>
+            )}
+
+            <p className={styles.note}>An organizer reviews every request within 48h.</p>
+          </div>
+
+          <div className={`card ${styles.organizer}`}>
+            <span className={styles.orgAvatar}>{organizerInitials}</span>
+            <div style={{ flex: 1 }}>
+              <div style={{ fontWeight: 700 }}>{organizerName}</div>
+              <div style={{ fontSize: 13, color: 'var(--color-neutral-600)' }}>
+                {orgName} · Organizer
+              </div>
+            </div>
+            <Link
+              href={
+                meta?.organizerName
+                  ? routes.dm(meta.organizerName)
+                  : routes.messages
+              }
+              className="btn btn-secondary"
+              style={{ padding: '8px 12px' }}
+            >
+              Message
+            </Link>
+          </div>
+        </aside>
+      </div>
+    </main>
+  );
+}

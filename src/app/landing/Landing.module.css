@@ -1,0 +1,277 @@
+.hero {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 48px 28px 20px;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 44px;
+  align-items: center;
+}
+
+.h1 {
+  font-family: var(--font-heading);
+  font-size: 68px;
+  line-height: 0.98;
+  margin: 0 0 20px;
+}
+
+.h2 {
+  font-family: var(--font-heading);
+  font-size: 32px;
+  margin: 0;
+  flex: 1;
+}
+
+.lede {
+  font-size: 19px;
+  line-height: 1.5;
+  color: var(--color-neutral-700);
+  max-width: 40ch;
+  margin: 0 0 28px;
+}
+
+.ctas {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.bigBtn {
+  padding: 13px 26px;
+  font-size: 16px;
+}
+
+.social {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 24px;
+  color: var(--color-neutral-600);
+  font-size: 14px;
+}
+
+.dot1,
+.dot2,
+.dot3 {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 2px solid var(--color-bg);
+}
+
+.dot1 {
+  background: var(--color-accent-200);
+}
+.dot2 {
+  background: var(--color-accent-2-200);
+  margin-left: -10px;
+}
+.dot3 {
+  background: var(--color-neutral-300);
+  margin-left: -10px;
+}
+
+.heroMedia {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+  aspect-ratio: 4 / 3;
+}
+
+/* — features — */
+
+.features {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 56px 28px;
+}
+
+.featureGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.featIconClay,
+.featIconSage {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.featIconClay {
+  background: var(--color-accent-100);
+  color: var(--color-accent-700);
+}
+
+.featIconSage {
+  background: var(--color-accent-2-100);
+  color: var(--color-accent-2-800);
+}
+
+.featTitle {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  margin: 0 0 6px;
+}
+
+.featBody {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-neutral-700);
+  line-height: 1.5;
+}
+
+/* — loved — */
+
+.loved {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 28px 56px;
+}
+
+.tripGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.tripCard {
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.tripLink {
+  color: inherit;
+  display: block;
+}
+.tripLink:hover {
+  color: inherit;
+}
+
+.tripMedia {
+  height: 150px;
+  position: relative;
+}
+
+.tripTag {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+}
+
+.tripName {
+  font-family: var(--font-heading);
+  font-size: 19px;
+  margin: 0;
+  line-height: 1.1;
+}
+
+/* — proof — */
+
+.proof {
+  background: var(--color-accent-2);
+  color: #fff;
+  padding: 56px 0;
+}
+
+.proofInner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  margin-bottom: 36px;
+}
+
+.statN {
+  font-family: var(--font-heading);
+  font-size: 46px;
+  line-height: 1;
+}
+
+.statL {
+  font-size: 14px;
+  opacity: 0.85;
+  margin-top: 4px;
+}
+
+.quotes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.quote {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  margin: 0;
+}
+
+.quoteText {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  line-height: 1.35;
+  margin: 0 0 12px;
+}
+
+/* — closer — */
+
+.closer {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 64px 28px;
+  text-align: center;
+}
+
+.closerH2 {
+  font-family: var(--font-heading);
+  font-size: 40px;
+  margin: 0 0 12px;
+  line-height: 1.05;
+}
+
+.closerCtas {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 760px) {
+  .hero {
+    grid-template-columns: 1fr;
+    padding: 28px 16px 12px;
+  }
+  .h1 {
+    font-size: 40px;
+  }
+  .featureGrid,
+  .tripGrid,
+  .quotes {
+    grid-template-columns: 1fr;
+  }
+  .stats {
+    grid-template-columns: 1fr 1fr;
+  }
+  .closerH2 {
+    font-size: 28px;
+  }
+  .features,
+  .loved {
+    padding-inline: 16px;
+  }
+  .closer {
+    padding: 40px 16px 90px;
+  }
+}

@@ -1,0 +1,395 @@
+/* Layout shared by the group tabs. */
+
+.split {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 20px;
+  align-items: start;
+}
+
+.wide {
+  display: grid;
+  grid-template-columns: 1.4fr 0.8fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.h2 {
+  font-family: var(--font-heading);
+  font-size: 24px;
+  margin: 0 0 16px;
+}
+
+.h3 {
+  font-family: var(--font-heading);
+  font-size: 18px;
+  margin: 0;
+}
+
+.headRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.sticky {
+  position: sticky;
+  top: 88px;
+}
+
+/* — map stops — */
+
+.stop {
+  padding: 14px 16px;
+  cursor: pointer;
+  text-align: left;
+  border: none;
+  font: inherit;
+  color: inherit;
+  display: block;
+  width: 100%;
+}
+.stop:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.stopHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stopNum {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.stopNote {
+  margin: 8px 0 4px;
+  font-size: 13px;
+  color: var(--color-neutral-700);
+  line-height: 1.4;
+}
+
+.stopLink {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-accent-700);
+}
+
+/* — media grid — */
+
+.mediaGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.mediaCell {
+  aspect-ratio: 1;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  position: relative;
+}
+
+.playOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.playDot {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: rgba(32, 30, 29, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+
+/* — details — */
+
+.factGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.memberRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.memberAvatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: var(--color-accent-2-200);
+  color: var(--color-accent-2-800);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+/* — timeline (itinerary / activity) — */
+
+.timeline {
+  position: relative;
+  padding-left: 30px;
+}
+
+.timelineRule {
+  position: absolute;
+  left: 9px;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  background: var(--color-neutral-300);
+}
+
+.timelineDot {
+  position: absolute;
+  left: -30px;
+  top: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  border: 3px solid var(--color-bg);
+}
+
+.dayHead {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 4px;
+  flex-wrap: wrap;
+}
+
+/* — packing — */
+
+.packItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  width: 100%;
+  text-align: left;
+}
+.packItem:hover {
+  background: var(--color-neutral-100);
+}
+
+.box,
+.boxOn {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.box {
+  border: 2px solid var(--color-neutral-300);
+  color: transparent;
+}
+
+.boxOn {
+  background: var(--color-accent-2);
+  border: 2px solid var(--color-accent-2);
+  color: #fff;
+}
+
+.groupLabel {
+  font-weight: 700;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-neutral-600);
+  margin-bottom: 8px;
+}
+
+.docLink {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  color: inherit;
+}
+.docLink:hover {
+  background: var(--color-neutral-100);
+  color: inherit;
+}
+
+.docIcon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: var(--color-accent-100);
+  color: var(--color-accent-700);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+/* — budget — */
+
+.expenseRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--color-neutral-100);
+}
+
+.expenseAvatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background: var(--color-accent-2-200);
+  color: var(--color-accent-2-800);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 12px;
+  flex: none;
+}
+
+.amount {
+  font-family: var(--font-heading);
+  font-size: 17px;
+}
+
+.balanceRow {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+.owed {
+  background: var(--color-accent-100);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  text-align: center;
+}
+
+.owedFig {
+  font-family: var(--font-heading);
+  font-size: 30px;
+  color: var(--color-accent);
+}
+
+/* — activity — */
+
+.actRule {
+  position: absolute;
+  left: 15px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background: var(--color-neutral-200);
+}
+
+.actRow {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.actAvatar {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 999px;
+  background: var(--color-accent-2-200);
+  color: var(--color-accent-2-800);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  border: 3px solid var(--color-bg);
+  position: relative;
+  z-index: 1;
+  margin-left: -1px;
+}
+
+.actCard {
+  flex: 1;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-direction: row;
+}
+
+@media (max-width: 760px) {
+  .split,
+  .wide,
+  .factGrid {
+    grid-template-columns: 1fr;
+  }
+  .mediaGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .sticky {
+    position: static;
+  }
+}
+
+.error {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--color-danger-700);
+  background: var(--color-accent-100);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+}
+
+.mapEmpty {
+  height: 440px;
+  border-radius: var(--radius-md);
+  background: var(--color-neutral-100);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-neutral-600);
+  font-size: 14px;
+}

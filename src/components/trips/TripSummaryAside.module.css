@@ -1,0 +1,41 @@
+.aside {
+  padding: 0;
+  overflow: hidden;
+  position: sticky;
+  top: 88px;
+}
+
+.media {
+  height: 120px;
+}
+
+.body {
+  padding: 18px;
+}
+
+.name {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  line-height: 1.1;
+  margin-bottom: 6px;
+}
+
+.meta {
+  font-size: 13px;
+  color: var(--color-neutral-600);
+  margin-bottom: 14px;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  border-top: 1px solid var(--color-neutral-200);
+  padding-top: 12px;
+}
+
+@media (max-width: 760px) {
+  .aside {
+    position: static;
+  }
+}

@@ -1,0 +1,37 @@
+.on,
+.off {
+  width: 46px;
+  height: 26px;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  position: relative;
+  flex: none;
+  transition: background 0.15s;
+}
+
+.on {
+  background: var(--color-accent-2);
+}
+
+.off {
+  background: var(--color-neutral-300);
+}
+
+.knob {
+  position: absolute;
+  top: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: #fff;
+  transition: left 0.15s;
+}
+
+.on .knob {
+  left: 23px;
+}
+
+.off .knob {
+  left: 3px;
+}

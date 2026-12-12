@@ -1,0 +1,154 @@
+.main {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 24px 28px 80px;
+}
+
+.banner {
+  padding: 0;
+  overflow: hidden;
+  margin-bottom: 22px;
+}
+
+.bannerInner {
+  background: var(--color-accent);
+  color: #fff;
+  padding: 22px 26px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.kicker {
+  font-size: 13px;
+  opacity: 0.85;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.place {
+  font-family: var(--font-heading);
+  font-size: 28px;
+  line-height: 1.05;
+}
+
+.weather {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  background: rgba(255, 255, 255, 0.16);
+  padding: 8px 14px;
+  border-radius: 999px;
+}
+
+.cols {
+  display: grid;
+  grid-template-columns: 1.5fr 0.9fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.h2 {
+  font-family: var(--font-heading);
+  font-size: 24px;
+  margin: 0 0 14px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.slot {
+  padding: 14px 18px;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+}
+
+.time {
+  font-family: var(--font-heading);
+  font-size: 17px;
+  width: 52px;
+  color: var(--color-accent);
+}
+
+.aside {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  position: sticky;
+  top: 88px;
+}
+
+.checkedIn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-accent-2);
+  font-weight: 600;
+}
+
+.faces {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.faceSage,
+.faceClay {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.faceSage {
+  background: var(--color-accent-2-200);
+  color: var(--color-accent-2-800);
+}
+
+.faceClay {
+  background: var(--color-accent-200);
+  color: var(--color-accent-800);
+}
+
+/* Alarm red, matching the SOS screen. */
+.sos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--color-danger-600);
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 14px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sos:hover {
+  background: var(--color-danger-700);
+  color: #fff;
+}
+
+@media (max-width: 760px) {
+  .main {
+    padding: 20px 16px 90px;
+  }
+  .cols {
+    grid-template-columns: 1fr;
+  }
+  .aside {
+    position: static;
+  }
+}

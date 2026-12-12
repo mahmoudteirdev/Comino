@@ -1,0 +1,161 @@
+{
+  "screen": "home",
+  "tab": "chat",
+  "filter": "all",
+  "activeTrip": "turtle",
+  "requested": {},
+  "routeConfirmed": false,
+  "newMsg": "",
+  "newComment": "",
+  "requestSent": false,
+  "requestApproved": false,
+  "checkedIn": false,
+  "obInterests": [],
+  "obAge": "18–30",
+  "obType": "Both",
+  "role": "traveller",
+  "orgUpdate": "",
+  "searchQuery": "",
+  "packChecked": {
+    "p0": true,
+    "p1": true,
+    "p4": true,
+    "p6": true
+  },
+  "loggedIn": true,
+  "toast": "",
+  "dmWith": null,
+  "dmInput": "",
+  "searching": false,
+  "tourOn": false,
+  "tourStep": 0,
+  "tourCaption": "",
+  "exLevel": "continents",
+  "exCont": null,
+  "exCountry": null,
+  "exCity": null,
+  "exPlace": null,
+  "exCat": "All",
+  "exMap": false,
+  "favorites": [],
+  "planner": [],
+  "plannerDays": {},
+  "proposedRoute": [],
+  "consoleMode": "org",
+  "consoleSec": "dash",
+  "wizStep": 0,
+  "modTab": "queue",
+  "anaRange": "30d",
+  "listingStatus": {},
+  "modDone": {},
+  "reviewRating": 5,
+  "reviewText": "",
+  "createStep": 0,
+  "fMaxPrice": 1500,
+  "fEffort": "Any",
+  "notifPrefs": {
+    "requests": true,
+    "messages": true,
+    "route": true,
+    "marketing": false
+  },
+  "dmThreads": {
+    "Marta Alonso": [
+      {
+        "mine": false,
+        "text": "Hi Sam! Great to have you on the team. Any dietary needs I should flag to the station?"
+      },
+      {
+        "mine": true,
+        "text": "None at all — thanks for checking!"
+      }
+    ],
+    "Priya N.": [
+      {
+        "mine": false,
+        "text": "Are you on the Tuesday night patrol too?"
+      }
+    ],
+    "Kofi Otieno": [
+      {
+        "mine": false,
+        "text": "Thanks for considering my request — happy to answer anything!"
+      }
+    ]
+  },
+  "pendingReqs": [
+    {
+      "id": "r1",
+      "name": "Kofi Otieno",
+      "initials": "KO",
+      "from": "Nairobi",
+      "note": "Marine biology student — spent a season on hawksbill monitoring in Kenya.",
+      "when": "2h ago"
+    },
+    {
+      "id": "r2",
+      "name": "Lena Vogt",
+      "initials": "LV",
+      "from": "Vienna",
+      "note": "First volunteer trip. Fit, reliable, and can commit to the full two weeks.",
+      "when": "5h ago"
+    },
+    {
+      "id": "r3",
+      "name": "Marco Reis",
+      "initials": "MR",
+      "from": "Faro",
+      "note": "Portuguese + English, comfortable with night shifts and boat transfers.",
+      "when": "1d ago"
+    }
+  ],
+  "orgUpdates": [
+    {
+      "who": "Marta Alonso",
+      "initials": "MA",
+      "when": "Yesterday",
+      "text": "Route confirmed — Coastal it is! I’ve emailed the packing list. Bring a red-filter headlamp; white light disturbs nesting turtles."
+    }
+  ],
+  "messages": [
+    {
+      "who": "Marta Alonso",
+      "initials": "MA",
+      "isOrg": true,
+      "mine": false,
+      "text": "Welcome everyone! I've posted three route options in the Route tab — take a look and drop your thoughts. I'll lock it in by Friday."
+    },
+    {
+      "who": "Ben Idris",
+      "initials": "BI",
+      "mine": false,
+      "text": "Just booked my vaccines. The coastal route looks perfect for me."
+    },
+    {
+      "who": "You",
+      "initials": "SR",
+      "mine": true,
+      "text": "Same here — coastal gets my vote. Fewer transfers = more beach time."
+    },
+    {
+      "who": "Priya N.",
+      "initials": "PN",
+      "mine": false,
+      "text": "Can we squeeze a rest day near Tortuguero? Those night patrols sound intense 😅"
+    }
+  ],
+  "comments": [
+    {
+      "who": "Ben Idris",
+      "initials": "BI",
+      "ago": "2h",
+      "text": "Fewer transfers means more time on the beach with the turtles. +1 from me."
+    },
+    {
+      "who": "Priya N.",
+      "initials": "PN",
+      "ago": "1h",
+      "text": "Agreed — but let's build in a rest day mid-week."
+    }
+  ]
+}

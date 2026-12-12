@@ -1,0 +1,224 @@
+/* App-shell styles the prototype declared inline in its <head>, on top of the
+   Organic design system. Ported from design/Social/Social Travel.dc.html. */
+
+:root {
+  /* Alarm red — the one hue the prototype uses outside the Organic ramps, for
+     the SOS control, destructive console actions and error indicators. Declared
+     here rather than in organic.css so that file stays byte-faithful to the
+     design system, and as a ramp so the shade stops being copied around as a
+     raw oklch() literal. Steps follow the Organic convention: higher is darker.
+     500/600/700 are the prototype's values; 800 is a pressed state we added
+     with the press-and-hold SOS. */
+  --color-danger-500: oklch(0.6 0.2 25);
+  --color-danger-600: oklch(0.55 0.2 25);
+  --color-danger-700: oklch(0.48 0.2 25);
+  --color-danger-800: oklch(0.42 0.2 25);
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--color-accent-700);
+  text-decoration: none;
+}
+a:hover {
+  color: var(--color-accent);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-neutral-300);
+  border-radius: 99px;
+}
+
+/* The page ground: a warm accent bloom off the top-right corner. */
+.app-root {
+  min-height: 100vh;
+  background:
+    radial-gradient(1200px 500px at 80% -10%, var(--color-accent-100), transparent 60%),
+    var(--color-bg);
+}
+
+/* ── design-tool knobs ──────────────────────────────────────────────────
+   The prototype wrote these as inline custom properties on its root element
+   from three editable props. Values are the prototype's own; see
+   src/lib/theme.ts for which branch is active. Overriding the radius tokens
+   here rather than in organic.css keeps that file byte-faithful to the
+   design system it was copied from. */
+
+[data-corner='organic'] {
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+}
+[data-corner='crisp'] {
+  --radius-sm: 3px;
+  --radius-md: 5px;
+  --radius-lg: 8px;
+}
+[data-corner='pillowy'] {
+  --radius-sm: 18px;
+  --radius-md: 26px;
+  --radius-lg: 36px;
+}
+
+[data-density='relaxed'] {
+  --wf-cols: 3;
+  --wf-gap: 20px;
+}
+[data-density='compact'] {
+  --wf-cols: 4;
+  --wf-gap: 14px;
+}
+
+/* Photo treatment — the design tool exposed this as a "Photo mood" knob.
+   `washed` is the design system's own default. */
+[data-mood='washed'] .washed {
+  filter: saturate(0.72) contrast(0.92) brightness(1.04);
+  opacity: 0.97;
+}
+[data-mood='vivid'] .washed {
+  filter: saturate(1.1) contrast(1.03);
+  opacity: 1;
+}
+[data-mood='duotone'] .washed {
+  filter: grayscale(1) sepia(0.55) saturate(2.6) hue-rotate(-14deg) contrast(0.98);
+  opacity: 1;
+}
+
+/* ── motion ─────────────────────────────────────────────────────────── */
+
+@keyframes stFade {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes wfRise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes wfPulse {
+  0%, 100% { transform: scale(0.6); opacity: 0.5; }
+  50% { transform: scale(1); opacity: 1; }
+}
+@keyframes wfShimmer {
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+
+.st-fade { animation: stFade 0.4s ease both; }
+.wf-rise { animation: wfRise 0.4s ease both; }
+
+.wf-skel {
+  background: linear-gradient(
+    90deg,
+    var(--color-neutral-100) 25%,
+    var(--color-neutral-200) 37%,
+    var(--color-neutral-100) 63%
+  );
+  background-size: 800px 100%;
+  animation: wfShimmer 1.3s infinite linear;
+}
+
+/* The route-level Suspense fallback (PageLoading) while a screen's per-viewer
+   body streams in under the static chrome. */
+.page-loading {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 40px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.page-loading-bar {
+  height: 28px;
+  border-radius: var(--radius-md);
+}
+
+/* Cards in a results grid rise in sequence. */
+.wf-grid > * { animation: wfRise 0.45s ease both; }
+.wf-grid > *:nth-child(2) { animation-delay: 0.05s; }
+.wf-grid > *:nth-child(3) { animation-delay: 0.1s; }
+.wf-grid > *:nth-child(4) { animation-delay: 0.15s; }
+.wf-grid > *:nth-child(5) { animation-delay: 0.2s; }
+.wf-grid > *:nth-child(6) { animation-delay: 0.25s; }
+
+button { transition: transform 0.08s ease; }
+button:active { transform: translateY(1px); }
+
+:where(button, a, input, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ── leaflet ────────────────────────────────────────────────────────── */
+
+.leaflet-container {
+  font-family: var(--font-body), sans-serif;
+}
+
+/* ── responsive ─────────────────────────────────────────────────────── */
+
+.mobile-tabbar {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 150;
+  background: color-mix(in oklch, var(--color-bg), transparent 4%);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--color-neutral-200);
+  padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+  justify-content: space-around;
+}
+.mobile-tabbar button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--color-neutral-600);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 12px;
+}
+.mobile-tabbar button:hover { color: var(--color-accent); }
+.mobile-tabbar button[aria-current='page'] { color: var(--color-accent); }
+
+@media (max-width: 760px) {
+  .desktop-only { display: none !important; }
+  .mobile-tabbar { display: flex !important; }
+}
+
+/* ── chrome opt-out ─────────────────────────────────────────────────── */
+
+/* The public entry screens and the console drop a <ChromeOff /> marker rather
+   than have the shell read the pathname — which, under Cache Components, would
+   bail every route out of its static shell. Wherever that marker is present
+   these rules hide the account header and tab bar in the server HTML, so those
+   screens never paint (or flash) the nav. The !important beats the responsive
+   `display: flex` on the tab bar above. */
+.app-root:has([data-chrome-off]) .nav,
+.app-root:has([data-chrome-off]) .mobile-tabbar {
+  display: none !important;
+}

@@ -1,0 +1,65 @@
+.main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 24px 28px 80px;
+}
+
+.h1 {
+  font-family: var(--font-heading);
+  font-size: 32px;
+  margin: 0 0 20px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.card {
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.link {
+  color: inherit;
+  display: block;
+}
+.link:hover {
+  color: inherit;
+}
+
+.media {
+  height: 150px;
+  position: relative;
+}
+
+.saved {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--color-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.name {
+  font-family: var(--font-heading);
+  font-size: 19px;
+  margin: 0 0 2px;
+  line-height: 1.1;
+}
+
+@media (max-width: 760px) {
+  .main {
+    padding: 20px 16px 90px;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

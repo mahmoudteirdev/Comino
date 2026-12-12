@@ -1,0 +1,76 @@
+.main {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px 28px 80px;
+}
+
+.h1 {
+  font-family: var(--font-heading);
+  font-size: 32px;
+  margin: 0 0 20px;
+}
+
+.h2 {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  margin: 0 0 12px;
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 26px;
+}
+
+.fig,
+.figAccent,
+.figSage {
+  font-family: var(--font-heading);
+  font-size: 30px;
+}
+
+.figAccent {
+  color: var(--color-accent);
+}
+
+.figSage {
+  color: var(--color-accent-2);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--color-neutral-100);
+}
+
+.markCredit,
+.markDebit {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.markCredit {
+  background: var(--color-accent-2-100);
+  color: var(--color-accent-2-800);
+}
+
+.markDebit {
+  background: var(--color-neutral-200);
+}
+
+@media (max-width: 760px) {
+  .main {
+    padding: 20px 16px 90px;
+  }
+  .figures {
+    grid-template-columns: 1fr;
+  }
+}

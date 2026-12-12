@@ -1,0 +1,29 @@
+.on,
+.off {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  font-size: 14px;
+  transition: all 0.15s;
+}
+
+.on {
+  border: 1.5px solid var(--color-accent-2);
+  background: var(--color-accent-2);
+  color: #fff;
+}
+
+.off {
+  border: 1.5px solid var(--color-neutral-300);
+  background: var(--color-surface);
+  color: var(--color-neutral-700);
+}
+.off:hover {
+  border-color: var(--color-accent-2);
+  color: var(--color-accent-2-800);
+}

@@ -1,0 +1,83 @@
+.main {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 24px 28px 80px;
+}
+
+.h1 {
+  font-family: var(--font-heading);
+  font-size: 30px;
+  margin: 0 0 6px;
+}
+
+.lede {
+  color: var(--color-neutral-700);
+  margin: 0 0 22px;
+}
+
+.card {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.legend {
+  font-weight: 600;
+  margin-bottom: 8px;
+  padding: 0;
+}
+
+.starOn,
+.starOff {
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 34px;
+  line-height: 1;
+  padding: 0;
+}
+
+.starOn {
+  color: var(--color-accent);
+}
+
+.starOff {
+  color: var(--color-neutral-300);
+}
+
+.addPhoto {
+  width: 80px;
+  height: 80px;
+  border-radius: var(--radius-md);
+  border: 2px dashed var(--color-neutral-400);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-neutral-500);
+  cursor: pointer;
+  background: none;
+}
+.addPhoto:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.photo {
+  width: 80px;
+  height: 80px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+@media (max-width: 760px) {
+  .main {
+    padding: 20px 16px 90px;
+  }
+}
