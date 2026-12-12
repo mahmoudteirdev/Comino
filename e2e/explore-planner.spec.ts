@@ -20,7 +20,13 @@ test.describe('Explore atlas', () => {
 
     await page.getByRole('button', { name: /The Americas/ }).click();
     await expect(page.getByRole('heading', { name: 'Countries' })).toBeVisible();
-    await expect(cards(page)).toHaveCount(14);
+    await expect(cards(page)).toHaveCount(35);
+
+    // Every country card in The Americas has a unique image source (no repeated pool image).
+    const americasSrcs = await cards(page)
+      .locator('img')
+      .evaluateAll((imgs: HTMLImageElement[]) => imgs.map((i) => i.getAttribute('src') || ''));
+    expect(new Set(americasSrcs).size).toBe(americasSrcs.length);
 
     await page.getByRole('button', { name: /Costa Rica/ }).click();
     await expect(page.getByRole('heading', { name: 'Cities & regions' })).toBeVisible();
@@ -44,6 +50,27 @@ test.describe('Explore atlas', () => {
 
     await expect(page.getByText('Spanish')).toBeVisible();
     await expect(page.getByText('Colón (₡)')).toBeVisible();
+  });
+
+  test('Middle East shows Palestine with its cities, unique country images, and no Israel', async ({
+    page,
+  }) => {
+    await gotoHydrated(page, '/explore');
+    await page.getByRole('button', { name: /Middle East/ }).click();
+    await expect(page.getByRole('heading', { name: 'Countries' })).toBeVisible();
+    await expect(cards(page)).toHaveCount(16);
+    await expect(page.getByText('Israel')).toHaveCount(0);
+
+    const meSrcs = await cards(page)
+      .locator('img')
+      .evaluateAll((imgs: HTMLImageElement[]) => imgs.map((i) => i.getAttribute('src') || ''));
+    expect(new Set(meSrcs).size).toBe(meSrcs.length);
+
+    await page.getByRole('button', { name: /Palestine/ }).click();
+    await expect(cards(page)).toHaveCount(7);
+    await expect(page.getByRole('heading', { name: 'Jerusalem' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Ramallah' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Gaza' })).toBeVisible();
   });
 });
 

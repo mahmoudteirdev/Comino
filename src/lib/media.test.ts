@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { ATLAS_COUNTRIES } from '@/db/atlas-source';
 import { resolvePhotoUrl, tripGallery } from './media';
 
 const PUBLIC_DIR = path.resolve(process.cwd(), 'public');
@@ -93,6 +94,14 @@ describe('media photo resolver', () => {
       'ctry-ma',
       'ctry-nz',
       'ctry-jo',
+      'ctry-ps',
+      'city-jrs',
+      'city-bth',
+      'city-ram',
+      'city-nab',
+      'city-heb',
+      'city-jrh',
+      'city-gza',
     ];
 
     for (const seed of seeds) {
@@ -115,5 +124,12 @@ describe('media photo resolver', () => {
   it('preserves uploaded blob or S3/HTTPS URLs when not picsum.photos', () => {
     const cloudUrl = 'https://public.blob.vercel-storage.com/camino/avatar-123.jpg';
     expect(resolvePhotoUrl(cloudUrl)).toBe(cloudUrl);
+  });
+
+  it('gives every country in the global Atlas a unique, non-repeating photo', () => {
+    const countries = Object.values(ATLAS_COUNTRIES).flat();
+    expect(countries).toHaveLength(195);
+    const urls = countries.map((c) => resolvePhotoUrl(`ctry-${c.id}`));
+    expect(new Set(urls).size).toBe(countries.length);
   });
 });

@@ -7,6 +7,7 @@ import {
   CONTINENTS,
 } from './atlas-source';
 import { ATLAS_MORE, COUNTRIES } from '@/data/atlas';
+import { EXTRA_CITIES_BY_COUNTRY, WORLD_EXPANSION } from '@/data/world-expansion';
 
 /* The atlas merge is the one piece of derived reference data in the app; the
    seed inserts its result and the DAL reads it back. These assertions pin the
@@ -19,14 +20,14 @@ describe('atlas merge', () => {
     expect(CONTINENTS).toHaveLength(6);
   });
 
-  it('folds ATLAS_MORE into the hand-authored countries', () => {
+  it('folds ATLAS_MORE and WORLD_EXPANSION into the hand-authored countries', () => {
     const merged = Object.values(ATLAS_COUNTRIES).flat().length;
     const base = Object.values(COUNTRIES).flat().length;
-    expect(merged).toBe(base + ATLAS_MORE.length);
+    expect(merged).toBe(base + ATLAS_MORE.length + WORLD_EXPANSION.length);
   });
 
-  it('gives The Americas its 5 authored + 9 merged countries', () => {
-    expect(ATLAS_COUNTRIES.americas).toHaveLength(14);
+  it('gives The Americas all 35 countries', () => {
+    expect(ATLAS_COUNTRIES.americas).toHaveLength(35);
     // Authored entries keep their order and stay ahead of the merged ones.
     expect(ATLAS_COUNTRIES.americas[0].id).toBe('cr');
   });
@@ -37,9 +38,10 @@ describe('atlas merge', () => {
     expect(Object.values(COUNTRIES).flat()).toHaveLength(25);
   });
 
-  it('adds each merged country exactly one seed city', () => {
+  it('adds each merged country its seed cities (plus extra Palestinian cities)', () => {
     for (const entry of ATLAS_MORE) {
-      expect(ATLAS_CITIES[entry.id]).toHaveLength(1);
+      const extraCount = EXTRA_CITIES_BY_COUNTRY[entry.id]?.length ?? 0;
+      expect(ATLAS_CITIES[entry.id]).toHaveLength(1 + extraCount);
       expect(ATLAS_CITIES[entry.id][0].id).toBe(entry.city.id);
     }
   });

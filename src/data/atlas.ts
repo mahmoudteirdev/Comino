@@ -3610,38 +3610,44 @@ export const ATLAS_MORE: AtlasEntry[] = [
   },
   {
     "cont": "middleeast",
-    "id": "il",
-    "name": "Israel",
-    "lang": "Hebrew / Arabic",
-    "cur": "Shekel (₪)",
+    "id": "ps",
+    "name": "Palestine",
+    "lang": "Arabic",
+    "cur": "Jordanian Dinar / Shekel (₪)",
     "season": "Mar–May",
-    "blurb": "Old cities and desert seas.",
+    "blurb": "Ancient olive terraces, historic stone cities and Mediterranean coast.",
     "city": {
       "id": "jrs",
       "name": "Jerusalem",
       "coords": [
         31.78,
-        35.22
+        35.23
       ],
       "places": [
         [
           "jrs1",
-          "Old City",
+          "Old City & Al-Aqsa",
           "Landmark",
-          "Four quarters within the walls."
+          "Golden stone shrines, arches and centuries-old alleys."
         ],
         [
           "jrs2",
-          "Mahane Yehuda",
+          "Khan al-Zeit Souq",
           "Market",
-          "Spice, halva and night bars."
+          "Spice stalls, olive oil soap, bakeries and brassware."
+        ],
+        [
+          "jrs3",
+          "Mount of Olives",
+          "Viewpoint",
+          "Sweeping sunrise panorama over the walled Old City."
         ]
       ],
       "eats": [
         [
-          "Machneyuda",
-          "Israeli",
-          "€€€"
+          "Aziz Bakery",
+          "Palestinian",
+          "€"
         ],
         [
           "Abu Shukri",

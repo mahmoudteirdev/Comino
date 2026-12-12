@@ -46,41 +46,50 @@ describeDb('atlas parity with the merged in-memory atlas', () => {
     }
   });
 
-  it('gives The Americas its 5 authored + 9 merged countries', async () => {
-    expect(await getCountries('americas')).toHaveLength(14);
+  it('gives The Americas all 35 countries and Middle East includes Palestine without il', async () => {
+    expect(await getCountries('americas')).toHaveLength(35);
+    const me = await getCountries('middleeast');
+    expect(me.some((c) => c.id === 'il')).toBe(false);
+    expect(me.some((c) => c.id === 'ps' && c.name === 'Palestine')).toBe(true);
+    expect(await getCities('ps')).toHaveLength(7);
   });
 
   it('reproduces the merged city list per country', async () => {
-    // Parallel: this is 25 round-trips to a remote database, and issuing them
-    // sequentially takes longer than the test timeout for no benefit.
-    await Promise.all(
-      Object.entries(ATLAS_CITIES).map(async ([countryId, expected]) => {
-        expect(await getCities(countryId), `country ${countryId}`).toEqual(expected);
-      })
-    );
-  });
+    const entries = Object.entries(ATLAS_CITIES);
+    for (let i = 0; i < entries.length; i += 25) {
+      await Promise.all(
+        entries.slice(i, i + 25).map(async ([countryId, expected]) => {
+          expect(await getCities(countryId), `country ${countryId}`).toEqual(expected);
+        })
+      );
+    }
+  }, 30_000);
 
-  it('reproduces places for all 89 cities', async () => {
+  it('reproduces places for all world cities', async () => {
     const cities = Object.values(ATLAS_CITIES).flat().map((c) => c.id);
-    await Promise.all(
-      cities.map(async (cityId) => {
-        const expected = ATLAS_PLACES[cityId] ?? [];
-        if (expected.length === 0) return;
-        expect(await getPlaces(cityId), `city ${cityId}`).toEqual(expected);
-      })
-    );
-  });
+    for (let i = 0; i < cities.length; i += 25) {
+      await Promise.all(
+        cities.slice(i, i + 25).map(async (cityId) => {
+          const expected = ATLAS_PLACES[cityId] ?? [];
+          if (expected.length === 0) return;
+          expect(await getPlaces(cityId), `city ${cityId}`).toEqual(expected);
+        })
+      );
+    }
+  }, 45_000);
 
-  it('reproduces restaurants for all 89 cities', async () => {
+  it('reproduces restaurants for all world cities', async () => {
     const cities = Object.values(ATLAS_CITIES).flat().map((c) => c.id);
-    await Promise.all(
-      cities.map(async (cityId) => {
-        const expected = ATLAS_RESTAURANTS[cityId] ?? [];
-        if (expected.length === 0) return;
-        expect(await getRestaurants(cityId), `city ${cityId}`).toEqual(expected);
-      })
-    );
-  });
+    for (let i = 0; i < cities.length; i += 25) {
+      await Promise.all(
+        cities.slice(i, i + 25).map(async (cityId) => {
+          const expected = ATLAS_RESTAURANTS[cityId] ?? [];
+          if (expected.length === 0) return;
+          expect(await getRestaurants(cityId), `city ${cityId}`).toEqual(expected);
+        })
+      );
+    }
+  }, 45_000);
 
   it('resolves a place back to its city', async () => {
     expect(await findPlace('sj1')).toMatchObject({

@@ -5,6 +5,10 @@
    photographs so every trip, route, NGO, impact comparison, avatar, and atlas
    destination renders a real, realistic photo. */
 
+import atlasPhotos from '@/data/atlas-photos.json';
+
+const ATLAS_PHOTO_MAP = atlasPhotos as Record<string, string>;
+
 const EXACT_MAP: Record<string, string> = {
   hero: '/images/hero/coastal-volunteers.jpg',
   turtle: '/images/trips/turtle.jpg',
@@ -69,6 +73,7 @@ const EXACT_MAP: Record<string, string> = {
   'ctry-mx': '/images/atlas/ctry-mx.jpg',
   'ctry-br': '/images/atlas/ctry-br.jpg',
   'ctry-pt': '/images/atlas/ctry-pt.jpg',
+  'ctry-ps': '/images/atlas/ctry-ps.jpg',
   'ctry-is': '/images/atlas/ctry-is.jpg',
   'ctry-es': '/images/atlas/ctry-es.jpg',
   'ctry-it': '/images/atlas/ctry-it.jpg',
@@ -109,17 +114,13 @@ const EXACT_MAP: Record<string, string> = {
   'city-hoi': '/images/atlas/asia.jpg',
   'city-tok': '/images/atlas/ctry-jp.jpg',
   'city-kyo': '/images/atlas/ctry-jp.jpg',
-};
-
-const COUNTRY_FALLBACKS: Record<string, string> = {
-  'ctry-th': '/images/atlas/asia.jpg',
-  'ctry-id': '/images/atlas/cat-beach.jpg',
-  'ctry-tz': '/images/atlas/africa.jpg',
-  'ctry-za': '/images/atlas/africa.jpg',
-  'ctry-au': '/images/atlas/oceania.jpg',
-  'ctry-fj': '/images/atlas/cat-beach.jpg',
-  'ctry-tr': '/images/atlas/middleeast.jpg',
-  'ctry-om': '/images/atlas/middleeast.jpg',
+  'city-jrs': '/images/atlas/city-jrs.jpg',
+  'city-bth': '/images/atlas/city-bth.jpg',
+  'city-ram': '/images/atlas/city-ram.jpg',
+  'city-nab': '/images/atlas/city-nab.jpg',
+  'city-heb': '/images/atlas/city-heb.jpg',
+  'city-jrh': '/images/atlas/city-jrh.jpg',
+  'city-gza': '/images/atlas/city-gza.jpg',
 };
 
 const CATEGORY_MAP: Record<string, string> = {
@@ -144,6 +145,17 @@ const SCENIC_POOL = [
   '/images/atlas/europe.jpg',
   '/images/atlas/asia.jpg',
   '/images/atlas/americas.jpg',
+  '/images/atlas/africa.jpg',
+  '/images/atlas/oceania.jpg',
+  '/images/atlas/middleeast.jpg',
+  '/images/atlas/ctry-gr.jpg',
+  '/images/atlas/ctry-it.jpg',
+  '/images/atlas/ctry-is.jpg',
+  '/images/atlas/ctry-jo.jpg',
+  '/images/atlas/ctry-ma.jpg',
+  '/images/atlas/ctry-es.jpg',
+  '/images/atlas/ctry-cl.jpg',
+  '/images/atlas/ctry-nz.jpg',
 ];
 
 const GALLERY_POOL = [
@@ -181,11 +193,12 @@ export function resolvePhotoUrl(seedOrUrl: string, category?: string): string {
   }
 
   if (EXACT_MAP[key]) return EXACT_MAP[key]!;
-  if (COUNTRY_FALLBACKS[key]) return COUNTRY_FALLBACKS[key]!;
+  if (ATLAS_PHOTO_MAP[key]) return ATLAS_PHOTO_MAP[key]!;
+  if (key.startsWith('poi-')) return hashPick(key, SCENIC_POOL);
   if (category && CATEGORY_MAP[category]) return CATEGORY_MAP[category]!;
   if (key.startsWith('rest-')) return '/images/atlas/cat-restaurant.jpg';
   if (key.startsWith('r-')) return hashPick(key, GALLERY_POOL);
-  if (key.startsWith('poi-') || key.startsWith('city-') || key.startsWith('ctry-')) {
+  if (key.startsWith('city-') || key.startsWith('ctry-')) {
     return hashPick(key, SCENIC_POOL);
   }
 

@@ -1,13 +1,8 @@
 /* The merged atlas, as the seed's input.
 
-   The prototype kept a hand-written core (COUNTRIES/CITIES/PLACES/RESTAURANTS)
-   and folded ATLAS_MORE into it at runtime. That merge now happens here, once, as
-   seed input — the database holds the already-merged result and the running app
-   reads it through the DAL (src/lib/dal/atlas.ts), never this.
-
-   Imported only by the seed and the atlas parity test; nothing under src/app or
-   src/lib/dal depends on it. The former src/lib/atlas.ts also carried lookup
-   helpers (findPlace/cityName/…) — those are gone, replaced by DB queries. */
+   Combines the core authored atlas (`src/data/atlas.ts`) with full global
+   coverage (`src/data/world-expansion.ts`, including all Palestinian cities and
+   every sovereign UN nation without Israel `il`). */
 
 import {
   ATLAS_MORE,
@@ -18,6 +13,7 @@ import {
   PLACES,
   RESTAURANTS,
 } from '@/data/atlas';
+import { EXTRA_CITIES_BY_COUNTRY, WORLD_EXPANSION } from '@/data/world-expansion';
 import type { City, Country, Place, Restaurant } from '@/data/types';
 
 function buildAtlas() {
@@ -46,6 +42,33 @@ function buildAtlas() {
     coords[c.id] = c.coords;
     places[c.id] = c.places.map(([id, name, cat, blurb]) => ({ id, name, cat, blurb }));
     restaurants[c.id] = c.eats.map(([n, cuisine, price]) => ({ n, c: cuisine, p: price }));
+  }
+
+  for (const [countryId, extraCities] of Object.entries(EXTRA_CITIES_BY_COUNTRY)) {
+    for (const c of extraCities) {
+      (cities[countryId] ??= []).push({ id: c.id, name: c.name });
+      coords[c.id] = [c.coords[0], c.coords[1]];
+      places[c.id] = c.places.map(([id, name, cat, blurb]) => ({ id, name, cat, blurb }));
+      restaurants[c.id] = c.eats.map(([n, cuisine, price]) => ({ n, c: cuisine, p: price }));
+    }
+  }
+
+  for (const entry of WORLD_EXPANSION) {
+    (countries[entry.cont] ??= []).push({
+      id: entry.id,
+      name: entry.name,
+      blurb: entry.blurb,
+      lang: entry.lang,
+      cur: entry.cur,
+      season: entry.season,
+    });
+
+    for (const c of entry.cities) {
+      (cities[entry.id] ??= []).push({ id: c.id, name: c.name });
+      coords[c.id] = [c.coords[0], c.coords[1]];
+      places[c.id] = c.places.map(([id, name, cat, blurb]) => ({ id, name, cat, blurb }));
+      restaurants[c.id] = c.eats.map(([n, cuisine, price]) => ({ n, c: cuisine, p: price }));
+    }
   }
 
   return { countries, cities, places, restaurants, coords };

@@ -9,7 +9,7 @@
 
 import { randomUUID } from 'node:crypto';
 import { loadEnvConfig } from '@next/env';
-import { eq, isNull } from 'drizzle-orm';
+import { eq, isNull, sql as dsql } from 'drizzle-orm';
 import bcrypt from 'bcryptjs';
 import { DEMO_PASSWORD } from '../lib/demo-credentials';
 import { createDb } from './client';
@@ -525,10 +525,19 @@ async function seed() {
     .onConflictDoNothing();
 
   /* ── atlas ───────────────────────────────────────────────────────── */
+  // Remove deprecated 'il' country (cascades its legacy rows) and seed full global Atlas + Palestine.
+  await db.delete(s.countries).where(eq(s.countries.id, 'il'));
+
   await db
     .insert(s.continents)
     .values(CONTINENTS.map((c, i) => ({ id: c.id, name: c.name, blurb: c.blurb, sort: i })))
     .onConflictDoNothing();
+
+  async function upsertChunks<T>(items: T[], chunkSize: number, fn: (slice: T[]) => Promise<void>) {
+    for (let i = 0; i < items.length; i += chunkSize) {
+      await fn(items.slice(i, i + chunkSize));
+    }
+  }
 
   const countryRows = Object.entries(ATLAS_COUNTRIES).flatMap(([contId, list]) =>
     list.map((c, i) => ({
@@ -542,7 +551,23 @@ async function seed() {
       sort: i,
     }))
   );
-  await db.insert(s.countries).values(countryRows).onConflictDoNothing();
+  await upsertChunks(countryRows, 150, async (slice) => {
+    await db
+      .insert(s.countries)
+      .values(slice)
+      .onConflictDoUpdate({
+        target: s.countries.id,
+        set: {
+          continentId: dsql`excluded.continent_id`,
+          name: dsql`excluded.name`,
+          blurb: dsql`excluded.blurb`,
+          language: dsql`excluded.language`,
+          currency: dsql`excluded.currency`,
+          season: dsql`excluded.season`,
+          sort: dsql`excluded.sort`,
+        },
+      });
+  });
 
   const cityRows = Object.entries(ATLAS_CITIES).flatMap(([countryId, list]) =>
     list.map((c, i) => ({
@@ -554,7 +579,21 @@ async function seed() {
       sort: i,
     }))
   );
-  await db.insert(s.cities).values(cityRows).onConflictDoNothing();
+  await upsertChunks(cityRows, 150, async (slice) => {
+    await db
+      .insert(s.cities)
+      .values(slice)
+      .onConflictDoUpdate({
+        target: s.cities.id,
+        set: {
+          countryId: dsql`excluded.country_id`,
+          name: dsql`excluded.name`,
+          lat: dsql`excluded.lat`,
+          lng: dsql`excluded.lng`,
+          sort: dsql`excluded.sort`,
+        },
+      });
+  });
 
   const knownCities = new Set(cityRows.map((c) => c.id));
 
@@ -571,7 +610,21 @@ async function seed() {
         sort: i,
       }))
     );
-  await db.insert(s.places).values(placeRows).onConflictDoNothing();
+  await upsertChunks(placeRows, 150, async (slice) => {
+    await db
+      .insert(s.places)
+      .values(slice)
+      .onConflictDoUpdate({
+        target: s.places.id,
+        set: {
+          cityId: dsql`excluded.city_id`,
+          name: dsql`excluded.name`,
+          cat: dsql`excluded.cat`,
+          blurb: dsql`excluded.blurb`,
+          sort: dsql`excluded.sort`,
+        },
+      });
+  });
 
   const restaurantRows = Object.entries(ATLAS_RESTAURANTS)
     .filter(([cityId]) => knownCities.has(cityId))
@@ -585,7 +638,21 @@ async function seed() {
         sort: i,
       }))
     );
-  await db.insert(s.restaurants).values(restaurantRows).onConflictDoNothing();
+  await upsertChunks(restaurantRows, 150, async (slice) => {
+    await db
+      .insert(s.restaurants)
+      .values(slice)
+      .onConflictDoUpdate({
+        target: s.restaurants.id,
+        set: {
+          cityId: dsql`excluded.city_id`,
+          name: dsql`excluded.name`,
+          cuisine: dsql`excluded.cuisine`,
+          price: dsql`excluded.price`,
+          sort: dsql`excluded.sort`,
+        },
+      });
+  });
 
   const cityTripRows = Object.entries(CITY_TRIPS).flatMap(([cityId, tripIds]) =>
     tripIds.filter(() => knownCities.has(cityId)).map((tripId) => ({ cityId, tripId }))
