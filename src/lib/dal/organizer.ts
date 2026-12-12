@@ -351,6 +351,9 @@ export async function getOrgs() {
     trips: o.trips.length,
     rating: o.rating == null ? '—' : o.rating.toFixed(1),
     status: o.status,
+    registrationNumber: o.registrationNumber ?? null,
+    registrationDocUrl: o.registrationDocUrl ?? null,
+    kycNotes: o.kycNotes ?? null,
     cls: o.status === 'Verified' ? 'tag-accent-2' : 'tag-neutral',
   }));
 }
@@ -382,6 +385,10 @@ export async function getNgoProfile(idOrSlug: string) {
     name: org.name,
     country: org.country,
     status: org.status,
+    registrationNumber: org.registrationNumber ?? null,
+    registrationDocUrl: org.registrationDocUrl ?? null,
+    kycNotes: org.kycNotes ?? null,
+    verifiedAt: org.verifiedAt ? org.verifiedAt.toISOString() : null,
     rating: org.rating != null ? org.rating.toFixed(1) : '4.9',
     since: org.since ?? 2015,
     mission: org.mission ?? org.blurb ?? 'Verified local volunteer partner.',

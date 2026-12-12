@@ -4,13 +4,14 @@ import { uploadMediaObject } from '@/lib/storage';
 
 const MAX_BYTES = 8 * 1024 * 1024; // 8 MB
 
-const ALLOWED_TYPES: Record<string, { ext: string; kind: 'image' | 'video' }> = {
+const ALLOWED_TYPES: Record<string, { ext: string; kind: 'image' | 'video' | 'document' }> = {
   'image/jpeg': { ext: 'jpg', kind: 'image' },
   'image/png': { ext: 'png', kind: 'image' },
   'image/webp': { ext: 'webp', kind: 'image' },
   'image/gif': { ext: 'gif', kind: 'image' },
   'video/mp4': { ext: 'mp4', kind: 'video' },
   'video/webm': { ext: 'webm', kind: 'video' },
+  'application/pdf': { ext: 'pdf', kind: 'document' },
 };
 
 const FOLDERS = new Set(['avatars', 'groups', 'reviews', 'trips', 'docs']);
@@ -41,7 +42,7 @@ export async function POST(req: Request) {
   const meta = ALLOWED_TYPES[file.type];
   if (!meta) {
     return NextResponse.json(
-      { error: 'Unsupported file type. Upload JPG, PNG, WebP, GIF, MP4, or WebM.' },
+      { error: 'Unsupported file type. Upload JPG, PNG, WebP, GIF, MP4, WebM, or PDF.' },
       { status: 400 }
     );
   }

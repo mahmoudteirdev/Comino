@@ -30,6 +30,9 @@ export const submitRequestSchema = z.object({
   note: body(2_000),
   emergencyContact: z.string().trim().max(120).optional(),
   emergencyPhone: z.string().trim().max(40).optional(),
+  passportCountry: z.string().trim().max(80).optional(),
+  insuranceDocUrl: z.string().trim().max(500).optional(),
+  referralCode: z.string().trim().max(40).optional(),
   /* The consent checkbox on the request form. Enforced server-side too: the
      client can be bypassed, and this is a physical-placement acknowledgement. */
   acceptedSafetyNotes: z.literal(true, {
@@ -163,6 +166,12 @@ export const registerUserSchema = z.object({
   interests: z.array(z.string().trim().max(40)).max(20).optional(),
   ageBand: z.string().trim().max(20).optional(),
   tripType: z.string().trim().max(20).optional(),
+  referralCode: z.string().trim().max(40).optional(),
+});
+
+export const resetPasswordSchema = z.object({
+  token: z.string().trim().min(16).max(128),
+  newPassword: z.string().min(8, { error: 'New password must be at least 8 characters' }).max(100),
 });
 
 export const updateProfileSchema = z.object({
@@ -220,9 +229,16 @@ export const createPlaceSchema = z.object({
   blurb: body(400),
 });
 
+export const submitOrgKycSchema = z.object({
+  orgId: slug,
+  registrationNumber: z.string().trim().min(3).max(80),
+  registrationDocUrl: z.string().trim().min(1).max(500),
+});
+
 export const updateOrgStatusSchema = z.object({
   orgId: slug,
   status: z.enum(['Verified', 'Review', 'Suspended']),
+  kycNotes: z.string().trim().max(400).optional(),
 });
 
 export type SubmitRequestInput = z.infer<typeof submitRequestSchema>;

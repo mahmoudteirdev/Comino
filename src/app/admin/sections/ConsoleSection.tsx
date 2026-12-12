@@ -914,6 +914,7 @@ export function ConsoleSection({
                 <tr>
                   <th>Partner</th>
                   <th>Country</th>
+                  <th>KYC</th>
                   <th>Trips</th>
                   <th>Rating</th>
                   <th>Status</th>
@@ -927,6 +928,23 @@ export function ConsoleSection({
                     <tr key={o.id}>
                       <td>{o.name}</td>
                       <td>{o.country}</td>
+                      <td>
+                        {o.registrationNumber ? (
+                          <span style={{ fontSize: 12 }}>
+                            {o.registrationNumber}
+                            {o.registrationDocUrl && (
+                              <>
+                                {' · '}
+                                <a href={o.registrationDocUrl} target="_blank" rel="noreferrer">
+                                  Doc ↗
+                                </a>
+                              </>
+                            )}
+                          </span>
+                        ) : (
+                          <span style={{ fontSize: 12, color: 'var(--color-neutral-500)' }}>Pending</span>
+                        )}
+                      </td>
                       <td>{o.trips}</td>
                       <td>{o.rating}</td>
                       <td>

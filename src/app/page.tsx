@@ -1,8 +1,22 @@
+import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
+import { getSessionUser } from '@/lib/dal/auth';
 import { routes } from '@/lib/routes';
+import { LandingView } from '@/components/marketing/LandingView';
+import { PageLoading } from '@/components/shell/PageLoading';
 
-/* The prototype opened straight onto Discover for a signed-in user. The
-   marketing landing screen is a separate route. */
+async function RootContent() {
+  const user = await getSessionUser();
+  if (user) {
+    redirect(routes.discover);
+  }
+  return <LandingView />;
+}
+
 export default function RootPage() {
-  redirect(routes.discover);
+  return (
+    <Suspense fallback={<PageLoading />}>
+      <RootContent />
+    </Suspense>
+  );
 }

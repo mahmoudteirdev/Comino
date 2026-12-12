@@ -13,6 +13,7 @@
 
 .searchField {
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -24,6 +25,8 @@
   background: none;
   outline: none;
   flex: 1;
+  min-width: 0;
+  width: 100%;
   font: inherit;
   color: inherit;
 }
@@ -58,7 +61,7 @@
 
 .cols {
   display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   gap: 24px;
   align-items: start;
 }
@@ -149,7 +152,7 @@
     padding: 20px 16px 90px;
   }
   .cols {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .aside {
     position: static;

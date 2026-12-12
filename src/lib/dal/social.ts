@@ -438,6 +438,13 @@ export async function getUserProfileData(userId: string) {
     memberships.map((m) => m.trip.place.split(',').pop()?.trim() || m.trip.place)
   ).size;
 
+  const referralCode =
+    user?.referralCode ?? `CAM-${userId.replace(/[^a-zA-Z0-9]/g, '').slice(0, 6).toUpperCase()}`;
+  const invitedUsers = await db.query.users.findMany({
+    where: eq(schema.users.referredByCode, referralCode),
+    columns: { id: true },
+  });
+
   return {
     name: user?.name ?? 'Camino Traveller',
     initials: user?.initials ?? 'CT',
@@ -445,6 +452,8 @@ export async function getUserProfileData(userId: string) {
     bio: user?.bio ?? '',
     home: user?.home ?? 'Camino traveller',
     joinedYear: user ? String(user.createdAt.getFullYear()) : '2026',
+    referralCode,
+    referralsCount: invitedUsers.length,
     stats: {
       tripsJoined: joinedCount,
       volunteerHours: hours,

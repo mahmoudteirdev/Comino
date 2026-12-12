@@ -61,8 +61,21 @@ export function GuidedTour() {
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  // The console has its own chrome; keep the demo out of it.
-  if (pathname.startsWith('/admin')) return null;
+  // Keep the floating demo launcher inside authenticated app screens on desktop only.
+  const isAuthOrPublic =
+    !pathname ||
+    pathname === '/' ||
+    pathname.startsWith('/admin') ||
+    pathname.startsWith('/login') ||
+    pathname.startsWith('/signup') ||
+    pathname.startsWith('/landing') ||
+    pathname.startsWith('/how-it-works');
+  if (isAuthOrPublic && status !== 'authenticated') {
+    return null;
+  }
+  if (pathname.startsWith('/admin') || pathname.startsWith('/login') || pathname.startsWith('/signup')) {
+    return null;
+  }
 
   if (!state.tourOn) {
     return (
@@ -70,7 +83,7 @@ export function GuidedTour() {
         type="button"
         className={styles.launch}
         onClick={() => {
-          if (status !== 'authenticated') {
+          if (status !== 'authenticated' && isAuthOrPublic) {
             showToast('Sign in with a demo account to run the full interactive tour');
             router.push(routes.login);
             return;

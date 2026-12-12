@@ -250,6 +250,26 @@ export function ProfileScreen({ profile }: { profile: ProfileData }) {
           </div>
         </>
       )}
+      <div className="card" style={{ padding: 20, marginTop: 24, display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+        <div style={{ flex: 1, minWidth: 220 }}>
+          <div style={{ fontFamily: 'var(--font-heading)', fontSize: 18 }}>Invite friends to Camino</div>
+          <div style={{ fontSize: 13, color: 'var(--color-neutral-600)', marginTop: 2 }}>
+            Your code: <b>{profile.referralCode}</b> · {profile.referralsCount}{' '}
+            {profile.referralsCount === 1 ? 'friend' : 'friends'} joined
+          </div>
+        </div>
+        <button
+          type="button"
+          className="btn btn-secondary"
+          onClick={async () => {
+            const url = `${window.location.origin}${routes.signup}?ref=${encodeURIComponent(profile.referralCode)}`;
+            await navigator.clipboard.writeText(url);
+            showToast('Invite link copied!');
+          }}
+        >
+          Copy invite link
+        </button>
+      </div>
     </main>
   );
 }

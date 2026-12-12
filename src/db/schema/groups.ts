@@ -50,6 +50,9 @@ export const joinRequests = pgTable(
     note: text('note'),
     emergencyContact: text('emergency_contact'),
     emergencyPhone: text('emergency_phone'),
+    passportCountry: text('passport_country'),
+    insuranceDocUrl: text('insurance_doc_url'),
+    referralCode: text('referral_code'),
     /** pending | approved | declined. The request screen's three states are a
         switch on this, replacing the prototype's requestSent/requestApproved. */
     status: text('status').notNull().default('pending'),

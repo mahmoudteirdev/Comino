@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useEffect, useState, useSyncExternalStore, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { Trip, TripDetail } from '@/lib/types';
@@ -22,6 +22,7 @@ interface TripScreenProps {
   reviews: ReviewSetView;
   standing?: TripStanding;
   saved?: boolean;
+  viewerReferralCode?: string;
 }
 
 export function TripScreen({
@@ -32,12 +33,38 @@ export function TripScreen({
   reviews,
   standing,
   saved = false,
+  viewerReferralCode,
 }: TripScreenProps) {
   const router = useRouter();
   const { showToast } = useCamino();
   const [, startTransition] = useTransition();
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [optimisticSaved, setOptimisticSaved] = useState<boolean | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const ref = params.get('ref');
+    if (ref) {
+      window.sessionStorage.setItem('camino:ref', ref);
+    }
+  }, []);
+
+  const origin = useSyncExternalStore(
+    () => () => {},
+    () => window.location.origin,
+    () => 'https://social-travel-alpha.vercel.app'
+  );
+  const shareUrl = `${origin}${routes.trip(trip.id)}${viewerReferralCode ? `?ref=${encodeURIComponent(viewerReferralCode)}` : ''}`;
+
+  async function copyShareLink() {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      showToast('Invite link copied!');
+    } catch {
+      showToast('Copy failed — select the link manually');
+    }
+  }
 
   const isSaved = optimisticSaved ?? saved;
   const joined = standing === 'member';
@@ -80,21 +107,71 @@ export function TripScreen({
         >
           <span className={styles.star}>★</span> {reviews.avg} · {reviews.count} reviews
         </Link>
-        <button
-          type="button"
-          className="btn btn-secondary"
-          style={{ padding: '6px 12px', marginLeft: 'auto' }}
-          onClick={onToggleSave}
-          aria-pressed={isSaved}
-        >
-          <IconBookmark
-            size={15}
-            fill={isSaved ? 'var(--color-accent)' : 'none'}
-            stroke={isSaved ? 'var(--color-accent)' : 'currentColor'}
-          />
-          <span style={{ marginLeft: 6 }}>{isSaved ? 'Saved' : 'Save'}</span>
-        </button>
+        <div style={{ display: 'flex', gap: 8, marginLeft: 'auto' }}>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            style={{ padding: '6px 12px' }}
+            onClick={() => setShareOpen((v) => !v)}
+          >
+            Share
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            style={{ padding: '6px 12px' }}
+            onClick={onToggleSave}
+            aria-pressed={isSaved}
+          >
+            <IconBookmark
+              size={15}
+              fill={isSaved ? 'var(--color-accent)' : 'none'}
+              stroke={isSaved ? 'var(--color-accent)' : 'currentColor'}
+            />
+            <span style={{ marginLeft: 6 }}>{isSaved ? 'Saved' : 'Save'}</span>
+          </button>
+        </div>
       </header>
+
+      {shareOpen && (
+        <div
+          className="card"
+          style={{
+            padding: 16,
+            marginBottom: 18,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 12,
+            flexWrap: 'wrap',
+          }}
+        >
+          <div style={{ flex: 1, minWidth: 220 }}>
+            <div style={{ fontWeight: 700, fontSize: 14 }}>Invite friends to {trip.name}</div>
+            <div style={{ fontSize: 12, color: 'var(--color-neutral-600)' }}>
+              Share your personal referral link — previews automatically with a live trip card.
+            </div>
+          </div>
+          <input
+            readOnly
+            className="input"
+            aria-label="Referral share link"
+            value={shareUrl}
+            style={{ maxWidth: 290, fontSize: 12 }}
+            onClick={(e) => e.currentTarget.select()}
+          />
+          <button type="button" className="btn btn-primary" onClick={copyShareLink}>
+            Copy link
+          </button>
+          <a
+            href={`https://wa.me/?text=${encodeURIComponent(`Join me on ${trip.name} in ${trip.place}: ${shareUrl}`)}`}
+            target="_blank"
+            rel="noreferrer"
+            className="btn btn-secondary"
+          >
+            WhatsApp
+          </a>
+        </div>
+      )}
 
       <div className={styles.gallery}>
         <button

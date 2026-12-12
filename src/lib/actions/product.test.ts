@@ -1,6 +1,9 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { and, eq } from 'drizzle-orm';
 
+vi.mock('next-auth', () => ({ AuthError: class AuthError extends Error {} }));
+vi.mock('@/auth', () => ({ signIn: vi.fn(), signOut: vi.fn(), auth: vi.fn() }));
+
 vi.mock('@/lib/dal/auth', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/dal/auth')>();
   return { ...actual, getCurrentUser: vi.fn() };
@@ -15,7 +18,8 @@ import * as schema from '@/db/schema';
 import { getCurrentUser, type Actor } from '@/lib/dal/auth';
 import { toggleSaveTrip } from './social';
 import { addExpense, toggleRouteVote, triggerSos } from './groups';
-import { createPlace, updateOrgStatus } from './organizer';
+import { createPlace, submitOrgKyc, updateOrgStatus } from './organizer';
+import { resetPasswordWithToken } from './auth';
 
 const hasDb = Boolean(process.env.DATABASE_URL);
 const describeDb = hasDb ? describe : describe.skip;
@@ -132,5 +136,35 @@ describeDb('Production actions & authorization', () => {
     expect(rev.ok).toBe(true);
     const restore = await updateOrgStatus({ orgId: 'seawatch-ngo', status: 'Verified' });
     expect(restore.ok).toBe(true);
+  });
+
+  it('validates organizer KYC authorization and password reset token checks', async () => {
+    actAs(sam);
+    expect(
+      (
+        await submitOrgKyc({
+          orgId: 'seawatch-ngo',
+          registrationNumber: 'CR-NGO-48219',
+          registrationDocUrl: '/images/ngo/seawatch.jpg',
+        })
+      ).ok
+    ).toBe(false);
+
+    actAs(admin);
+    expect(
+      (
+        await submitOrgKyc({
+          orgId: 'seawatch-ngo',
+          registrationNumber: 'CR-NGO-48219',
+          registrationDocUrl: '/images/ngo/seawatch.jpg',
+        })
+      ).ok
+    ).toBe(true);
+
+    const badReset = await resetPasswordWithToken({
+      token: 'nonexistent-token-0000000000000000',
+      newPassword: 'newpassword123',
+    });
+    expect(badReset.ok).toBe(false);
   });
 });

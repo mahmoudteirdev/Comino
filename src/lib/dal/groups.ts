@@ -113,6 +113,8 @@ export async function getPendingRequests(tripId: string) {
     initials: r.user.initials,
     from: r.user.home ?? '',
     note: r.note ?? '',
+    passportCountry: r.passportCountry ?? null,
+    insuranceDocUrl: r.insuranceDocUrl ?? null,
     when: relativeTime(r.createdAt),
   }));
 }

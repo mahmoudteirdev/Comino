@@ -6,6 +6,7 @@ import { db } from '@/db';
 import * as schema from '@/db/schema';
 import { getCurrentUser, assertTripOrganizer } from '@/lib/dal/auth';
 import { tags } from '@/lib/cache-tags';
+import { sendBookingReceiptEmail, sendRequestResolvedEmail } from '@/lib/email';
 import { expire, refresh } from './invalidate';
 import { ActionError, NotFoundError, fromZodError, guard, ok, type ActionResult } from './result';
 import {
@@ -27,7 +28,15 @@ export async function submitRequest(input: unknown): Promise<ActionResult<{ id: 
 
     const parsed = submitRequestSchema.safeParse(input);
     if (!parsed.success) return fromZodError(parsed.error);
-    const { tripId, note, emergencyContact, emergencyPhone } = parsed.data;
+    const {
+      tripId,
+      note,
+      emergencyContact,
+      emergencyPhone,
+      passportCountry,
+      insuranceDocUrl,
+      referralCode,
+    } = parsed.data;
 
     /* These three reads are independent — they share nothing but the actor and
        the trip id — so they go together rather than in series. Each is a
@@ -65,6 +74,9 @@ export async function submitRequest(input: unknown): Promise<ActionResult<{ id: 
         note,
         emergencyContact,
         emergencyPhone,
+        passportCountry: passportCountry || null,
+        insuranceDocUrl: insuranceDocUrl || null,
+        referralCode: referralCode?.trim().toUpperCase() || null,
         status: 'pending',
       })
       .returning({ id: schema.joinRequests.id });
@@ -149,6 +161,18 @@ export async function resolveRequest(input: unknown): Promise<ActionResult> {
     );
     refresh(tags.trip(request.tripId), tags.trips);
 
+    const applicant = await db.query.users.findFirst({ where: eq(schema.users.id, request.userId) });
+    if (applicant?.email) {
+      void sendRequestResolvedEmail({
+        to: applicant.email,
+        name: applicant.name,
+        tripId: trip.id,
+        tripName: trip.name,
+        organizerName: actor.name,
+        approved,
+      });
+    }
+
     return ok();
   });
 }
@@ -193,6 +217,7 @@ export async function payDeposit(input: unknown): Promise<ActionResult<{ id: str
     // The prototype's deposit is a quarter of the contribution.
     const depositCents = Math.round(trip.priceCents / 4);
 
+    const paymentRef = `SIM-${randomUUID().slice(0, 8).toUpperCase()}`;
     const [row] = await db
       .insert(schema.bookings)
       .values({
@@ -201,12 +226,22 @@ export async function payDeposit(input: unknown): Promise<ActionResult<{ id: str
         totalCents: trip.priceCents,
         paidCents: depositCents,
         status: 'deposit',
-        paymentRef: `SIM-${randomUUID().slice(0, 8).toUpperCase()}`,
+        paymentRef,
       })
       .returning({ id: schema.bookings.id });
 
     expire(tags.userBookings(actor.id), tags.userRequest(actor.id, tripId));
     refresh(tags.trip(tripId));
+
+    void sendBookingReceiptEmail({
+      to: actor.email,
+      name: actor.name,
+      tripId: trip.id,
+      tripName: trip.name,
+      paymentRef,
+      paidLabel: `€${Math.round(depositCents / 100)}`,
+      kind: 'deposit',
+    });
 
     return ok({ id: row.id });
   });
@@ -249,6 +284,19 @@ export async function payBalance(input: unknown): Promise<ActionResult> {
     });
 
     expire(tags.userBookings(actor.id), tags.userNotifications(actor.id));
+
+    const trip = await db.query.trips.findFirst({ where: eq(schema.trips.id, tripId) });
+    if (trip) {
+      void sendBookingReceiptEmail({
+        to: actor.email,
+        name: actor.name,
+        tripId: trip.id,
+        tripName: trip.name,
+        paymentRef: booking.paymentRef ?? 'CAMINO',
+        paidLabel: `€${Math.round(booking.totalCents / 100)}`,
+        kind: 'balance',
+      });
+    }
     return ok();
   });
 }
@@ -287,6 +335,19 @@ export async function cancelBooking(input: unknown): Promise<ActionResult> {
     });
 
     expire(tags.userBookings(actor.id), tags.userNotifications(actor.id));
+
+    const trip = await db.query.trips.findFirst({ where: eq(schema.trips.id, tripId) });
+    if (trip) {
+      void sendBookingReceiptEmail({
+        to: actor.email,
+        name: actor.name,
+        tripId: trip.id,
+        tripName: trip.name,
+        paymentRef: booking.paymentRef ?? 'CAMINO',
+        paidLabel: `€${Math.round(booking.paidCents / 100)}`,
+        kind: 'refund',
+      });
+    }
     return ok();
   });
 }

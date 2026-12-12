@@ -1,7 +1,7 @@
 'use client';
 
-/* The sticky header. Ported from the prototype's <nav class="nav">, with its
-   `onClick={{ goX }}` handlers replaced by real links. */
+/* Sticky top navigation bar supporting both public visitors (on /, /landing,
+   /how-it-works) and authenticated travellers, organizers, and admins. */
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -12,8 +12,6 @@ import { Photo } from '@/components/ui/Photo';
 import styles from './TopNav.module.css';
 import { useClientPathname } from './useClientPathname';
 
-/* First initials of the signed-in persona's name (Sam Rivera → "SR"). Falls back
-   to a neutral glyph while the session is still loading client-side. */
 function initialsOf(name: string | null | undefined): string {
   const parts = (name ?? '').trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return '··';
@@ -23,26 +21,36 @@ function initialsOf(name: string | null | undefined): string {
     .join('');
 }
 
-/* The header only renders on signed-in pages (AppShell hides it on the public
-   landing/auth screens), so it always shows the account nav. Which persona is
-   signed in — and the role-based views — come from the session now, not the
-   prototype's client-side role toggle, which is gone. */
+const PUBLIC_PATHS = new Set(['/', '/landing', '/how-it-works']);
+
+interface NavStatePayload {
+  authenticated: boolean;
+  role: string | null;
+  name: string | null;
+  initials: string;
+  unreadCount: number;
+  primaryGroupId: string | null;
+  avatarUrl: string | null;
+}
+
 export function TopNav() {
   const pathname = useClientPathname();
-  const { data: session } = useSession();
-  const initials = initialsOf(session?.user?.name);
-  const [navState, setNavState] = useState<{
-    unreadCount: number;
-    primaryGroupId: string | null;
-    avatarUrl: string | null;
-  }>({ unreadCount: 0, primaryGroupId: null, avatarUrl: null });
+  const { data: session, status } = useSession();
+  const [navState, setNavState] = useState<NavStatePayload>({
+    authenticated: false,
+    role: null,
+    name: null,
+    initials: '··',
+    unreadCount: 0,
+    primaryGroupId: null,
+    avatarUrl: null,
+  });
 
   useEffect(() => {
-    if (!session?.user?.id) return;
     let active = true;
-    fetch('/api/nav-state')
+    fetch('/api/nav-state', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
+      .then((d: NavStatePayload | null) => {
         if (active && d) setNavState(d);
       })
       .catch(() => {});
@@ -51,18 +59,47 @@ export function TopNav() {
     };
   }, [session?.user?.id, pathname]);
 
+  const isPublicPath = !pathname || PUBLIC_PATHS.has(pathname);
+  const isAuthed =
+    navState.authenticated ||
+    (status === 'authenticated' && Boolean(session?.user?.id)) ||
+    !isPublicPath;
+  const role = navState.role ?? session?.user?.role ?? null;
+  const initials =
+    navState.initials !== '··' ? navState.initials : initialsOf(session?.user?.name);
+
   const groupHref = navState.primaryGroupId ? routes.group(navState.primaryGroupId) : routes.discover;
-  const links = [
-    { href: routes.discover, label: 'Discover' },
-    { href: groupHref, label: 'My Groups' },
-    { href: routes.howItWorks, label: 'How it works' },
-    { href: routes.explore, label: 'Explore' },
+  const authLinks: { href: string; label: string; match: (p: string) => boolean }[] = [
+    { href: routes.discover, label: 'Discover', match: (p) => p === routes.discover },
+    { href: groupHref, label: 'My Groups', match: (p) => p.startsWith('/groups') },
+    { href: routes.howItWorks, label: 'How it works', match: (p) => p === routes.howItWorks },
+    { href: routes.explore, label: 'Explore', match: (p) => p.startsWith(routes.explore) },
   ];
-  const hasUnread = navState.unreadCount > 0;
+  if (role === 'organizer') {
+    authLinks.push({
+      href: routes.organizer,
+      label: 'Organizer',
+      match: (p) => p.startsWith('/organizer'),
+    });
+  } else if (role === 'admin') {
+    authLinks.push({
+      href: routes.admin,
+      label: 'Console',
+      match: (p) => p.startsWith('/admin'),
+    });
+  }
+
+  const publicLinks: { href: string; label: string; match: (p: string) => boolean }[] = [
+    { href: routes.howItWorks, label: 'How it works', match: (p) => p === routes.howItWorks },
+    { href: routes.landing, label: 'Trips', match: (p) => p === routes.landing || p === '/' },
+  ];
+
+  const links = isAuthed ? authLinks : publicLinks;
+  const hasUnread = isAuthed && navState.unreadCount > 0;
 
   return (
-    <nav className={`nav ${styles.nav}`}>
-      <Link href={routes.discover} className={`nav-brand ${styles.brand}`}>
+    <nav className={`nav ${styles.nav}`} aria-label="Main navigation">
+      <Link href={isAuthed ? routes.discover : '/'} className={styles.brand}>
         <span className={styles.mark}>
           <IconBrand size={17} />
         </span>
@@ -76,7 +113,7 @@ export function TopNav() {
             href={l.href}
             className="btn btn-ghost"
             style={{ borderRadius: 999 }}
-            aria-current={pathname === l.href ? 'page' : undefined}
+            aria-current={pathname && l.match(pathname) ? 'page' : undefined}
           >
             {l.label}
           </Link>
@@ -85,27 +122,34 @@ export function TopNav() {
 
       <div style={{ flex: 1 }} />
 
-      <div className={styles.right}>
-        <Link
-          href={routes.inbox}
-          className="btn btn-icon"
-          style={{ borderRadius: 999, position: 'relative' }}
-          aria-label="Notifications"
-        >
-          <IconBell size={19} />
-          {hasUnread && <span className={styles.dot} />}
-        </Link>
+      {isAuthed ? (
+        <div className={styles.right}>
+          <Link
+            href={routes.inbox}
+            className="btn btn-icon"
+            style={{ borderRadius: 999, position: 'relative' }}
+            aria-label="Notifications"
+          >
+            <IconBell size={19} />
+            {hasUnread && <span className={styles.dot} />}
+          </Link>
 
-        <Link href={routes.profile} className={styles.avatarBtn} aria-label="Your profile">
-          <span className={styles.avatar} style={{ overflow: 'hidden' }}>
-            {navState.avatarUrl ? (
-              <Photo src={navState.avatarUrl} alt="" />
-            ) : (
-              initials
-            )}
-          </span>
-        </Link>
-      </div>
+          <Link href={routes.profile} className={styles.avatarBtn} aria-label="Your profile">
+            <span className={styles.avatar} style={{ overflow: 'hidden' }}>
+              {navState.avatarUrl ? <Photo src={navState.avatarUrl} alt="" /> : initials}
+            </span>
+          </Link>
+        </div>
+      ) : (
+        <div className={styles.right}>
+          <Link href={routes.login} className="btn btn-ghost" style={{ padding: '7px 14px' }}>
+            Sign in
+          </Link>
+          <Link href={routes.signup} className="btn btn-primary" style={{ padding: '7px 16px' }}>
+            Get started
+          </Link>
+        </div>
+      )}
     </nav>
   );
 }

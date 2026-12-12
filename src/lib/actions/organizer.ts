@@ -21,6 +21,7 @@ import {
   createTripSchema,
   moderateReviewSchema,
   publishTripSchema,
+  submitOrgKycSchema,
   updateOrgStatusSchema,
 } from '@/lib/schemas';
 
@@ -308,6 +309,41 @@ export async function createPlace(input: unknown): Promise<ActionResult<{ id: st
   });
 }
 
+export async function submitOrgKyc(input: unknown): Promise<ActionResult> {
+  return guard(async () => {
+    const actor = await getCurrentUser();
+    if (actor.role !== 'admin' && actor.role !== 'organizer') {
+      throw new NotAuthorisedError();
+    }
+
+    const parsed = submitOrgKycSchema.safeParse(input);
+    if (!parsed.success) return fromZodError(parsed.error);
+    const { orgId, registrationNumber, registrationDocUrl } = parsed.data;
+
+    if (actor.role !== 'admin') {
+      const mem = await db.query.orgMembers.findFirst({
+        where: (m, { and, eq: e }) => and(e(m.orgId, orgId), e(m.userId, actor.id)),
+      });
+      if (!mem) throw new NotAuthorisedError();
+    }
+
+    const org = await db.query.orgs.findFirst({ where: eq(schema.orgs.id, orgId) });
+    if (!org) throw new NotFoundError('Organization not found');
+
+    await db
+      .update(schema.orgs)
+      .set({
+        registrationNumber,
+        registrationDocUrl,
+        status: org.status === 'Verified' ? 'Verified' : 'Review',
+      })
+      .where(eq(schema.orgs.id, orgId));
+
+    expire(tags.orgsAll);
+    return ok();
+  });
+}
+
 export async function updateOrgStatus(input: unknown): Promise<ActionResult> {
   return guard(async () => {
     const actor = await getCurrentUser();
@@ -315,7 +351,7 @@ export async function updateOrgStatus(input: unknown): Promise<ActionResult> {
 
     const parsed = updateOrgStatusSchema.safeParse(input);
     if (!parsed.success) return fromZodError(parsed.error);
-    const { orgId, status } = parsed.data;
+    const { orgId, status, kycNotes } = parsed.data;
 
     const org = await db.query.orgs.findFirst({ where: eq(schema.orgs.id, orgId) });
     if (!org) throw new NotFoundError('Organization not found');
@@ -324,6 +360,7 @@ export async function updateOrgStatus(input: unknown): Promise<ActionResult> {
       .update(schema.orgs)
       .set({
         status,
+        kycNotes: kycNotes !== undefined ? kycNotes || null : org.kycNotes,
         verifiedAt: status === 'Verified' ? new Date() : org.verifiedAt,
       })
       .where(eq(schema.orgs.id, orgId));

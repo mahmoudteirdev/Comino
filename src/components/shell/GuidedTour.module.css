@@ -90,7 +90,7 @@
 
 @media (max-width: 760px) {
   .launch {
-    bottom: 84px;
+    display: none;
   }
   .bar {
     bottom: 84px;

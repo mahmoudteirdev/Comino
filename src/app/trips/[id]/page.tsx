@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getCurrentUser } from '@/lib/dal/auth';
 import { getMyTripStandings } from '@/lib/dal/groups';
-import { getReviews, getSavedTripIds } from '@/lib/dal/social';
+import { getReviews, getSavedTripIds, getUserProfileData } from '@/lib/dal/social';
 import { getTrip, getTripDetail, getTripMeta } from '@/lib/dal/trips';
 import { tripGallery } from '@/lib/media';
 import { TripScreen } from './TripScreen';
@@ -15,7 +15,20 @@ export async function generateMetadata({
   const { id } = await params;
   const trip = await getTrip(id);
   if (!trip) return { title: 'Trip not found — Camino' };
-  return { title: `${trip.name} — Camino`, description: trip.blurb };
+  return {
+    title: `${trip.name} — Camino`,
+    description: trip.blurb,
+    openGraph: {
+      title: `${trip.name} · ${trip.place}`,
+      description: trip.blurb,
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${trip.name} — Camino`,
+      description: trip.blurb,
+    },
+  };
 }
 
 export default async function TripPage({ params }: { params: Promise<{ id: string }> }) {
@@ -25,12 +38,13 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
   if (!trip) notFound();
 
   const actor = await getCurrentUser();
-  const [detail, meta, reviews, standings, savedIds] = await Promise.all([
+  const [detail, meta, reviews, standings, savedIds, profile] = await Promise.all([
     getTripDetail(id),
     getTripMeta(id),
     getReviews(id),
     getMyTripStandings(actor.id),
     getSavedTripIds(actor.id),
+    getUserProfileData(actor.id),
   ]);
 
   return (
@@ -42,6 +56,7 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
       reviews={reviews}
       standing={standings[id]}
       saved={savedIds.includes(id)}
+      viewerReferralCode={profile.referralCode}
     />
   );
 }

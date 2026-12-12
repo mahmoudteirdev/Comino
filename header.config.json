@@ -1,0 +1,41 @@
+{
+  "name": "Camino",
+  "nativeName": "كامينو",
+  "tagline": "Volunteer & small-group travel platform — discover impact trips, plan routes together, verify partners, and track real community outcomes.",
+  "theme": "teal",
+  "chips": [
+    "Next.js 16",
+    "PostgreSQL",
+    "Verified NGOs",
+    "Open Source"
+  ],
+  "floating": [
+    "97 ROUTES READY",
+    "VERIFIED KYC",
+    "LIVE GROUP SPACE"
+  ],
+  "ticker": [
+    "DISCOVER VOLUNTEER TRIPS",
+    "COLLABORATIVE ROUTE PLANNING",
+    "SHARED BUDGET & PACKING",
+    "RESEND EMAILS + BLOB MEDIA",
+    "LIVE CHECK-INS & SOS"
+  ],
+  "letter": "C",
+  "colors": {
+    "accent": "#C86646",
+    "soft": "#7DB599"
+  },
+  "mark": {
+    "strokes": [
+      "M12 32 A6 6 0 1 0 12 44 A6 6 0 1 0 12 32",
+      "M18 38 H35 A7 7 0 0 0 35 24 H13 A7 7 0 0 1 13 10 H30"
+    ],
+    "strokeWidth": 5.5,
+    "dot": {
+      "cx": 36,
+      "cy": 10,
+      "r": 6
+    }
+  }
+}

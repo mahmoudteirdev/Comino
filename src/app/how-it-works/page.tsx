@@ -1,8 +1,5 @@
-import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { getSessionUser } from '@/lib/dal/auth';
-import { ChromeOff } from '@/components/shell/ChromeOff';
 import { routes } from '@/lib/routes';
 import styles from './HowItWorks.module.css';
 
@@ -29,18 +26,10 @@ const STEPS = [
   },
 ];
 
-async function PublicChromeGate() {
-  const user = await getSessionUser();
-  return user ? null : <ChromeOff />;
-}
-
-/* Static marketing copy — a server component, no client bundle. */
+/* Static marketing copy — renders with public or authenticated header. */
 export default function HowItWorksPage() {
   return (
     <main className={`st-fade ${styles.main}`}>
-      <Suspense fallback={null}>
-        <PublicChromeGate />
-      </Suspense>
       <div className={styles.head}>
         <span className="tag tag-accent-2" style={{ marginBottom: 14, display: 'inline-block' }}>
           How Camino works

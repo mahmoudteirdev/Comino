@@ -39,6 +39,7 @@ a:hover {
 /* The page ground: a warm accent bloom off the top-right corner. */
 .app-root {
   min-height: 100vh;
+  overflow-x: clip;
   background:
     radial-gradient(1200px 500px at 80% -10%, var(--color-accent-100), transparent 60%),
     var(--color-bg);

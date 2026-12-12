@@ -2,14 +2,15 @@
 
 import { randomBytes, createHash } from 'node:crypto';
 import bcrypt from 'bcryptjs';
-import { eq } from 'drizzle-orm';
+import { and, eq, gt, isNull } from 'drizzle-orm';
 import { AuthError } from 'next-auth';
 import { signIn, signOut } from '@/auth';
 import { db } from '@/db';
 import * as schema from '@/db/schema';
 import { getCurrentUser } from '@/lib/dal/auth';
+import { sendPasswordResetEmail, sendWelcomeEmail } from '@/lib/email';
 import { routes } from '@/lib/routes';
-import { changePasswordSchema, registerUserSchema } from '@/lib/schemas';
+import { changePasswordSchema, registerUserSchema, resetPasswordSchema } from '@/lib/schemas';
 import { ActionError, fromZodError, guard, ok, type ActionResult } from './result';
 
 export type SignInState = { error?: string } | null;
@@ -60,7 +61,7 @@ export async function registerUser(input: unknown): Promise<ActionResult<{ userI
   return guard(async () => {
     const parsed = registerUserSchema.safeParse(input);
     if (!parsed.success) return fromZodError(parsed.error);
-    const { name, email, password, home, interests, ageBand, tripType } = parsed.data;
+    const { name, email, password, home, interests, ageBand, tripType, referralCode } = parsed.data;
     const normalizedEmail = email.trim().toLowerCase();
 
     const existing = await db.query.users.findFirst({
@@ -72,6 +73,18 @@ export async function registerUser(input: unknown): Promise<ActionResult<{ userI
 
     const passwordHash = await bcrypt.hash(password, 10);
     const initials = initialsOf(name);
+    const cleanRef =
+      name
+        .trim()
+        .toUpperCase()
+        .replace(/[^A-Z0-9]+/g, '')
+        .slice(0, 6) || 'CAMINO';
+    const ownReferralCode = `${cleanRef}-${randomBytes(2).toString('hex').toUpperCase()}`;
+    const invitedBy = referralCode?.trim().toUpperCase() || null;
+
+    const referrer = invitedBy
+      ? await db.query.users.findFirst({ where: eq(schema.users.referralCode, invitedBy) })
+      : null;
 
     const userId = await db.transaction(async (tx) => {
       const [user] = await tx
@@ -83,6 +96,8 @@ export async function registerUser(input: unknown): Promise<ActionResult<{ userI
           home: home?.trim() || null,
           role: 'traveller',
           passwordHash,
+          referralCode: ownReferralCode,
+          referredByCode: referrer?.referralCode ?? null,
           status: 'active',
         })
         .returning({ id: schema.users.id });
@@ -101,8 +116,19 @@ export async function registerUser(input: unknown): Promise<ActionResult<{ userI
         body: 'Browse open trips, save favourites in the Atlas, and request to join a small group.',
       });
 
+      if (referrer) {
+        await tx.insert(schema.notifications).values({
+          userId: referrer.id,
+          kind: 'system',
+          title: `${name.trim()} joined via your invite`,
+          body: 'Thanks for inviting a friend to Camino! You can view your referrals in your profile.',
+        });
+      }
+
       return user.id;
     });
+
+    void sendWelcomeEmail(normalizedEmail, name.trim(), ownReferralCode);
 
     return ok({ userId });
   });
@@ -148,10 +174,47 @@ export async function requestPasswordReset(email: string): Promise<ActionResult<
         tokenHash,
         expiresAt: new Date(Date.now() + 60 * 60 * 1000),
       });
+      await sendPasswordResetEmail(normalized, user.name, rawToken);
       if (process.env.NODE_ENV !== 'production') {
         console.info(`[auth] password reset token for ${normalized}: ${rawToken}`);
       }
     }
     return ok({ issued: true });
+  });
+}
+
+export async function resetPasswordWithToken(input: unknown): Promise<ActionResult> {
+  return guard(async () => {
+    const parsed = resetPasswordSchema.safeParse(input);
+    if (!parsed.success) return fromZodError(parsed.error);
+    const { token, newPassword } = parsed.data;
+
+    const tokenHash = createHash('sha256').update(token).digest('hex');
+    const row = await db.query.passwordResetTokens.findFirst({
+      where: and(
+        eq(schema.passwordResetTokens.tokenHash, tokenHash),
+        isNull(schema.passwordResetTokens.usedAt),
+        gt(schema.passwordResetTokens.expiresAt, new Date())
+      ),
+    });
+
+    if (!row) {
+      throw new ActionError('This reset link is invalid or has expired');
+    }
+
+    const nextHash = await bcrypt.hash(newPassword, 10);
+    await db.transaction(async (tx) => {
+      await tx
+        .update(schema.users)
+        .set({ passwordHash: nextHash })
+        .where(eq(schema.users.id, row.userId));
+
+      await tx
+        .update(schema.passwordResetTokens)
+        .set({ usedAt: new Date() })
+        .where(eq(schema.passwordResetTokens.id, row.id));
+    });
+
+    return ok();
   });
 }

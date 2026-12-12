@@ -12,13 +12,15 @@
 }
 
 .brand {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 10px;
   font-family: var(--font-heading);
   font-size: 24px;
   color: var(--color-text);
   margin-right: 0;
+  text-decoration: none;
+  flex-shrink: 0;
 }
 
 .mark {

@@ -22,7 +22,12 @@ const figtree = localFont({
   display: 'swap',
 });
 
+const siteUrl =
+  process.env.NEXT_PUBLIC_APP_URL ||
+  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'https://social-travel-alpha.vercel.app');
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: 'Camino — volunteer & group travel',
   description:
     'Find volunteer and group trips worth taking, plan them with the people going, and see the impact afterwards.',

@@ -32,6 +32,9 @@ export const orgs = pgTable('orgs', {
   emergencyPhone: text('emergency_phone'),
   logoSeed: text('logo_seed'),
   since: integer('since'),
+  registrationNumber: text('registration_number'),
+  registrationDocUrl: text('registration_doc_url'),
+  kycNotes: text('kyc_notes'),
   verifiedAt: timestamp('verified_at', { withTimezone: true }),
 });
 

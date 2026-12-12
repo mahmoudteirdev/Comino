@@ -7,9 +7,14 @@
    the different roles are easy to try. The OAuth buttons are placeholders — no
    provider is configured — and are disabled rather than pretending to work. */
 
-import { useActionState, useState } from 'react';
+import { useActionState, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
-import { requestPasswordReset, signInWithCredentials } from '@/lib/actions/auth';
+import { useRouter } from 'next/navigation';
+import {
+  requestPasswordReset,
+  resetPasswordWithToken,
+  signInWithCredentials,
+} from '@/lib/actions/auth';
 import { DEMO_PASSWORD, DEMO_PERSONAS } from '@/lib/demo-credentials';
 import { routes } from '@/lib/routes';
 import { useCamino } from '@/lib/state/store';
@@ -17,10 +22,20 @@ import { IconBrand } from '@/components/ui/Icon';
 import styles from './LoginScreen.module.css';
 
 export function LoginScreen() {
+  const router = useRouter();
   const [state, action, pending] = useActionState(signInWithCredentials, null);
   const { showToast } = useCamino();
   const [resetEmail, setResetEmail] = useState('');
   const [showReset, setShowReset] = useState(false);
+  const resetTokenFromUrl = useSyncExternalStore(
+    () => () => {},
+    () => new URLSearchParams(window.location.search).get('resetToken'),
+    () => null
+  );
+  const [resetDismissed, setResetDismissed] = useState(false);
+  const resetToken = resetDismissed ? null : resetTokenFromUrl;
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmingReset, setConfirmingReset] = useState(false);
 
   async function handleReset(e: React.FormEvent) {
     e.preventDefault();
@@ -28,6 +43,22 @@ export function LoginScreen() {
     if (res.ok) {
       showToast('If an account matches that email, reset instructions have been sent.');
       setShowReset(false);
+    } else {
+      showToast(res.error);
+    }
+  }
+
+  async function handleCompleteReset(e: React.FormEvent) {
+    e.preventDefault();
+    if (!resetToken) return;
+    setConfirmingReset(true);
+    const res = await resetPasswordWithToken({ token: resetToken, newPassword });
+    setConfirmingReset(false);
+    if (res.ok) {
+      showToast('Password updated — sign in with your new password');
+      setResetDismissed(true);
+      setNewPassword('');
+      router.replace(routes.login);
     } else {
       showToast(res.error);
     }
@@ -97,6 +128,31 @@ export function LoginScreen() {
           ))}
         </div>
       </form>
+
+      {resetToken && (
+        <form
+          className={`card ${styles.card}`}
+          style={{ marginTop: 12, marginBottom: 14, borderColor: 'var(--color-accent)' }}
+          onSubmit={handleCompleteReset}
+        >
+          <div style={{ fontWeight: 700, fontSize: 15 }}>Choose a new password</div>
+          <div className="field">
+            <label htmlFor="rst-new-pw">New password (min 8 chars)</label>
+            <input
+              id="rst-new-pw"
+              type="password"
+              className="input"
+              minLength={8}
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              required
+            />
+          </div>
+          <button type="submit" className="btn btn-primary btn-block" disabled={confirmingReset}>
+            {confirmingReset ? 'Updating password…' : 'Set new password'}
+          </button>
+        </form>
+      )}
 
       {showReset && (
         <form

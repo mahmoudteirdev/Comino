@@ -3,7 +3,7 @@
 /* Onboarding & real account creation. Writes the user row (with bcrypt hash)
    and their onboarding preferences into Postgres, then signs them in. */
 
-import { useState, useTransition } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { signIn } from 'next-auth/react';
@@ -32,6 +32,11 @@ export function OnboardScreen() {
   const [type, setType] = useState('Both');
   const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    const ref = new URLSearchParams(window.location.search).get('ref');
+    if (ref) window.sessionStorage.setItem('camino:ref', ref);
+  }, []);
+
   const toggleInterest = (item: string) =>
     setInterests((prev) => (prev.includes(item) ? prev.filter((x) => x !== item) : [...prev, item]));
 
@@ -40,6 +45,10 @@ export function OnboardScreen() {
     setError(null);
 
     startTransition(async () => {
+      const activeRef =
+        new URLSearchParams(window.location.search).get('ref') ||
+        window.sessionStorage.getItem('camino:ref') ||
+        undefined;
       const result = await registerUser({
         name,
         email,
@@ -48,6 +57,7 @@ export function OnboardScreen() {
         interests,
         ageBand: age,
         tripType: type,
+        referralCode: activeRef,
       });
 
       if (!result.ok) {

@@ -1,92 +1,169 @@
-# Camino
+<p align="center">
+  <img src="docs/readme/header.svg" alt="Camino — Volunteer & group travel platform" width="100%" />
+</p>
 
-A volunteer & group travel app: find a small group trip, get approved by the
-organiser, plan the route together, and see the impact afterwards.
+<p align="center">
+  <a href="https://github.com/mahmoudteirdev/Comino"><img src="https://img.shields.io/badge/GitHub-mahmoudteirdev%2FComino-181717?style=flat-square&logo=github" alt="GitHub Repository" /></a>
+  <a href="https://social-travel-alpha.vercel.app"><img src="https://img.shields.io/badge/Live%20Demo-Vercel-000000?style=flat-square&logo=vercel" alt="Live Demo on Vercel" /></a>
+  <img src="https://img.shields.io/badge/Next.js-16.2-000000?style=flat-square&logo=next.js" alt="Next.js 16" />
+  <img src="https://img.shields.io/badge/PostgreSQL-Drizzle%20ORM-336791?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL + Drizzle" />
+  <img src="https://img.shields.io/badge/Verified-92%20Vitest%20%2B%2046%20Playwright-527B65?style=flat-square" alt="Verified Tests" />
+  <img src="https://img.shields.io/badge/License-MIT-C86646?style=flat-square" alt="MIT License" />
+</p>
 
-This is a Next.js implementation of the 33-screen interactive prototype in
-[`design/Social/Social Travel.dc.html`](design/Social/Social%20Travel.dc.html),
-authored in Claude Design.
+## Table of Contents
 
+- [Visual Preview 📸](#visual-preview-)
+- [System Architecture 🗺️](#system-architecture-%EF%B8%8F)
+- [About The Project 👨‍💻](#about-the-project-)
+- [Tech Stack & Routes Matrix 🧰](#tech-stack--routes-matrix-)
+- [Getting Started & Environment Variables 🚀](#getting-started--environment-variables-)
+- [Security, Testing & Documentation 🛡️](#security-testing--documentation-%EF%B8%8F)
+- [GitHub Stats & License 📈](#github-stats--license-)
+
+---
+
+## Visual Preview 📸
+
+| Desktop Discover & Navigation | Collaborative Group Space | Mobile Responsive |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/discover-desktop.png" alt="Desktop Discover View" width="100%" /> | <img src="docs/screenshots/group-space.png" alt="Group Space View" width="100%" /> | <img src="docs/screenshots/mobile-discover.png" alt="Mobile View" width="240" /> |
+
+---
+
+## System Architecture 🗺️
+
+```mermaid
+flowchart LR
+  User["User / Browser"] --> Proxy["Next.js 16 Proxy & App Router"]
+  Proxy --> Cache["Cache Components (use cache)"]
+  Proxy --> Actions["Authorized Server Actions"]
+  Cache --> DB[("Neon PostgreSQL · Drizzle ORM")]
+  Actions --> DB
+  Actions --> Cloud["Auth.js · Vercel Blob · Resend Email"]
+```
+
+---
+
+## About The Project 👨‍💻
+
+```yaml
+project:
+  name: Camino
+  author: Mahmoud Teir
+  github: https://github.com/mahmoudteirdev/Comino
+  live_url: https://social-travel-alpha.vercel.app
+  purpose: >
+    Small-group volunteer and adventure travel platform where travellers discover
+    verified partner trips, submit KYC-backed applications, collaborate on routes,
+    packing lists, and split budgets, and track real community impact.
+
+architecture:
+  framework: Next.js 16.2 (App Router, Cache Components, Turbopack)
+  database: Neon PostgreSQL + Drizzle ORM (45 normalized tables)
+  auth: Auth.js v5 (Credentials + bcrypt + JWT sessions + password reset tokens)
+  storage: Vercel Blob / S3-R2 adapter (/api/upload)
+  email: Resend REST API (welcome, reset password, request approval, booking receipts)
+
+key_capabilities:
+  - Trip discovery, geospatial coordinate search, interactive Leaflet maps, and Atlas explorer
+  - Group Space with live chat polling, route voting & comments, shared album, documents, packing & split budget
+  - Simulated booking lifecycle with deposit, balance settlement, refunds, and printable receipts
+  - Organization KYC certificate verification, volunteer medical insurance upload, and Admin console
+  - Personal referral codes, WhatsApp/clipboard sharing, and dynamic Next.js Open Graph trip cards
+```
+
+---
+
+## Tech Stack & Routes Matrix 🧰
+
+<p align="left">
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nextjs/nextjs-original.svg" height="34" alt="Next.js" />&nbsp;&nbsp;
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg" height="34" alt="React" />&nbsp;&nbsp;
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg" height="34" alt="TypeScript" />&nbsp;&nbsp;
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg" height="34" alt="PostgreSQL" />&nbsp;&nbsp;
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/playwright/playwright-original.svg" height="34" alt="Playwright" />&nbsp;&nbsp;
+  <img src="https://img.shields.io/badge/Drizzle_ORM-C5F74F?style=flat-square&logo=drizzle&logoColor=black" alt="Drizzle ORM" />&nbsp;
+  <img src="https://img.shields.io/badge/Resend-000000?style=flat-square&logo=resend&logoColor=white" alt="Resend" />&nbsp;
+  <img src="https://img.shields.io/badge/Vercel_Blob-000000?style=flat-square&logo=vercel&logoColor=white" alt="Vercel Blob" />
+</p>
+
+| Route / Module | Purpose | Access |
+|---|---|---|
+| `/`, `/landing`, `/how-it-works` | Marketing landing & platform onboarding guide | Public |
+| `/login`, `/signup`, `/admin/login` | Account registration, password reset, and Auth.js sign-in | Public |
+| `/discover`, `/search`, `/explore`, `/saved` | Trip catalogue, geo search, Atlas explorer, saved trips | Authenticated |
+| `/trips/[id]` & `/opengraph-image` | Trip detail, gallery, referral share, dynamic OG image card | Authenticated / Public OG |
+| `/trips/[id]/request`, `/booking`, `/confirmed` | Join application + insurance upload & simulated checkout | Authenticated |
+| `/groups/[id]`, `/roster`, `/live`, `/recap` | Group chat, route voting, album, budget split, check-ins | Group Member |
+| `/profile`, `/wallet`, `/inbox`, `/messages`, `/sos` | Profile & referrals, receipts, DMs, SOS alerts | Authenticated |
+| `/organizer`, `/organizer/finances`, `/organizer/trips/new` | Approval queue, KYC submission, CSV roster, trip publisher | Organizer / Admin (`RBAC`) |
+| `/admin` | Platform KPIs, Kanban listings, review moderation, org KYC approval | Admin (`RBAC`) |
+
+---
+
+## Getting Started & Environment Variables 🚀
+
+### 1. Prerequisites
+- **Node.js** `>= 20` and `npm`
+- **PostgreSQL 14+** (Neon Serverless Postgres recommended)
+
+### 2. Clone & Install
 ```bash
+git clone https://github.com/mahmoudteirdev/Comino.git
+cd Comino
+npm install
+```
+
+### 3. Environment Variables
+Copy `.env.example` to `.env.local` and supply your values (never commit `.env.local`):
+```dotenv
+DATABASE_URL=postgresql://USER:PASSWORD@HOST.neon.tech/camino?sslmode=require
+AUTH_SECRET=replace-with-32-byte-base64-secret
+AUTH_TRUST_HOST=true
+
+# Cloud media uploads (optional locally; falls back to public/uploads/)
+BLOB_READ_WRITE_TOKEN=
+
+# Transactional email notifications via Resend
+RESEND_API_KEY=
+RESEND_FROM_EMAIL=Camino <onboarding@resend.dev>
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+```
+
+### 4. Database Setup & Local Run
+```bash
+npm run db:generate
+npm run db:migrate
+npm run db:seed
 npm run dev
 ```
 
-Then open http://localhost:3000. There is a **Play demo** button in the corner
-that walks the app screen by screen.
-
-## How the port maps to the prototype
-
-The prototype is a single `DCLogic` component: one `state` object, one big
-`renderVals()` view model, and `<sc-if>` blocks switching the whole UI off a
-`state.screen` string. Three things changed in the port, and nothing else did.
-
-| Prototype | Here |
-| --- | --- |
-| `state.screen` switches the view | Real App Router routes — see [`src/lib/routes.ts`](src/lib/routes.ts) |
-| `renderVals()` returns 293 bindings | Each screen derives what it needs from the store |
-| One `setState` tree | Context + reducer in [`src/lib/state/store.tsx`](src/lib/state/store.tsx) |
-
-Handler bodies, mock data, and copy are carried over unchanged. Where a
-prototype handler set `screen`, the port applies the same state change and then
-navigates.
-
-## Layout
-
-```
-src/
-  app/          one directory per screen: page.tsx + <Name>Screen.tsx + CSS module
-  components/   shell chrome (nav, tab bar, toast, tour), trip cards, map, UI atoms
-  data/         the prototype's 54 data constants, typed — generated, do not hand-edit
-  lib/
-    atlas.ts    ATLAS_MORE merged into the country/city/place tables
-    routes.ts   every screen's URL
-    state/      store, actions, initial state, types
-  styles/
-    organic.css the design system, ported verbatim
-    shell.css   app-shell styles from the prototype's <head>
-```
-
-### The data layer is generated
-
-`src/data/*.ts` was produced by evaluating the prototype's class and serialising
-its constants, so the data is identical to the source rather than
-hand-transcribed. If the design changes, re-extract rather than editing those
-files by hand — they carry a header saying so.
-
-### Styling: the Organic design system, no Tailwind
-
-[`src/styles/organic.css`](src/styles/organic.css) is the design system copied
-verbatim from the Claude Design project — the token sheet (`--color-*`,
-`--font-*`, `--space-*`, `--radius-*`, `--shadow-*`) plus its component layer
-(`.btn`, `.card`, `.tag`, `.seg`, `.input`, `.nav`, `.table`, `.dialog`).
-
-Build with those classes and tokens; per-screen layout goes in a CSS module
-beside the component. Don't hard-code a hex, a font, or a px value the tokens
-already carry. Tailwind is deliberately absent: the system is already a complete
-plain-CSS layer and its own guide asks consumers to use these classes rather
-than a parallel set.
-
-The one deliberate exception to the palette is an alarm red
-(`oklch(.55 .2 25)`) on the SOS screen and destructive console actions, which
-the prototype specified outside the Organic ramps.
-
-## Notes on the screens
-
-- **Maps** (group route, search results, explore) use Leaflet, loaded through
-  `next/dynamic` with `ssr: false` because Leaflet touches `window` on import.
-- **Persistence** lives entirely in Postgres now. Every screen reads through the
-  server-only DAL and writes through authorized Server Actions; nothing is
-  mirrored to `localStorage`. The client store keeps only ephemeral in-session UI
-  state (open tab, draft filters, the tour position, a toast).
-- **Sign-in is real.** Login authenticates through Auth.js v5 (credentials +
-  bcrypt against `users.password_hash`, JWT sessions) and the DAL gates every
-  read by role. **Sign-up and the booking card fields are still front-end only** —
-  they submit nothing and store nothing. Before wiring payments, hand the card
-  fields to a hosted element (Stripe Elements or equivalent) so card data never
-  reaches this origin.
-
-## Checks
-
+### 5. Run Verification Suite
 ```bash
-npx tsc --noEmit && npx eslint src --max-warnings=0 && npx next build
+npm run typecheck
+npm run lint -- --max-warnings=0
+npm run test
+npm run build
+npm run test:e2e
 ```
+
+---
+
+## Security, Testing & Documentation 🛡️
+
+- **Authentication & RBAC**: Auth.js v5 JWT sessions backed by bcrypt hashes; every Server Action and DAL query enforces `traveller` / `member` / `organizer` / `admin` authorization independently of middleware redirects.
+- **Validation & Safety**: Strict Zod v4 validation (`src/lib/schemas/index.ts`), MIME/size enforcement in `/api/upload`, safe DOM `textContent` map popups in Leaflet, and self-hosted fonts (`next/font/local`).
+- **Detailed Documentation**:
+  - [Technical Design & Architecture](docs/TECHNICAL_DESIGN.md)
+  - [Backend Persistence Architecture Plan](docs/plans/backend-persistence.md)
+
+---
+
+## GitHub Stats & License 📈
+
+<p align="center">
+  <img src="https://github-readme-stats.vercel.app/api?username=mahmoudteirdev&show_icons=true&hide_border=true&bg_color=0C1714&title_color=C86646&icon_color=7DB599&text_color=F5EAD8" alt="Mahmoud Teir GitHub Stats" />
+</p>
+
+Licensed under the **MIT License** — Built by **Mahmoud Teir** ([mahmoudteirdev](https://github.com/mahmoudteirdev)).

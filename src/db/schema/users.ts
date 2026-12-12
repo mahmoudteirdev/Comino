@@ -32,10 +32,15 @@ export const users = pgTable(
     role: text('role').notNull().default('traveller'),
     /** bcrypt hash of the account password. Null until a password is set. */
     passwordHash: text('password_hash'),
+    referralCode: text('referral_code'),
+    referredByCode: text('referred_by_code'),
     status: text('status').notNull().default('active'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [uniqueIndex('users_email_key').on(t.email)]
+  (t) => [
+    uniqueIndex('users_email_key').on(t.email),
+    uniqueIndex('users_referral_code_key').on(t.referralCode),
+  ]
 );
 
 export const userPreferences = pgTable('user_preferences', {

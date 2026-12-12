@@ -50,6 +50,7 @@ export function NgoScreen({ ngo }: { ngo: NgoData }) {
             </div>
             <div style={{ fontSize: 14, color: 'var(--color-neutral-600)', marginTop: 2 }}>
               {ngo.country} · since {ngo.since}
+              {ngo.registrationNumber ? ` · Reg. ${ngo.registrationNumber}` : ''}
             </div>
           </div>
           <Link href={routes.dm(ngo.contactName)} className="btn btn-primary">

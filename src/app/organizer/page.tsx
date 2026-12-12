@@ -41,6 +41,9 @@ export default async function OrganizerPage({
       orgId={orgId}
       orgName={org?.name ?? 'Camino Partner'}
       orgLogo={org?.logo ?? '/images/ngo/seawatch.jpg'}
+      orgStatus={org?.status ?? 'Pending'}
+      orgRegistrationNumber={org?.registrationNumber ?? null}
+      orgRegistrationDocUrl={org?.registrationDocUrl ?? null}
       orgTrips={orgTrips}
       kpis={kpis!}
       pending={pending}

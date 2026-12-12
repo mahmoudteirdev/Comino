@@ -1,11 +1,25 @@
-/* Marker that hides the account chrome (header + mobile tab bar) on the screen
-   that renders it. AppShell always renders the chrome; a page drops this at its
-   root and the `.app-root:has([data-chrome-off])` rule in shell.css hides the
-   header and tab bar in the server HTML — structural visibility, so the public
-   entry screens and the console never flash the nav and the root layout stays
-   free of the pathname read that would bail every route out of its static shell.
+'use client';
 
-   It renders nothing visible; it exists only for the `:has()` selector to find. */
+/* Marker that hides the account chrome (header + mobile tab bar) on chromeless
+   auth and admin console routes. Because Next.js 16 + React 19 may keep a
+   visited route segment offscreen in Activity cache after soft navigation,
+   we gate the attribute on the active pathname once hydrated so logging in
+   never leaves [data-chrome-off] hiding TopNav on /discover. */
+
+import { usePathname } from 'next/navigation';
+import { useSyncExternalStore } from 'react';
+
+const CHROME_OFF_PREFIXES = ['/login', '/signup', '/admin'];
+const subscribe = () => () => {};
+
 export function ChromeOff() {
-  return <div data-chrome-off hidden />;
+  const pathname = usePathname();
+  const mounted = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false
+  );
+
+  const active = !mounted || CHROME_OFF_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+  return active ? <div data-chrome-off hidden /> : null;
 }

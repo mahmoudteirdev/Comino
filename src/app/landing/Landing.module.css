@@ -3,7 +3,7 @@
   margin: 0 auto;
   padding: 48px 28px 20px;
   display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
   gap: 44px;
   align-items: center;
 }
@@ -88,7 +88,7 @@
 
 .featureGrid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
 }
 
@@ -136,27 +136,43 @@
 
 .tripGrid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
 }
 
 .tripCard {
   padding: 0;
+  gap: 0;
+  min-width: 0;
+  width: 100%;
   overflow: hidden;
   cursor: pointer;
 }
 
 .tripLink {
   color: inherit;
-  display: block;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
 .tripLink:hover {
   color: inherit;
 }
 
 .tripMedia {
-  height: 150px;
+  aspect-ratio: 16 / 10;
+  width: 100%;
+  flex: 0 0 auto;
+  overflow: hidden;
   position: relative;
+}
+
+.tripMedia img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .tripTag {
@@ -250,7 +266,7 @@
 
 @media (max-width: 760px) {
   .hero {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     padding: 28px 16px 12px;
   }
   .h1 {
@@ -259,10 +275,10 @@
   .featureGrid,
   .tripGrid,
   .quotes {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .stats {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .closerH2 {
     font-size: 28px;

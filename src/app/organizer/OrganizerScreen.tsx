@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { resolveRequest } from '@/lib/actions/trips';
 import { postUpdate } from '@/lib/actions/groups';
+import { submitOrgKyc } from '@/lib/actions/organizer';
 import { useCamino } from '@/lib/state/store';
 import type { getPendingRequests, getGroupUpdates } from '@/lib/dal/groups';
 import type { getRoster } from '@/lib/dal/organizer';
@@ -19,6 +20,9 @@ interface OrganizerScreenProps {
   orgId: string;
   orgName: string;
   orgLogo: string;
+  orgStatus?: string;
+  orgRegistrationNumber?: string | null;
+  orgRegistrationDocUrl?: string | null;
   orgTrips: { id: string; name: string; status: string }[];
   kpis: { pending: number; seatsLabel: string; fundsLabel: string; daysToDeparture: number | null };
   pending: Awaited<ReturnType<typeof getPendingRequests>>;
@@ -33,6 +37,9 @@ export function OrganizerScreen({
   orgId,
   orgName,
   orgLogo,
+  orgStatus = 'Verified',
+  orgRegistrationNumber = null,
+  orgRegistrationDocUrl = null,
   orgTrips,
   kpis,
   pending,
@@ -47,6 +54,52 @@ export function OrganizerScreen({
   const [resolved, setResolved] = useState<Set<string>>(new Set());
   const [draft, setDraft] = useState('');
   const [posting, setPosting] = useState(false);
+  const [regNumber, setRegNumber] = useState(orgRegistrationNumber ?? '');
+  const [regDocUrl, setRegDocUrl] = useState(orgRegistrationDocUrl ?? '');
+  const [uploadingKyc, setUploadingKyc] = useState(false);
+  const [savingKyc, setSavingKyc] = useState(false);
+
+  async function onUploadKycDoc(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingKyc(true);
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('folder', 'docs');
+      const res = await fetch('/api/upload', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok || !data.url) {
+        showToast(data.error ?? 'KYC upload failed');
+        return;
+      }
+      setRegDocUrl(data.url);
+      showToast('Registration certificate uploaded');
+    } finally {
+      setUploadingKyc(false);
+    }
+  }
+
+  async function handleSaveKyc(e: React.FormEvent) {
+    e.preventDefault();
+    if (!regNumber.trim() || !regDocUrl) {
+      showToast('Enter registration number and upload certificate');
+      return;
+    }
+    setSavingKyc(true);
+    const res = await submitOrgKyc({
+      orgId,
+      registrationNumber: regNumber.trim(),
+      registrationDocUrl: regDocUrl,
+    });
+    setSavingKyc(false);
+    if (!res.ok) {
+      showToast(res.error);
+      return;
+    }
+    showToast('KYC verification documents saved');
+    startTransition(() => router.refresh());
+  }
 
   const openRequests = pending.filter((r) => !resolved.has(r.id));
   const [seats, cap] = kpis.seatsLabel.split('/');
@@ -165,6 +218,22 @@ export function OrganizerScreen({
                       <span style={{ fontSize: 12, color: 'var(--color-neutral-600)' }}>
                         {r.from} · {r.when}
                       </span>
+                      {r.passportCountry && (
+                        <span className="tag tag-neutral" style={{ padding: '1px 8px', fontSize: 11 }}>
+                          {r.passportCountry}
+                        </span>
+                      )}
+                      {r.insuranceDocUrl && (
+                        <a
+                          href={r.insuranceDocUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="tag tag-accent-2"
+                          style={{ padding: '1px 8px', fontSize: 11, textDecoration: 'none' }}
+                        >
+                          Insurance attached ↗
+                        </a>
+                      )}
                     </div>
                     <p className={styles.reqNote}>{r.note}</p>
                   </div>
@@ -272,6 +341,45 @@ export function OrganizerScreen({
               ))}
             </div>
           </div>
+
+          <form className="card" style={{ padding: 20 }} onSubmit={handleSaveKyc}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+              <b>Organization KYC</b>
+              <span className={`tag ${orgStatus === 'Verified' ? 'tag-accent-2' : 'tag-neutral'}`} style={{ padding: '2px 8px', fontSize: 11 }}>
+                {orgStatus}
+              </span>
+            </div>
+            <div className="field" style={{ marginBottom: 10 }}>
+              <label htmlFor="kyc-reg" style={{ fontSize: 12 }}>Registration / NGO ID</label>
+              <input
+                id="kyc-reg"
+                className="input"
+                value={regNumber}
+                onChange={(e) => setRegNumber(e.target.value)}
+                placeholder="e.g. CR-NGO-48219"
+              />
+            </div>
+            <div className="field" style={{ marginBottom: 12 }}>
+              <label htmlFor="kyc-doc" style={{ fontSize: 12 }}>Registration certificate (PDF / photo)</label>
+              <input
+                id="kyc-doc"
+                type="file"
+                accept="application/pdf,image/jpeg,image/png,image/webp"
+                className="input"
+                style={{ paddingTop: 9 }}
+                onChange={onUploadKycDoc}
+                disabled={uploadingKyc}
+              />
+              {regDocUrl && (
+                <a href={regDocUrl} target="_blank" rel="noreferrer" style={{ fontSize: 12, marginTop: 4, display: 'inline-block' }}>
+                  View uploaded certificate ↗
+                </a>
+              )}
+            </div>
+            <button type="submit" className="btn btn-secondary btn-block" disabled={savingKyc || uploadingKyc}>
+              {savingKyc ? 'Saving…' : 'Update KYC documents'}
+            </button>
+          </form>
         </aside>
       </div>
     </main>

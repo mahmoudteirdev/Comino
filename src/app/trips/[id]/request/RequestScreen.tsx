@@ -11,11 +11,11 @@
    cannot approve their own request, and a server-side shortcut that let them
    would be a genuine hole. Approval now happens on the organizer dashboard. */
 
-import { useActionState, useState } from 'react';
+import { useActionState, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Trip, TripDetail } from '@/lib/types';
-import { submitRequest } from '@/lib/actions/trips';
-import { payDeposit } from '@/lib/actions/trips';
+import { submitRequest, payDeposit } from '@/lib/actions/trips';
+import { useCamino } from '@/lib/state/store';
 import { routes } from '@/lib/routes';
 import { TripSummaryAside } from '@/components/trips/TripSummaryAside';
 import { IconCheck, IconChevronLeft } from '@/components/ui/Icon';
@@ -56,15 +56,51 @@ export function RequestScreen({
   status,
 }: RequestScreenProps) {
   const router = useRouter();
+  const { showToast } = useCamino();
   const [consented, setConsented] = useState(false);
+  const [insuranceDocUrl, setInsuranceDocUrl] = useState<string | null>(null);
+  const [uploadingInsurance, setUploadingInsurance] = useState(false);
+
+  useEffect(() => {
+    const ref = new URLSearchParams(window.location.search).get('ref');
+    if (ref) window.sessionStorage.setItem('camino:ref', ref);
+  }, []);
+
+  async function onUploadInsurance(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingInsurance(true);
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('folder', 'docs');
+      const res = await fetch('/api/upload', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok || !data.url) {
+        showToast(data.error ?? 'Insurance upload failed');
+        return;
+      }
+      setInsuranceDocUrl(data.url);
+      showToast('Medical insurance document attached');
+    } finally {
+      setUploadingInsurance(false);
+    }
+  }
 
   const [formState, action, pending] = useActionState<FormState, FormData>(
     async (_prev, formData) => {
+      const activeRef =
+        new URLSearchParams(window.location.search).get('ref') ||
+        window.sessionStorage.getItem('camino:ref') ||
+        undefined;
       const result = await submitRequest({
         tripId: trip.id,
         note: String(formData.get('note') ?? ''),
         emergencyContact: String(formData.get('emergencyContact') ?? '') || undefined,
         emergencyPhone: String(formData.get('emergencyPhone') ?? '') || undefined,
+        passportCountry: String(formData.get('passportCountry') ?? '') || undefined,
+        insuranceDocUrl: insuranceDocUrl || undefined,
+        referralCode: activeRef,
         acceptedSafetyNotes: formData.get('consent') === 'on',
       });
 
@@ -127,6 +163,30 @@ export function RequestScreen({
                   <div className="field">
                     <label htmlFor="rq-phone">Contact phone</label>
                     <input id="rq-phone" name="emergencyPhone" className="input" placeholder="+351 …" />
+                  </div>
+                </div>
+
+                <div className={styles.pair}>
+                  <div className="field">
+                    <label htmlFor="rq-passport">Passport nationality (optional)</label>
+                    <input id="rq-passport" name="passportCountry" className="input" placeholder="e.g. Portugal" />
+                  </div>
+                  <div className="field">
+                    <label htmlFor="rq-ins">Medical &amp; evacuation insurance (PDF / photo)</label>
+                    <input
+                      id="rq-ins"
+                      type="file"
+                      accept="application/pdf,image/jpeg,image/png,image/webp"
+                      className="input"
+                      style={{ paddingTop: 9 }}
+                      onChange={onUploadInsurance}
+                      disabled={uploadingInsurance}
+                    />
+                    {insuranceDocUrl && (
+                      <div style={{ fontSize: 12, color: 'var(--color-accent-2)', marginTop: 4 }}>
+                        ✓ Insurance proof attached
+                      </div>
+                    )}
                   </div>
                 </div>
 
