@@ -8,10 +8,11 @@ export const metadata: Metadata = {
 };
 
 export default function SignupPage() {
+  const googleEnabled = Boolean(process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET);
   return (
     <>
       <ChromeOff />
-      <OnboardScreen />
+      <OnboardScreen googleEnabled={googleEnabled} />
     </>
   );
 }

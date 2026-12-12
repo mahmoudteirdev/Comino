@@ -32,6 +32,7 @@ interface DiscoverScreenProps {
   savedTrips: Trip[];
   savedIds: string[];
   userHome: string;
+  isGuest?: boolean;
 }
 
 export function DiscoverScreen({
@@ -40,6 +41,7 @@ export function DiscoverScreen({
   savedTrips,
   savedIds,
   userHome,
+  isGuest = false,
 }: DiscoverScreenProps) {
   const savedSet = new Set(savedIds);
   const { get, set } = useUrlState();
@@ -140,6 +142,7 @@ export function DiscoverScreen({
             trip={trip}
             standing={standings[trip.id]}
             saved={savedSet.has(trip.id)}
+            isGuest={isGuest}
           />
         ))}
       </div>

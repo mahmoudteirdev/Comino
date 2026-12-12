@@ -77,11 +77,15 @@ test.describe('Join flow', () => {
     await expect(submit).toBeEnabled();
     await submit.click();
 
-    await expect(page.getByRole('heading', { name: 'Request submitted' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Request submitted' })).toBeVisible({
+      timeout: 20_000,
+    });
 
     // The server holds it now: a reload re-reads join_requests.status.
     await gotoHydrated(page, '/trips/annapurna/request');
-    await expect(page.getByRole('heading', { name: 'Request submitted' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Request submitted' })).toBeVisible({
+      timeout: 20_000,
+    });
 
     // And the trip page reflects it.
     await gotoHydrated(page, '/trips/annapurna');

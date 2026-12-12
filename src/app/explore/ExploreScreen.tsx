@@ -41,11 +41,17 @@ interface ExploreScreenProps {
   atlas: AtlasTree;
   favoriteIds: string[];
   plannerIds: string[];
+  isGuest?: boolean;
 }
 
 type FoundPlace = Place & { cityId: string };
 
-export function ExploreScreen({ atlas, favoriteIds, plannerIds }: ExploreScreenProps) {
+export function ExploreScreen({
+  atlas,
+  favoriteIds,
+  plannerIds,
+  isGuest = false,
+}: ExploreScreenProps) {
   const { showToast } = useCamino();
   const { get, set } = useUrlState();
   const router = useRouter();
@@ -74,6 +80,11 @@ export function ExploreScreen({ atlas, favoriteIds, plannerIds }: ExploreScreenP
   }, [plannerIds, planOverlay]);
 
   async function onToggleFav(id: string) {
+    if (isGuest) {
+      showToast('Sign in to save favourite places');
+      router.push(`${routes.login}?redirectTo=${encodeURIComponent(routes.explore)}`);
+      return;
+    }
     const next = !isFav(id);
     setFavOverlay((o) => ({ ...o, [id]: next }));
 
@@ -91,6 +102,11 @@ export function ExploreScreen({ atlas, favoriteIds, plannerIds }: ExploreScreenP
   }
 
   async function onTogglePlan(id: string) {
+    if (isGuest) {
+      showToast('Sign in to add spots to your planner');
+      router.push(`${routes.login}?redirectTo=${encodeURIComponent(routes.explore)}`);
+      return;
+    }
     const next = !inPlan(id);
     setPlanOverlay((o) => ({ ...o, [id]: next }));
 

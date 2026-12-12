@@ -1,0 +1,101 @@
+import { expect, test } from '@playwright/test';
+
+/* Unauthenticated visitor flows: hero social avatars, complete public TopNav
+   and MobileTabbar, open browsing of /discover, /explore, /search, and
+   /trips/[id], protected route redirect enforcement, and Google OAuth UI. */
+
+test.use({ storageState: { cookies: [], origins: [] } });
+
+test.describe('Public visitor experience & Google Sign-In', () => {
+  test('landing renders 3 loaded hero avatars, full public navbar, and Atlas strip', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await expect(page.locator('.app-root[data-hydrated="true"]')).toBeVisible();
+
+    // All 3 social proof avatars must be real loaded images, not blank dots.
+    const avatarImgs = page.locator('main img[alt*="traveller"], main img[alt*="leader"]');
+    await expect(avatarImgs).toHaveCount(3);
+    for (let i = 0; i < 3; i++) {
+      await expect
+        .poll(() =>
+          avatarImgs.nth(i).evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)
+        )
+        .toBe(true);
+    }
+
+    // TopNav shows all 4 browsing links plus Sign in / Get started.
+    const nav = page.locator('nav[aria-label="Main navigation"]');
+    await expect(nav.getByRole('link', { name: 'Discover' })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Explore' })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Search' })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'How it works' })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Sign in' })).toBeVisible();
+
+    await expect(page.getByRole('heading', { name: 'Explore the Atlas' })).toBeVisible();
+
+    // Hovering primary Get started link-button must preserve white text contrast.
+    const getStartedNav = nav.getByRole('link', { name: 'Get started' });
+    await getStartedNav.hover();
+    const primaryHoverColor = await getStartedNav.evaluate((el) => getComputedStyle(el).color);
+    expect(primaryHoverColor).toBe('rgb(255, 255, 255)');
+
+    const heroCta = page.getByRole('link', { name: 'Get started free' });
+    await heroCta.hover();
+    const secondaryHoverColor = await heroCta.evaluate((el) => getComputedStyle(el).color);
+    expect(secondaryHoverColor).toBe('rgb(32, 30, 29)');
+  });
+
+  test('guests can browse discover, explore, search, and trip details without redirect', async ({
+    page,
+  }) => {
+    await page.goto('/discover');
+    await expect(page).toHaveURL(/\/discover/);
+    await expect(page.getByRole('heading', { name: 'Open groups looking for you' })).toBeVisible();
+
+    await page.goto('/explore');
+    await expect(page).toHaveURL(/\/explore/);
+    await expect(page.getByRole('heading', { name: 'Explore the world' })).toBeVisible();
+
+    await page.goto('/search');
+    await expect(page).toHaveURL(/\/search/);
+
+    await page.goto('/trips/turtle');
+    await expect(page).toHaveURL(/\/trips\/turtle/);
+    await expect(page.getByRole('heading', { name: 'Sea Turtle Conservation' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Sign in to request spot' })).toBeVisible();
+  });
+
+  test('private routes still redirect unauthenticated visitors to login', async ({ page }) => {
+    await page.goto('/profile');
+    await expect(page).toHaveURL(/\/login/);
+
+    await page.goto('/trips/turtle/request');
+    await expect(page).toHaveURL(/\/login/);
+  });
+
+  test('login and signup display Continue with Google button', async ({ page }) => {
+    await page.goto('/login');
+    await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible();
+
+    await page.goto('/signup');
+    await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible();
+  });
+
+  test('mobile guest viewport renders mobile tabbar cleanly with zero overflow', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/discover');
+    await expect(page.locator('.app-root[data-hydrated="true"]')).toBeVisible();
+
+    const tabbar = page.locator('nav.mobile-tabbar');
+    await expect(tabbar).toBeVisible();
+    await expect(tabbar.getByRole('link')).toHaveCount(4);
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+});

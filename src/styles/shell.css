@@ -23,8 +23,44 @@ a {
   color: var(--color-accent-700);
   text-decoration: none;
 }
-a:hover {
+a:not(.btn):not(.chip):hover {
   color: var(--color-accent);
+}
+
+/* Reinforce button contrast over global anchor/nav rules. */
+a.btn-primary,
+a.btn-primary:hover,
+a.btn-primary:active,
+.nav a.btn-primary,
+.nav a.btn-primary:hover {
+  color: #fff;
+}
+a.btn-secondary,
+a.btn-secondary:hover,
+a.btn-secondary:active,
+.nav a.btn-secondary,
+.nav a.btn-secondary:hover {
+  color: var(--color-text);
+}
+
+/* Shared pill chips for inline quick-filters. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-neutral-800);
+  background: var(--color-surface);
+  border: 1px solid color-mix(in srgb, var(--color-text) 14%, transparent);
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.chip:hover {
+  background: var(--color-accent-100);
+  border-color: var(--color-accent-300);
+  color: var(--color-accent-800);
 }
 
 ::-webkit-scrollbar {
@@ -188,6 +224,7 @@ button:active { transform: translateY(1px); }
   padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
   justify-content: space-around;
 }
+.mobile-tabbar a,
 .mobile-tabbar button {
   display: flex;
   flex-direction: column;
@@ -202,9 +239,14 @@ button:active { transform: translateY(1px); }
   font-weight: 600;
   padding: 4px 10px;
   border-radius: 12px;
+  text-decoration: none;
 }
-.mobile-tabbar button:hover { color: var(--color-accent); }
-.mobile-tabbar button[aria-current='page'] { color: var(--color-accent); }
+.mobile-tabbar a:hover,
+.mobile-tabbar button:hover,
+.mobile-tabbar a[aria-current='page'],
+.mobile-tabbar button[aria-current='page'] {
+  color: var(--color-accent);
+}
 
 @media (max-width: 760px) {
   .desktop-only { display: none !important; }

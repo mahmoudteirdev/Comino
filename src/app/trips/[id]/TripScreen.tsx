@@ -20,9 +20,12 @@ interface TripScreenProps {
   meta: Awaited<ReturnType<typeof getTripMeta>>;
   gallery: string[];
   reviews: ReviewSetView;
+  priceTiers?: { name: string; amount: string; note: string; pct: number }[];
+  tripRoutes?: { id: string; name: string; meta: string; desc: string }[];
   standing?: TripStanding;
   saved?: boolean;
   viewerReferralCode?: string;
+  isGuest?: boolean;
 }
 
 export function TripScreen({
@@ -31,9 +34,12 @@ export function TripScreen({
   meta,
   gallery,
   reviews,
+  priceTiers = [],
+  tripRoutes = [],
   standing,
   saved = false,
   viewerReferralCode,
+  isGuest = false,
 }: TripScreenProps) {
   const router = useRouter();
   const { showToast } = useCamino();
@@ -73,6 +79,11 @@ export function TripScreen({
   const organizerInitials = meta?.organizerInitials ?? 'TO';
 
   async function onToggleSave() {
+    if (isGuest) {
+      showToast('Sign in to save trips to your list');
+      router.push(`${routes.login}?redirectTo=${encodeURIComponent(routes.trip(trip.id))}`);
+      return;
+    }
     const next = !isSaved;
     setOptimisticSaved(next);
     const res = await toggleSaveTrip({ tripId: trip.id });
@@ -297,6 +308,63 @@ export function TripScreen({
             </>
           )}
 
+          {tripRoutes.length > 0 && (
+            <>
+              <h2 className={styles.h2} style={{ marginTop: 28, marginBottom: 14 }}>
+                Route options
+              </h2>
+              <div className={styles.stack} style={{ marginBottom: 28 }}>
+                {tripRoutes.map((r) => (
+                  <div key={r.id} className="card" style={{ padding: 16 }}>
+                    <div style={{ fontWeight: 700, marginBottom: 2 }}>{r.name}</div>
+                    <div style={{ fontSize: 12, color: 'var(--color-neutral-600)', marginBottom: 6 }}>
+                      {r.meta}
+                    </div>
+                    <div style={{ fontSize: 14, color: 'var(--color-neutral-700)' }}>{r.desc}</div>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+
+          {priceTiers.length > 0 && (
+            <>
+              <h2 className={styles.h2} style={{ marginTop: 12, marginBottom: 14 }}>
+                Where your contribution goes
+              </h2>
+              <div className="card" style={{ padding: 18, marginBottom: 28, display: 'grid', gap: 10 }}>
+                {priceTiers.map((tier) => (
+                  <div key={tier.name}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, fontWeight: 600 }}>
+                      <span>{tier.name}</span>
+                      <span>
+                        {tier.amount} ({tier.pct}%)
+                      </span>
+                    </div>
+                    <div
+                      style={{
+                        height: 7,
+                        borderRadius: 999,
+                        background: 'var(--color-neutral-100)',
+                        overflow: 'hidden',
+                        marginTop: 5,
+                      }}
+                    >
+                      <div
+                        style={{
+                          width: `${Math.min(100, Math.max(0, tier.pct))}%`,
+                          height: '100%',
+                          background: 'var(--color-accent)',
+                          borderRadius: 999,
+                        }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+
           <div className={styles.reviewHead}>
             <h2 className={styles.h2} style={{ margin: 0 }}>
               <span className={styles.star}>★</span>
@@ -363,6 +431,13 @@ export function TripScreen({
               <Link href={routes.group(trip.id)} className="btn btn-primary btn-block">
                 You’re in — open group
               </Link>
+            ) : isGuest ? (
+              <Link
+                href={`${routes.login}?redirectTo=${encodeURIComponent(routes.tripRequest(trip.id))}`}
+                className="btn btn-primary btn-block"
+              >
+                Sign in to request spot
+              </Link>
             ) : (
               <Link
                 href={routes.tripRequest(trip.id)}
@@ -384,14 +459,25 @@ export function TripScreen({
             <div style={{ flex: 1 }}>
               <div style={{ fontWeight: 700 }}>{organizerName}</div>
               <div style={{ fontSize: 13, color: 'var(--color-neutral-600)' }}>
-                {orgName} · Organizer
+                {meta?.orgId ? (
+                  <Link href={routes.ngo(meta.orgId)} style={{ color: 'inherit', textDecoration: 'underline' }}>
+                    {orgName}
+                  </Link>
+                ) : (
+                  orgName
+                )}{' '}
+                · Organizer
               </div>
             </div>
             <Link
               href={
-                meta?.organizerName
-                  ? routes.dm(meta.organizerName)
-                  : routes.messages
+                isGuest
+                  ? `${routes.login}?redirectTo=${encodeURIComponent(
+                      meta?.organizerName ? routes.dm(meta.organizerName) : routes.messages
+                    )}`
+                  : meta?.organizerName
+                    ? routes.dm(meta.organizerName)
+                    : routes.messages
               }
               className="btn btn-secondary"
               style={{ padding: '8px 12px' }}

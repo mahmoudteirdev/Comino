@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getCurrentUser } from '@/lib/dal/auth';
-import { getMyTripStandings } from '@/lib/dal/groups';
+import { getSessionUser } from '@/lib/dal/auth';
+import { getMyTripStandings, type TripStanding } from '@/lib/dal/groups';
 import { getReviews, getSavedTripIds, getUserProfileData } from '@/lib/dal/social';
-import { getTrip, getTripDetail, getTripMeta } from '@/lib/dal/trips';
+import { getPriceTiers, getRoutes, getTrip, getTripDetail, getTripMeta } from '@/lib/dal/trips';
 import { tripGallery } from '@/lib/media';
 import { TripScreen } from './TripScreen';
 
@@ -37,15 +37,18 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
   const trip = await getTrip(id);
   if (!trip) notFound();
 
-  const actor = await getCurrentUser();
-  const [detail, meta, reviews, standings, savedIds, profile] = await Promise.all([
-    getTripDetail(id),
-    getTripMeta(id),
-    getReviews(id),
-    getMyTripStandings(actor.id),
-    getSavedTripIds(actor.id),
-    getUserProfileData(actor.id),
-  ]);
+  const actor = await getSessionUser();
+  const [detail, meta, reviews, priceTiers, tripRoutes, standings, savedIds, profile] =
+    await Promise.all([
+      getTripDetail(id),
+      getTripMeta(id),
+      getReviews(id),
+      getPriceTiers(id),
+      getRoutes(id),
+      actor ? getMyTripStandings(actor.id) : Promise.resolve({} as Record<string, TripStanding>),
+      actor ? getSavedTripIds(actor.id) : Promise.resolve([]),
+      actor ? getUserProfileData(actor.id) : Promise.resolve(null),
+    ]);
 
   return (
     <TripScreen
@@ -54,9 +57,12 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
       meta={meta}
       gallery={tripGallery(id)}
       reviews={reviews}
+      priceTiers={priceTiers}
+      tripRoutes={tripRoutes}
       standing={standings[id]}
       saved={savedIds.includes(id)}
-      viewerReferralCode={profile.referralCode}
+      viewerReferralCode={profile?.referralCode}
+      isGuest={!actor}
     />
   );
 }

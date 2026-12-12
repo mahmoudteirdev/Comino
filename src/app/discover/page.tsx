@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { getTrips } from '@/lib/dal/trips';
-import { getMyTripStandings } from '@/lib/dal/groups';
+import { getMyTripStandings, type TripStanding } from '@/lib/dal/groups';
 import { getSavedTripIds, getSavedTrips } from '@/lib/dal/social';
-import { getCurrentUser } from '@/lib/dal/auth';
+import { getSessionUser } from '@/lib/dal/auth';
 import { DiscoverScreen } from './DiscoverScreen';
 
 export const metadata: Metadata = {
@@ -11,12 +11,12 @@ export const metadata: Metadata = {
 };
 
 export default async function DiscoverPage() {
-  const actor = await getCurrentUser();
+  const actor = await getSessionUser();
   const [trips, standings, savedTrips, savedIds] = await Promise.all([
     getTrips(),
-    getMyTripStandings(actor.id),
-    getSavedTrips(actor.id),
-    getSavedTripIds(actor.id),
+    actor ? getMyTripStandings(actor.id) : Promise.resolve({} as Record<string, TripStanding>),
+    actor ? getSavedTrips(actor.id) : Promise.resolve([]),
+    actor ? getSavedTripIds(actor.id) : Promise.resolve([]),
   ]);
 
   return (
@@ -25,7 +25,8 @@ export default async function DiscoverPage() {
       standings={standings}
       savedTrips={savedTrips}
       savedIds={savedIds}
-      userHome={actor.home ?? 'Lisbon, Portugal'}
+      userHome={actor?.home ?? 'Lisbon, Portugal'}
+      isGuest={!actor}
     />
   );
 }

@@ -18,10 +18,15 @@ import {
 import { DEMO_PASSWORD, DEMO_PERSONAS } from '@/lib/demo-credentials';
 import { routes } from '@/lib/routes';
 import { useCamino } from '@/lib/state/store';
+import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
 import { IconBrand } from '@/components/ui/Icon';
 import styles from './LoginScreen.module.css';
 
-export function LoginScreen() {
+interface LoginScreenProps {
+  googleEnabled?: boolean;
+}
+
+export function LoginScreen({ googleEnabled = false }: LoginScreenProps) {
   const router = useRouter();
   const [state, action, pending] = useActionState(signInWithCredentials, null);
   const { showToast } = useCamino();
@@ -31,6 +36,15 @@ export function LoginScreen() {
     () => () => {},
     () => new URLSearchParams(window.location.search).get('resetToken'),
     () => null
+  );
+  const redirectTarget = useSyncExternalStore(
+    () => () => {},
+    () => {
+      const p = new URLSearchParams(window.location.search);
+      const raw = p.get('redirectTo') || p.get('callbackUrl') || '';
+      return raw.startsWith('/') && !raw.startsWith('//') ? raw : routes.discover;
+    },
+    () => routes.discover
   );
   const [resetDismissed, setResetDismissed] = useState(false);
   const resetToken = resetDismissed ? null : resetTokenFromUrl;
@@ -73,6 +87,17 @@ export function LoginScreen() {
       <p className={styles.lede}>Sign in to your Camino account.</p>
 
       <form className={`card ${styles.card}`} action={action}>
+        <input type="hidden" name="redirectTo" value={redirectTarget} />
+        {googleEnabled && (
+          <>
+            <GoogleSignInButton redirectTo={redirectTarget} />
+            <div className={styles.or}>
+              <span className={styles.rule} />
+              <span>or with email</span>
+              <span className={styles.rule} />
+            </div>
+          </>
+        )}
         <div className="field">
           <label htmlFor="li-email">Email</label>
           <input

@@ -1,7 +1,8 @@
 'use client';
 
-/* Sticky top navigation bar supporting both public visitors (on /, /landing,
-   /how-it-works) and authenticated travellers, organizers, and admins. */
+/* Sticky top navigation bar supporting both public visitors (browsing /,
+   /discover, /explore, /search, /trips/[id], /ngo/[id], /how-it-works) and
+   authenticated travellers, organizers, and admins. */
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -21,7 +22,17 @@ function initialsOf(name: string | null | undefined): string {
     .join('');
 }
 
-const PUBLIC_PATHS = new Set(['/', '/landing', '/how-it-works']);
+const PROTECTED_PREFIXES = [
+  '/groups',
+  '/inbox',
+  '/profile',
+  '/settings',
+  '/wallet',
+  '/saved',
+  '/sos',
+  '/organizer',
+  '/admin',
+];
 
 interface NavStatePayload {
   authenticated: boolean;
@@ -59,11 +70,17 @@ export function TopNav() {
     };
   }, [session?.user?.id, pathname]);
 
-  const isPublicPath = !pathname || PUBLIC_PATHS.has(pathname);
+  const onProtectedRoute = Boolean(
+    pathname &&
+      !pathname.startsWith('/admin/login') &&
+      (PROTECTED_PREFIXES.some((prefix) => pathname.startsWith(prefix)) ||
+        /\/trips\/[^/]+\/(request|live|review)$/.test(pathname))
+  );
+
   const isAuthed =
     navState.authenticated ||
     (status === 'authenticated' && Boolean(session?.user?.id)) ||
-    !isPublicPath;
+    onProtectedRoute;
   const role = navState.role ?? session?.user?.role ?? null;
   const initials =
     navState.initials !== '··' ? navState.initials : initialsOf(session?.user?.name);
@@ -72,8 +89,8 @@ export function TopNav() {
   const authLinks: { href: string; label: string; match: (p: string) => boolean }[] = [
     { href: routes.discover, label: 'Discover', match: (p) => p === routes.discover },
     { href: groupHref, label: 'My Groups', match: (p) => p.startsWith('/groups') },
-    { href: routes.howItWorks, label: 'How it works', match: (p) => p === routes.howItWorks },
     { href: routes.explore, label: 'Explore', match: (p) => p.startsWith(routes.explore) },
+    { href: routes.howItWorks, label: 'How it works', match: (p) => p === routes.howItWorks },
   ];
   if (role === 'organizer') {
     authLinks.push({
@@ -90,8 +107,14 @@ export function TopNav() {
   }
 
   const publicLinks: { href: string; label: string; match: (p: string) => boolean }[] = [
+    {
+      href: routes.discover,
+      label: 'Discover',
+      match: (p) => p === routes.discover || p.startsWith('/trips'),
+    },
+    { href: routes.explore, label: 'Explore', match: (p) => p.startsWith(routes.explore) },
+    { href: routes.search, label: 'Search', match: (p) => p.startsWith(routes.search) },
     { href: routes.howItWorks, label: 'How it works', match: (p) => p === routes.howItWorks },
-    { href: routes.landing, label: 'Trips', match: (p) => p === routes.landing || p === '/' },
   ];
 
   const links = isAuthed ? authLinks : publicLinks;

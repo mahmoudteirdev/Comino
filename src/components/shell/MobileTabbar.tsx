@@ -1,6 +1,6 @@
 'use client';
 
-/* Bottom mobile navigation bar rendered below 760px for authenticated users. */
+/* Bottom mobile navigation bar rendered below 760px for both guests and signed-in users. */
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -9,13 +9,24 @@ import { routes } from '@/lib/routes';
 import {
   IconBell,
   IconHome,
+  IconMap,
   IconSearch,
   IconUser,
   IconUsers,
 } from '@/components/ui/Icon';
 import { useClientPathname } from './useClientPathname';
 
-const PUBLIC_PATHS = new Set(['/', '/landing', '/how-it-works', '/login', '/signup', '/admin/login']);
+const PROTECTED_PREFIXES = [
+  '/groups',
+  '/inbox',
+  '/profile',
+  '/settings',
+  '/wallet',
+  '/saved',
+  '/sos',
+  '/organizer',
+  '/admin',
+];
 
 export function MobileTabbar() {
   const pathname = useClientPathname();
@@ -38,11 +49,16 @@ export function MobileTabbar() {
     };
   }, [pathname]);
 
-  const isPublic = !pathname || PUBLIC_PATHS.has(pathname);
-  const isAuthed = authedFromApi || status === 'authenticated' || !isPublic;
-  if (!isAuthed) return null;
+  const onProtectedRoute = Boolean(
+    pathname &&
+      !pathname.startsWith('/admin/login') &&
+      (PROTECTED_PREFIXES.some((prefix) => pathname.startsWith(prefix)) ||
+        /\/trips\/[^/]+\/(request|live|review)$/.test(pathname))
+  );
 
-  const tabs = [
+  const isAuthed = authedFromApi || status === 'authenticated' || onProtectedRoute;
+
+  const authedTabs = [
     { href: routes.discover, label: 'Home', Icon: IconHome, match: (p: string) => p === routes.discover },
     { href: routes.search, label: 'Search', Icon: IconSearch, match: (p: string) => p.startsWith(routes.search) },
     {
@@ -54,6 +70,20 @@ export function MobileTabbar() {
     { href: routes.inbox, label: 'Inbox', Icon: IconBell, match: (p: string) => p === routes.inbox },
     { href: routes.profile, label: 'You', Icon: IconUser, match: (p: string) => p === routes.profile },
   ];
+
+  const guestTabs = [
+    {
+      href: routes.discover,
+      label: 'Discover',
+      Icon: IconHome,
+      match: (p: string) => p === '/' || p === routes.discover || p === routes.landing,
+    },
+    { href: routes.explore, label: 'Explore', Icon: IconMap, match: (p: string) => p.startsWith(routes.explore) },
+    { href: routes.search, label: 'Search', Icon: IconSearch, match: (p: string) => p.startsWith(routes.search) },
+    { href: routes.login, label: 'Sign in', Icon: IconUser, match: (p: string) => p === routes.login },
+  ];
+
+  const tabs = isAuthed ? authedTabs : guestTabs;
 
   return (
     <nav className="mobile-tabbar" aria-label="Primary">

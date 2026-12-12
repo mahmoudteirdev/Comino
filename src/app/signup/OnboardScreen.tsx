@@ -12,13 +12,18 @@ import { OB_INTERESTS } from '@/lib/content';
 import { useCamino } from '@/lib/state/store';
 import { routes } from '@/lib/routes';
 import { Chip } from '@/components/ui/Chip';
+import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
 import { Photo, img } from '@/components/ui/Photo';
 import styles from './OnboardScreen.module.css';
 
 const AGES = ['18–30', '31–50', '50+', 'Family'];
 const TYPES = ['Volunteer', 'Adventure', 'Both'];
 
-export function OnboardScreen() {
+interface OnboardScreenProps {
+  googleEnabled?: boolean;
+}
+
+export function OnboardScreen({ googleEnabled = false }: OnboardScreenProps) {
   const { showToast } = useCamino();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -105,6 +110,26 @@ export function OnboardScreen() {
           <p className={styles.formSub}>
             Already have an account? <Link href={routes.login}>Sign in</Link>
           </p>
+
+          {googleEnabled && (
+            <div style={{ marginBottom: 16 }}>
+              <GoogleSignInButton label="Continue with Google" />
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 12,
+                  color: 'var(--color-neutral-500)',
+                  fontSize: 13,
+                  marginTop: 14,
+                }}
+              >
+                <span style={{ flex: 1, height: 1, background: 'var(--color-neutral-200)' }} />
+                <span>or with email</span>
+                <span style={{ flex: 1, height: 1, background: 'var(--color-neutral-200)' }} />
+              </div>
+            </div>
+          )}
 
           <div className={styles.pair}>
             <div className="field">
