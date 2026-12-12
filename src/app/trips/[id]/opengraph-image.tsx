@@ -58,7 +58,7 @@ export default async function TripOgImage({
             >
               C
             </div>
-            <div style={{ fontSize: 28, fontWeight: 800, letterSpacing: '-0.02em' }}>Camino</div>
+            <div style={{ display: 'flex', fontSize: 28, fontWeight: 800, letterSpacing: '-0.02em' }}>Camino</div>
           </div>
           <div
             style={{
@@ -69,6 +69,7 @@ export default async function TripOgImage({
           >
             <span
               style={{
+                display: 'flex',
                 background: '#527B65',
                 color: '#FFFFFF',
                 borderRadius: 999,
@@ -81,6 +82,7 @@ export default async function TripOgImage({
             </span>
             <span
               style={{
+                display: 'flex',
                 background: '#EBDDC5',
                 color: '#201E1D',
                 borderRadius: 999,
@@ -95,13 +97,13 @@ export default async function TripOgImage({
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 18, maxWidth: 980 }}>
-          <div style={{ fontSize: 24, fontWeight: 700, color: '#C86646' }}>
-            {place} · Verified host: {org}
+          <div style={{ display: 'flex', fontSize: 24, fontWeight: 700, color: '#C86646' }}>
+            {`${place} · Verified host: ${org}`}
           </div>
-          <div style={{ fontSize: 64, fontWeight: 800, lineHeight: 1.08, letterSpacing: '-0.03em' }}>
+          <div style={{ display: 'flex', fontSize: 64, fontWeight: 800, lineHeight: 1.08, letterSpacing: '-0.03em' }}>
             {title}
           </div>
-          <div style={{ fontSize: 26, lineHeight: 1.4, color: '#4B443E' }}>
+          <div style={{ display: 'flex', fontSize: 26, lineHeight: 1.4, color: '#4B443E' }}>
             {blurb.length > 135 ? `${blurb.slice(0, 132)}…` : blurb}
           </div>
         </div>
@@ -117,8 +119,8 @@ export default async function TripOgImage({
             fontWeight: 700,
           }}
         >
-          <span>{dates}</span>
-          <span style={{ color: '#C86646', fontSize: 32 }}>{price} contribution</span>
+          <span style={{ display: 'flex' }}>{dates}</span>
+          <span style={{ display: 'flex', color: '#C86646', fontSize: 32 }}>{`${price} contribution`}</span>
         </div>
       </div>
     ),
