@@ -20,7 +20,7 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
   margin-bottom: 26px;
 }
@@ -28,11 +28,23 @@
 .routeCard {
   padding: 0;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.routeCard > div:last-child {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
 }
 
 .routeMedia {
   height: 120px;
+  width: 100%;
+  flex: 0 0 auto;
   position: relative;
+  overflow: hidden;
   border-radius: 0;
 }
 
@@ -62,6 +74,7 @@
 }
 
 .routeStats {
+  margin-top: auto;
   display: flex;
   align-items: center;
   gap: 16px;
@@ -115,7 +128,7 @@
 
 @media (max-width: 760px) {
   .grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

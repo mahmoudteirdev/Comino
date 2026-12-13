@@ -98,4 +98,34 @@ test.describe('Public visitor experience & Google Sign-In', () => {
     );
     expect(overflow).toBeLessThanOrEqual(0);
   });
+
+  test('toast and guided tour bars remain centered after stFade animation and guest save shows inline login note', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto('/trips/turtle');
+    await expect(page.locator('.app-root[data-hydrated="true"]')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Share' }).click();
+    await page.getByRole('button', { name: 'Copy link' }).click();
+    const toast = page.locator('[role="status"]');
+    await expect(toast).toBeVisible();
+    await page.waitForTimeout(350);
+
+    const toastCenterDiff = await toast.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return Math.abs(r.left + r.width / 2 - window.innerWidth / 2);
+    });
+    expect(toastCenterDiff).toBeLessThanOrEqual(2);
+
+    // Dismiss toast on click.
+    await toast.click();
+    await expect(toast).toHaveCount(0);
+
+    // Clicking Save as a guest routes cleanly to /login with contextual note (no bottom toast).
+    await page.getByRole('button', { name: /Save/ }).click();
+    await expect(page).toHaveURL(/\/login\?redirectTo=.*reason=save/);
+    await expect(page.getByRole('note')).toHaveText('Sign in to save trips and spots to your list.');
+    await expect(page.locator('[role="status"]')).toHaveCount(0);
+  });
 });

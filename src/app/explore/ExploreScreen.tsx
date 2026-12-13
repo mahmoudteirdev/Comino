@@ -81,8 +81,7 @@ export function ExploreScreen({
 
   async function onToggleFav(id: string) {
     if (isGuest) {
-      showToast('Sign in to save favourite places');
-      router.push(`${routes.login}?redirectTo=${encodeURIComponent(routes.explore)}`);
+      router.push(`${routes.login}?redirectTo=${encodeURIComponent(routes.explore)}&reason=save`);
       return;
     }
     const next = !isFav(id);
@@ -103,8 +102,7 @@ export function ExploreScreen({
 
   async function onTogglePlan(id: string) {
     if (isGuest) {
-      showToast('Sign in to add spots to your planner');
-      router.push(`${routes.login}?redirectTo=${encodeURIComponent(routes.explore)}`);
+      router.push(`${routes.login}?redirectTo=${encodeURIComponent(routes.explore)}&reason=plan`);
       return;
     }
     const next = !inPlan(id);

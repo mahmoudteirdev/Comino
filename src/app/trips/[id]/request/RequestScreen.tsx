@@ -18,6 +18,7 @@ import { submitRequest, payDeposit } from '@/lib/actions/trips';
 import { useCamino } from '@/lib/state/store';
 import { routes } from '@/lib/routes';
 import { TripSummaryAside } from '@/components/trips/TripSummaryAside';
+import { FilePicker } from '@/components/ui/FilePicker';
 import { IconCheck, IconChevronLeft } from '@/components/ui/Icon';
 import styles from './RequestScreen.module.css';
 
@@ -59,6 +60,7 @@ export function RequestScreen({
   const { showToast } = useCamino();
   const [consented, setConsented] = useState(false);
   const [insuranceDocUrl, setInsuranceDocUrl] = useState<string | null>(null);
+  const [insuranceFileName, setInsuranceFileName] = useState<string | null>(null);
   const [uploadingInsurance, setUploadingInsurance] = useState(false);
 
   useEffect(() => {
@@ -81,6 +83,7 @@ export function RequestScreen({
         return;
       }
       setInsuranceDocUrl(data.url);
+      setInsuranceFileName(file.name);
       showToast('Medical insurance document attached');
     } finally {
       setUploadingInsurance(false);
@@ -173,14 +176,14 @@ export function RequestScreen({
                   </div>
                   <div className="field">
                     <label htmlFor="rq-ins">Medical &amp; evacuation insurance (PDF / photo)</label>
-                    <input
+                    <FilePicker
                       id="rq-ins"
-                      type="file"
                       accept="application/pdf,image/jpeg,image/png,image/webp"
-                      className="input"
-                      style={{ paddingTop: 9 }}
-                      onChange={onUploadInsurance}
+                      uploading={uploadingInsurance}
                       disabled={uploadingInsurance}
+                      fileName={insuranceFileName}
+                      placeholder="PDF or image (optional)"
+                      onChange={onUploadInsurance}
                     />
                     {insuranceDocUrl && (
                       <div style={{ fontSize: 12, color: 'var(--color-accent-2)', marginTop: 4 }}>

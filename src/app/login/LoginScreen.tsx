@@ -46,6 +46,20 @@ export function LoginScreen({ googleEnabled = false }: LoginScreenProps) {
     },
     () => routes.discover
   );
+  const redirectReason = useSyncExternalStore(
+    () => () => {},
+    () => {
+      const p = new URLSearchParams(window.location.search);
+      const r = p.get('reason');
+      if (r === 'save') return 'Sign in to save trips and spots to your list.';
+      if (r === 'plan') return 'Sign in to add places to your trip planner.';
+      if (p.has('redirectTo') || p.has('callbackUrl')) {
+        return 'Sign in with Google or email to continue.';
+      }
+      return null;
+    },
+    () => null
+  );
   const [resetDismissed, setResetDismissed] = useState(false);
   const resetToken = resetDismissed ? null : resetTokenFromUrl;
   const [newPassword, setNewPassword] = useState('');
@@ -88,6 +102,22 @@ export function LoginScreen({ googleEnabled = false }: LoginScreenProps) {
 
       <form className={`card ${styles.card}`} action={action}>
         <input type="hidden" name="redirectTo" value={redirectTarget} />
+        {redirectReason && (
+          <div
+            role="note"
+            style={{
+              padding: '10px 12px',
+              borderRadius: 'var(--radius-sm)',
+              background: 'var(--color-accent-100)',
+              color: 'var(--color-accent-800)',
+              fontSize: 13,
+              fontWeight: 600,
+              textAlign: 'center',
+            }}
+          >
+            {redirectReason}
+          </div>
+        )}
         {googleEnabled && (
           <>
             <GoogleSignInButton redirectTo={redirectTarget} />

@@ -47,8 +47,9 @@ export function TripCard({
   async function onToggleSave(e: React.MouseEvent) {
     e.stopPropagation();
     if (isGuest) {
-      showToast('Sign in to save trips to your list');
-      router.push(`${routes.login}?redirectTo=${encodeURIComponent(routes.trip(trip.id))}`);
+      router.push(
+        `${routes.login}?redirectTo=${encodeURIComponent(routes.trip(trip.id))}&reason=save`
+      );
       return;
     }
     const next = !isSaved;

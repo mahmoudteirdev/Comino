@@ -11,6 +11,7 @@ import type { getPendingRequests, getGroupUpdates } from '@/lib/dal/groups';
 import type { getRoster } from '@/lib/dal/organizer';
 import { routes } from '@/lib/routes';
 import { Photo } from '@/components/ui/Photo';
+import { FilePicker } from '@/components/ui/FilePicker';
 import { IconCheck } from '@/components/ui/Icon';
 import styles from './OrganizerScreen.module.css';
 
@@ -56,6 +57,7 @@ export function OrganizerScreen({
   const [posting, setPosting] = useState(false);
   const [regNumber, setRegNumber] = useState(orgRegistrationNumber ?? '');
   const [regDocUrl, setRegDocUrl] = useState(orgRegistrationDocUrl ?? '');
+  const [regFileName, setRegFileName] = useState<string | null>(null);
   const [uploadingKyc, setUploadingKyc] = useState(false);
   const [savingKyc, setSavingKyc] = useState(false);
 
@@ -74,6 +76,7 @@ export function OrganizerScreen({
         return;
       }
       setRegDocUrl(data.url);
+      setRegFileName(file.name);
       showToast('Registration certificate uploaded');
     } finally {
       setUploadingKyc(false);
@@ -361,14 +364,14 @@ export function OrganizerScreen({
             </div>
             <div className="field" style={{ marginBottom: 12 }}>
               <label htmlFor="kyc-doc" style={{ fontSize: 12 }}>Registration certificate (PDF / photo)</label>
-              <input
+              <FilePicker
                 id="kyc-doc"
-                type="file"
                 accept="application/pdf,image/jpeg,image/png,image/webp"
-                className="input"
-                style={{ paddingTop: 9 }}
-                onChange={onUploadKycDoc}
+                uploading={uploadingKyc}
                 disabled={uploadingKyc}
+                fileName={regFileName}
+                placeholder={regDocUrl ? 'Certificate attached' : 'PDF or image'}
+                onChange={onUploadKycDoc}
               />
               {regDocUrl && (
                 <a href={regDocUrl} target="_blank" rel="noreferrer" style={{ fontSize: 12, marginTop: 4, display: 'inline-block' }}>

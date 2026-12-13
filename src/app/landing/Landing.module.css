@@ -334,7 +334,7 @@
 
 .quotes {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
 }
 
@@ -343,13 +343,20 @@
   border-radius: var(--radius-md);
   padding: 24px;
   margin: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .quoteText {
   font-family: var(--font-heading);
   font-size: 20px;
   line-height: 1.35;
-  margin: 0 0 12px;
+  margin: 0 0 18px;
+}
+
+.quote figcaption {
+  margin-top: auto;
+  color: rgba(255, 255, 255, 0.94);
 }
 
 /* — closer — */

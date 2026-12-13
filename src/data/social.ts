@@ -140,7 +140,7 @@ export const STATS: Stat[] = [
     "l": "trips run in 2025"
   },
   {
-    "n": "14",
+    "n": "195",
     "l": "countries"
   },
   {

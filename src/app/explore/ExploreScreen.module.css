@@ -140,7 +140,7 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
 }
 
@@ -148,6 +148,9 @@
   padding: 0;
   overflow: hidden;
   cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .cardBtn {
@@ -158,13 +161,18 @@
   color: inherit;
   cursor: pointer;
   text-align: left;
-  display: block;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   width: 100%;
 }
 
 .cardMedia {
   height: 170px;
+  width: 100%;
+  flex: 0 0 auto;
   position: relative;
+  overflow: hidden;
 }
 
 .cardCat {
@@ -345,7 +353,7 @@
   }
   .grid,
   .placeCols {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .placeAside {
     position: static;

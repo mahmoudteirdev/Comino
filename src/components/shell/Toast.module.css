@@ -1,0 +1,42 @@
+.wrap {
+  position: fixed;
+  inset-inline: 16px;
+  bottom: 24px;
+  z-index: 260;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.pill {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(460px, 100%);
+  padding: 12px 20px;
+  border: none;
+  border-radius: 999px;
+  background: var(--color-text);
+  color: var(--color-bg);
+  box-shadow: var(--shadow-lg);
+  font: inherit;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  animation: stFade 0.25s ease both;
+}
+
+.icon {
+  color: var(--color-accent-2);
+  display: flex;
+  flex: none;
+}
+
+@media (max-width: 760px) {
+  .wrap {
+    bottom: 84px;
+  }
+}

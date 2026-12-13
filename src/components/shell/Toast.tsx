@@ -1,41 +1,30 @@
 'use client';
 
-/* The pill that confirms an action, ported from the prototype's toast. */
+/* Centered status toast pill that clears the mobile tabbar and dismisses cleanly on click. */
 
 import { useCamino } from '@/lib/state/store';
 import { IconCheck } from '@/components/ui/Icon';
+import styles from './Toast.module.css';
 
 export function Toast() {
-  const { state } = useCamino();
+  const { state, set } = useCamino();
   if (!state.toast) return null;
 
   return (
-    <div
-      role="status"
-      aria-live="polite"
-      style={{
-        position: 'fixed',
-        bottom: 24,
-        left: '50%',
-        transform: 'translateX(-50%)',
-        zIndex: 200,
-        background: 'var(--color-text)',
-        color: 'var(--color-bg)',
-        padding: '12px 22px',
-        borderRadius: 999,
-        boxShadow: 'var(--shadow-lg)',
-        fontWeight: 600,
-        fontSize: 14,
-        display: 'flex',
-        alignItems: 'center',
-        gap: 10,
-        animation: 'stFade .25s ease both',
-      }}
-    >
-      <span style={{ color: 'var(--color-accent-2)', display: 'flex' }}>
-        <IconCheck size={17} strokeWidth={3} />
-      </span>
-      {state.toast}
+    <div className={styles.wrap}>
+      <button
+        type="button"
+        role="status"
+        aria-live="polite"
+        className={styles.pill}
+        onClick={() => set({ toast: '' })}
+        title="Dismiss"
+      >
+        <span className={styles.icon}>
+          <IconCheck size={17} strokeWidth={3} />
+        </span>
+        <span>{state.toast}</span>
+      </button>
     </div>
   );
 }
