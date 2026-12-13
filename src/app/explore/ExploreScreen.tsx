@@ -24,6 +24,9 @@ import { useUrlState } from '@/lib/url-state';
 import { routes } from '@/lib/routes';
 import { Photo, img } from '@/components/ui/Photo';
 import { RouteMapLazy } from '@/components/map/RouteMapLazy';
+import { CaminoGlobeLazy } from '@/components/three/CaminoGlobeLazy';
+import { buildGlobePins } from '@/components/three/globe-pins';
+import type { GlobePin } from '@/components/three/CaminoGlobe3D';
 import { IconCalendar, IconHeart, IconMap } from '@/components/ui/Icon';
 import styles from './ExploreScreen.module.css';
 
@@ -37,10 +40,19 @@ interface Card {
   onOpen: () => void;
 }
 
+export interface ExploreTripPin {
+  id: string;
+  name: string;
+  place: string;
+  kind: string;
+  coords: [number, number];
+}
+
 interface ExploreScreenProps {
   atlas: AtlasTree;
   favoriteIds: string[];
   plannerIds: string[];
+  tripPins?: ExploreTripPin[];
   isGuest?: boolean;
 }
 
@@ -50,6 +62,7 @@ export function ExploreScreen({
   atlas,
   favoriteIds,
   plannerIds,
+  tripPins = [],
   isGuest = false,
 }: ExploreScreenProps) {
   const { showToast } = useCamino();
@@ -132,15 +145,35 @@ export function ExploreScreen({
   const exPlace = get('place') || null;
   const exCat = get('cat', 'All');
   const exMap = get('map') === '1';
+  const exGlobe = get('globe') === '1';
 
   const openContinent = (id: string) =>
-    set({ level: 'countries', cont: id, country: null, city: null, place: null, cat: null, map: null });
+    set({
+      level: 'countries',
+      cont: id,
+      country: null,
+      city: null,
+      place: null,
+      cat: null,
+      map: null,
+      globe: null,
+    });
   const openCountry = (id: string) =>
-    set({ level: 'cities', country: id, city: null, place: null, cat: null, map: null });
-  const openCity = (id: string) => set({ level: 'places', city: id, place: null, cat: null });
+    set({ level: 'cities', country: id, city: null, place: null, cat: null, map: null, globe: null });
+  const openCity = (id: string) =>
+    set({ level: 'places', city: id, place: null, cat: null, globe: null });
   const openPlace = (id: string) => set({ level: 'place', place: id });
   const toExplore = () =>
-    set({ level: null, cont: null, country: null, city: null, place: null, cat: null, map: null });
+    set({
+      level: null,
+      cont: null,
+      country: null,
+      city: null,
+      place: null,
+      cat: null,
+      map: null,
+      globe: null,
+    });
   const toContinent = () =>
     set({ level: 'countries', country: null, city: null, place: null, cat: null, map: null });
   const toCountry = () => set({ level: 'cities', city: null, place: null, cat: null });
@@ -275,6 +308,31 @@ export function ExploreScreen({
       .map((c) => c.name);
   }, [level, atlas.citiesByCountry, atlas.cityCoordsById, exCountry]);
 
+  const globePins = useMemo(() => {
+    const coordMap: Record<string, [number, number]> = {};
+    for (const t of tripPins) coordMap[t.id] = t.coords;
+    return buildGlobePins(atlas, tripPins, coordMap);
+  }, [atlas, tripPins]);
+
+  function onSelectGlobePin(pin: GlobePin) {
+    if (pin.kind === 'trip' && pin.tripId) {
+      router.push(routes.trip(pin.tripId));
+      return;
+    }
+    if (pin.continentId && pin.countryId && pin.cityId) {
+      set({
+        level: 'places',
+        cont: pin.continentId,
+        country: pin.countryId,
+        city: pin.cityId,
+        place: null,
+        cat: null,
+        map: null,
+        globe: null,
+      });
+    }
+  }
+
   const isGrid = level !== 'place';
 
   return (
@@ -300,6 +358,26 @@ export function ExploreScreen({
               <h1 className={styles.h1}>{title}</h1>
               {sub && <p className={styles.sub}>{sub}</p>}
             </div>
+            {level === 'continents' && (
+              <div className={styles.viewToggle} role="group" aria-label="Atlas view mode">
+                <button
+                  type="button"
+                  aria-pressed={!exGlobe}
+                  className={!exGlobe ? styles.viewBtnActive : styles.viewBtn}
+                  onClick={() => set({ globe: null })}
+                >
+                  Cards
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={exGlobe}
+                  className={exGlobe ? styles.viewBtnActive : styles.viewBtn}
+                  onClick={() => set({ globe: '1' })}
+                >
+                  3D Globe
+                </button>
+              </div>
+            )}
             {level === 'cities' && mapPoints.length > 0 && (
               <button
                 type="button"
@@ -351,7 +429,12 @@ export function ExploreScreen({
             </div>
           )}
 
-          <div className={styles.grid}>
+          {level === 'continents' && exGlobe ? (
+            <div className="card" style={{ padding: 12, marginBottom: 18 }}>
+              <CaminoGlobeLazy pins={globePins} height={500} onSelectPin={onSelectGlobePin} />
+            </div>
+          ) : (
+            <div className={styles.grid}>
             {cards.map((c) => (
               <article key={c.id} className={`card elev-sm wf-rise ${styles.card}`}>
                 <button type="button" className={styles.cardBtn} onClick={c.onOpen}>
@@ -378,7 +461,8 @@ export function ExploreScreen({
                 </button>
               </article>
             ))}
-          </div>
+            </div>
+          )}
         </>
       )}
 

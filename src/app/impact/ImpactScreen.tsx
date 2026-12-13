@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import type { Impact } from '@/lib/types';
 import { routes } from '@/lib/routes';
 import { Photo, img } from '@/components/ui/Photo';
+import { ImpactMedalsLazy } from '@/components/three/ImpactMedalsLazy';
 import { IconChevronLeft, IconX } from '@/components/ui/Icon';
 import styles from './ImpactScreen.module.css';
 
@@ -84,6 +85,9 @@ export function ImpactScreen({
       </div>
 
       <h2 className={styles.h2}>Badges</h2>
+      <div style={{ marginBottom: 16 }}>
+        <ImpactMedalsLazy badges={IMPACT.badges} height={250} />
+      </div>
       <div className={styles.badges}>
         {IMPACT.badges.map((b) => (
           <div

@@ -128,4 +128,44 @@ test.describe('Public visitor experience & Google Sign-In', () => {
     await expect(page.getByRole('note')).toHaveText('Sign in to save trips and spots to your list.');
     await expect(page.locator('[role="status"]')).toHaveCount(0);
   });
+
+  test('Three.js 3D Globe and Trip Terrain render or fall back cleanly without runtime errors', async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+
+    await page.goto('/');
+    await expect(page.locator('.app-root[data-hydrated="true"]')).toBeVisible();
+    await expect(page.getByText('Interactive 3D World Atlas')).toBeVisible();
+    await expect(
+      page
+        .locator('canvas[aria-label="Interactive 3D Camino world atlas globe"]')
+        .or(page.getByText(/Interactive 3D globe requires WebGL/i))
+    ).toBeVisible();
+
+    await page.goto('/explore');
+    await expect(page.locator('.app-root[data-hydrated="true"]')).toBeVisible();
+    await page.getByRole('button', { name: '3D Globe' }).click();
+    await expect(page).toHaveURL(/globe=1/);
+    const globeCanvas = page.locator('canvas[aria-label="Interactive 3D Camino world atlas globe"]');
+    await expect(
+      globeCanvas.or(page.getByText(/Interactive 3D globe requires WebGL/i))
+    ).toBeVisible();
+    if (await globeCanvas.isVisible().catch(() => false)) {
+      await page.getByRole('button', { name: 'Europe', exact: true }).click();
+    }
+    await page.getByRole('button', { name: 'Cards' }).click();
+
+    await page.goto('/trips/turtle');
+    await expect(page.locator('.app-root[data-hydrated="true"]')).toBeVisible();
+    await expect(page.getByRole('heading', { name: '3D route terrain' })).toBeVisible();
+    await expect(
+      page
+        .locator('canvas[aria-label*="Interactive 3D terrain route"]')
+        .or(page.getByText(/WebGL 3D relief is unavailable/i))
+    ).toBeVisible();
+
+    expect(errors).toEqual([]);
+  });
 });

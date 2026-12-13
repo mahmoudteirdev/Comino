@@ -11,6 +11,8 @@ import { toggleSaveTrip } from '@/lib/actions/social';
 import { useCamino } from '@/lib/state/store';
 import { routes } from '@/lib/routes';
 import { Photo } from '@/components/ui/Photo';
+import { TripTerrainLazy } from '@/components/three/TripTerrainLazy';
+import type { TerrainStop } from '@/components/three/TripTerrain3D';
 import { IconBookmark, IconChevronLeft, IconPlay, IconX } from '@/components/ui/Icon';
 import styles from './TripScreen.module.css';
 
@@ -22,6 +24,7 @@ interface TripScreenProps {
   reviews: ReviewSetView;
   priceTiers?: { name: string; amount: string; note: string; pct: number }[];
   tripRoutes?: { id: string; name: string; meta: string; desc: string }[];
+  stops?: TerrainStop[];
   standing?: TripStanding;
   saved?: boolean;
   viewerReferralCode?: string;
@@ -36,6 +39,7 @@ export function TripScreen({
   reviews,
   priceTiers = [],
   tripRoutes = [],
+  stops = [],
   standing,
   saved = false,
   viewerReferralCode,
@@ -286,6 +290,15 @@ export function TripScreen({
             <p className={styles.body} style={{ marginBottom: 30 }}>
               {detail.about2}
             </p>
+          )}
+
+          {stops.length > 0 && (
+            <div style={{ marginBottom: 30 }}>
+              <h2 className={styles.h2} style={{ marginBottom: 12 }}>
+                3D route terrain
+              </h2>
+              <TripTerrainLazy tripId={trip.id} tripName={trip.name} stops={stops} height={360} />
+            </div>
           )}
 
           {detail && detail.itinerary.length > 0 && (

@@ -20,6 +20,7 @@
     "start:e2e": "next start -p 3100"
   },
   "dependencies": {
+    "@types/three": "^0.187.0",
     "bcryptjs": "^3.0.3",
     "drizzle-orm": "^0.45.2",
     "leaflet": "^1.9.4",
@@ -29,6 +30,7 @@
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "server-only": "^0.0.1",
+    "three": "^0.187.0",
     "zod": "^4.4.3"
   },
   "devDependencies": {

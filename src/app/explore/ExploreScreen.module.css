@@ -93,6 +93,35 @@
   border-radius: 999px;
 }
 
+.viewToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1.5px solid var(--color-neutral-300);
+  background: var(--color-surface);
+}
+
+.viewBtn,
+.viewBtnActive {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 999px;
+  color: var(--color-neutral-700);
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.viewBtnActive {
+  background: var(--color-accent);
+  color: #fff;
+}
+
 .facts {
   padding: 14px 18px;
   flex-direction: row;

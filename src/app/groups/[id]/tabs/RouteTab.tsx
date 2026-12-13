@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { addComment, confirmRoute, toggleRouteVote } from '@/lib/actions/groups';
 import { useCamino } from '@/lib/state/store';
 import { Photo } from '@/components/ui/Photo';
+import { TripTerrainLazy } from '@/components/three/TripTerrainLazy';
 import { IconHeart, IconMessage } from '@/components/ui/Icon';
 import type { GroupData } from '../types';
 import styles from './RouteTab.module.css';
@@ -14,6 +15,7 @@ export function RouteTab({
   viewerInitials,
   organizerFirstName,
   routes,
+  stops,
   routeVotes,
   routeProposals,
   commentsByRoute,
@@ -192,6 +194,20 @@ export function RouteTab({
           );
         })}
       </div>
+
+      {stops.length > 0 && (
+        <div style={{ marginBottom: 20 }}>
+          <h3 className={styles.h3} style={{ marginBottom: 10 }}>
+            3D route relief &amp; stops
+          </h3>
+          <TripTerrainLazy
+            tripId={tripId}
+            tripName={decisionRoute?.name ?? 'Group route'}
+            stops={stops}
+            height={340}
+          />
+        </div>
+      )}
 
       {routeProposals.length > 0 && (
         <div className="card" style={{ padding: 20, marginBottom: 18 }}>

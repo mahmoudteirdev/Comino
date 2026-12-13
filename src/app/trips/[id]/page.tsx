@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { getSessionUser } from '@/lib/dal/auth';
 import { getMyTripStandings, type TripStanding } from '@/lib/dal/groups';
 import { getReviews, getSavedTripIds, getUserProfileData } from '@/lib/dal/social';
-import { getPriceTiers, getRoutes, getTrip, getTripDetail, getTripMeta } from '@/lib/dal/trips';
+import { getPriceTiers, getRoutes, getStops, getTrip, getTripDetail, getTripMeta } from '@/lib/dal/trips';
 import { tripGallery } from '@/lib/media';
 import { TripScreen } from './TripScreen';
 
@@ -38,13 +38,14 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
   if (!trip) notFound();
 
   const actor = await getSessionUser();
-  const [detail, meta, reviews, priceTiers, tripRoutes, standings, savedIds, profile] =
+  const [detail, meta, reviews, priceTiers, tripRoutes, stops, standings, savedIds, profile] =
     await Promise.all([
       getTripDetail(id),
       getTripMeta(id),
       getReviews(id),
       getPriceTiers(id),
       getRoutes(id),
+      getStops(id),
       actor ? getMyTripStandings(actor.id) : Promise.resolve({} as Record<string, TripStanding>),
       actor ? getSavedTripIds(actor.id) : Promise.resolve([]),
       actor ? getUserProfileData(actor.id) : Promise.resolve(null),
@@ -59,6 +60,7 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
       reviews={reviews}
       priceTiers={priceTiers}
       tripRoutes={tripRoutes}
+      stops={stops}
       standing={standings[id]}
       saved={savedIds.includes(id)}
       viewerReferralCode={profile?.referralCode}

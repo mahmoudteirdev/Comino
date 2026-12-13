@@ -1,9 +1,11 @@
 import Link from 'next/link';
-import { getContinents } from '@/lib/dal/atlas';
+import { getAtlasTree, getContinents } from '@/lib/dal/atlas';
 import { getTrips } from '@/lib/dal/trips';
-import { STATS, TESTIMONIALS } from '@/lib/content';
+import { COORDS, STATS, TESTIMONIALS } from '@/lib/content';
 import { routes } from '@/lib/routes';
 import { Photo, img } from '@/components/ui/Photo';
+import { buildGlobePins } from '@/components/three/globe-pins';
+import { LandingGlobeBanner } from './LandingGlobeBanner';
 import { HeroQuickSearch } from './HeroQuickSearch';
 import styles from '@/app/landing/Landing.module.css';
 
@@ -92,8 +94,15 @@ const HERO_AVATARS = [
 
 /* Shared marketing landing view rendered on `/` for guests and `/landing`. */
 export async function LandingView() {
-  const [allTrips, continents] = await Promise.all([getTrips(), getContinents()]);
+  const [allTrips, continents, atlas] = await Promise.all([
+    getTrips(),
+    getContinents(),
+    getAtlasTree(),
+  ]);
   const featured = allTrips.slice(0, 6);
+  const globePins = buildGlobePins(atlas, allTrips, COORDS);
+  const cityCount = Object.keys(atlas.cityCoordsById).length;
+  const tripCount = globePins.filter((p) => p.kind === 'trip').length;
 
   return (
     <main className="st-fade">
@@ -194,6 +203,7 @@ export async function LandingView() {
             Open map →
           </Link>
         </div>
+        <LandingGlobeBanner pins={globePins} cityCount={cityCount} tripCount={tripCount} />
         <div className={styles.atlasGrid}>
           {continents.map((c) => (
             <Link
