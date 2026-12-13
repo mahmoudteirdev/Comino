@@ -153,7 +153,15 @@ test.describe('Public visitor experience & Google Sign-In', () => {
       globeCanvas.or(page.getByText(/Interactive 3D globe requires WebGL/i))
     ).toBeVisible();
     if (await globeCanvas.isVisible().catch(() => false)) {
+      await page.getByRole('button', { name: 'Americas', exact: true }).click();
+      await page.getByRole('button', { name: 'Asia', exact: true }).click();
       await page.getByRole('button', { name: 'Europe', exact: true }).click();
+
+      // Quick country/city search bar flies straight to a destination and shows Open button.
+      const finder = page.getByPlaceholder('Find country or city…');
+      await finder.fill('Jerusalem');
+      await page.getByRole('option', { name: /Jerusalem/i }).first().click();
+      await expect(page.getByRole('button', { name: /Open Jerusalem/i })).toBeVisible();
     }
     await page.getByRole('button', { name: 'Cards' }).click();
 

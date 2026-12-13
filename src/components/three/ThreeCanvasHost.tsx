@@ -2,11 +2,12 @@
 
 /* Shared WebGL canvas lifecycle helper:
    - Detects WebGL availability gracefully via useSyncExternalStore
+   - Handles webglcontextlost / webglcontextrestored without leaving a blank white box
    - Suspends animation loop when scrolled offscreen or document is hidden
    - Respects prefers-reduced-motion
    - Disposes renderer, geometries, and materials cleanly on unmount. */
 
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import * as THREE from 'three';
 import styles from './three.module.css';
 
@@ -55,6 +56,9 @@ export function ThreeCanvasHost({
 }: ThreeCanvasHostProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [contextLost, setContextLost] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
+
   const webglReady = useSyncExternalStore(
     () => () => {},
     () => hasWebglSupport(),
@@ -62,10 +66,20 @@ export function ThreeCanvasHost({
   );
 
   useEffect(() => {
-    if (!webglReady) return;
+    if (!webglReady || contextLost) return;
     const container = containerRef.current;
     const canvas = canvasRef.current;
     if (!container || !canvas) return;
+
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      setContextLost(true);
+    };
+    const onContextRestored = () => {
+      setContextLost(false);
+    };
+    canvas.addEventListener('webglcontextlost', onContextLost, false);
+    canvas.addEventListener('webglcontextrestored', onContextRestored, false);
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -73,22 +87,24 @@ export function ThreeCanvasHost({
         canvas,
         antialias: true,
         alpha: true,
-        powerPreference: 'high-performance',
+        powerPreference: 'default',
       });
     } catch {
+      canvas.removeEventListener('webglcontextlost', onContextLost);
+      canvas.removeEventListener('webglcontextrestored', onContextRestored);
       return;
     }
 
-    const width = Math.max(container.clientWidth, 300);
-    const heightPx = Math.max(container.clientHeight, 260);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(width, heightPx, false);
+    let lastW = Math.max(container.clientWidth, 300);
+    let lastH = Math.max(container.clientHeight, 240);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setSize(lastW, lastH, false);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
 
     const scene = new THREE.Scene();
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const lifecycle = setup({ canvas, renderer, scene, width, height: heightPx, reducedMotion });
+    const lifecycle = setup({ canvas, renderer, scene, width: lastW, height: lastH, reducedMotion });
 
     let inView = true;
     let visible = !document.hidden;
@@ -99,8 +115,13 @@ export function ThreeCanvasHost({
     const ro = new ResizeObserver((entries) => {
       const rect = entries[0]?.contentRect;
       if (!rect || rect.width < 10 || rect.height < 10) return;
-      renderer.setSize(rect.width, rect.height, false);
-      lifecycle.onResize?.(rect.width, rect.height);
+      const nextW = Math.round(rect.width);
+      const nextH = Math.round(rect.height);
+      if (nextW === lastW && nextH === lastH) return;
+      lastW = nextW;
+      lastH = nextH;
+      renderer.setSize(nextW, nextH, false);
+      lifecycle.onResize?.(nextW, nextH);
     });
     ro.observe(container);
 
@@ -137,6 +158,8 @@ export function ThreeCanvasHost({
       ro.disconnect();
       io.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
+      canvas.removeEventListener('webglcontextlost', onContextLost);
+      canvas.removeEventListener('webglcontextrestored', onContextRestored);
       lifecycle.onDispose?.();
       scene.traverse((obj) => {
         if ((obj as THREE.Mesh).geometry) {
@@ -148,7 +171,7 @@ export function ThreeCanvasHost({
       });
       renderer.dispose();
     };
-  }, [setup, webglReady]);
+  }, [setup, webglReady, contextLost, retryCount]);
 
   if (!webglReady && fallback) {
     return <>{fallback}</>;
@@ -160,7 +183,29 @@ export function ThreeCanvasHost({
       className={`${styles.stage} ${dark ? styles.stageDark : ''}`}
       style={{ height }}
     >
-      <canvas ref={canvasRef} className={styles.canvas} aria-label={ariaLabel} />
+      {contextLost ? (
+        <div className={styles.contextLostBox}>
+          <div style={{ fontWeight: 700, marginBottom: 6 }}>3D view paused by browser graphics</div>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            style={{ fontSize: 13, padding: '6px 14px' }}
+            onClick={() => {
+              setContextLost(false);
+              setRetryCount((c) => c + 1);
+            }}
+          >
+            Reload 3D globe
+          </button>
+        </div>
+      ) : (
+        <canvas
+          key={retryCount}
+          ref={canvasRef}
+          className={styles.canvas}
+          aria-label={ariaLabel}
+        />
+      )}
       {children}
     </div>
   );

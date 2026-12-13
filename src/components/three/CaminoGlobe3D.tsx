@@ -1,8 +1,8 @@
 'use client';
 
 /* Interactive Three.js 3D Globe plotting Camino's real Atlas cities (355+) and
-   active volunteer trips with great-circle flight arcs, continent quick-jump,
-   raycast hover tooltips, and click-to-explore navigation. */
+   active volunteer trips with spherical camera glide, pause-on-hover + 22px
+   front-hemisphere magnetic picking, and quick country/city search. */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -40,12 +40,12 @@ const CONTINENT_TARGETS: readonly {
   dist: number;
 }[] = [
   { id: 'all', label: 'World', lat: 24, lng: 18, dist: 3.35 },
-  { id: 'middleeast', label: 'Middle East', lat: 29, lng: 39, dist: 2.55 },
-  { id: 'europe', label: 'Europe', lat: 48, lng: 12, dist: 2.55 },
-  { id: 'americas', label: 'Americas', lat: 12, lng: -76, dist: 2.85 },
-  { id: 'asia', label: 'Asia', lat: 28, lng: 98, dist: 2.75 },
-  { id: 'africa', label: 'Africa', lat: 4, lng: 20, dist: 2.75 },
-  { id: 'oceania', label: 'Oceania', lat: -22, lng: 152, dist: 2.75 },
+  { id: 'middleeast', label: 'Middle East', lat: 29, lng: 39, dist: 2.5 },
+  { id: 'europe', label: 'Europe', lat: 48, lng: 12, dist: 2.45 },
+  { id: 'americas', label: 'Americas', lat: 12, lng: -76, dist: 2.8 },
+  { id: 'asia', label: 'Asia', lat: 28, lng: 98, dist: 2.7 },
+  { id: 'africa', label: 'Africa', lat: 4, lng: 20, dist: 2.7 },
+  { id: 'oceania', label: 'Oceania', lat: -22, lng: 152, dist: 2.7 },
 ];
 
 function createEditorialGlobeTexture(): THREE.CanvasTexture {
@@ -54,7 +54,6 @@ function createEditorialGlobeTexture(): THREE.CanvasTexture {
   canvas.height = 512;
   const ctx = canvas.getContext('2d')!;
 
-  // Warm parchment ocean backdrop
   const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
   grad.addColorStop(0, '#efe3cd');
   grad.addColorStop(0.5, '#e6d6ba');
@@ -62,7 +61,6 @@ function createEditorialGlobeTexture(): THREE.CanvasTexture {
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  // Subtle graticule lines every 30 degrees
   ctx.strokeStyle = 'rgba(122, 138, 94, 0.14)';
   ctx.lineWidth = 1;
   for (let lng = -150; lng <= 150; lng += 30) {
@@ -80,7 +78,6 @@ function createEditorialGlobeTexture(): THREE.CanvasTexture {
     ctx.stroke();
   }
 
-  // Painted sage continents
   const project = (lat: number, lng: number): [number, number] => [
     ((lng + 180) / 360) * canvas.width,
     ((90 - lat) / 180) * canvas.height,
@@ -117,30 +114,75 @@ export default function CaminoGlobe3D({
   onSelectPin,
 }: CaminoGlobeProps) {
   const [activeRegion, setActiveRegion] = useState('middleeast');
+  const [spinEnabled, setSpinEnabled] = useState(true);
+  const [query, setQuery] = useState('');
+  const [focusedPin, setFocusedPin] = useState<GlobePin | null>(null);
   const [hoverInfo, setHoverInfo] = useState<{
     pin: GlobePin;
     x: number;
     y: number;
   } | null>(null);
 
-  const cameraGoalRef = useRef<{ pos: THREE.Vector3; active: boolean }>({
-    pos: new THREE.Vector3(),
+  const cameraGoalRef = useRef<{
+    dir: THREE.Vector3;
+    dist: number;
+    active: boolean;
+  }>({
+    dir: new THREE.Vector3(0, 0, 1),
+    dist: 2.85,
     active: false,
   });
+
   const onSelectRef = useRef(onSelectPin);
   useEffect(() => {
     onSelectRef.current = onSelectPin;
   }, [onSelectPin]);
 
-  const focusRegion = useCallback((id: string) => {
-    const target = CONTINENT_TARGETS.find((c) => c.id === id) ?? CONTINENT_TARGETS[0]!;
-    setActiveRegion(target.id);
-    const v = latLngToVector3(target.lat, target.lng, target.dist);
+  const spinEnabledRef = useRef(spinEnabled);
+  useEffect(() => {
+    spinEnabledRef.current = spinEnabled;
+  }, [spinEnabled]);
+
+  const focusCoordinates = useCallback((lat: number, lng: number, dist: number) => {
+    const v = latLngToVector3(lat, lng, 1);
     cameraGoalRef.current = {
-      pos: new THREE.Vector3(v.x, v.y, v.z),
+      dir: new THREE.Vector3(v.x, v.y, v.z).normalize(),
+      dist,
       active: true,
     };
   }, []);
+
+  const focusRegion = useCallback(
+    (id: string) => {
+      const target = CONTINENT_TARGETS.find((c) => c.id === id) ?? CONTINENT_TARGETS[0]!;
+      setActiveRegion(target.id);
+      setFocusedPin(null);
+      focusCoordinates(target.lat, target.lng, target.dist);
+    },
+    [focusCoordinates]
+  );
+
+  const searchMatches = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return [];
+    const results: GlobePin[] = [];
+    for (const p of pins) {
+      if (p.label.toLowerCase().includes(q) || p.sublabel.toLowerCase().includes(q)) {
+        results.push(p);
+        if (results.length >= 6) break;
+      }
+    }
+    return results;
+  }, [pins, query]);
+
+  const handleJumpToPin = useCallback(
+    (pin: GlobePin) => {
+      setFocusedPin(pin);
+      setQuery('');
+      focusCoordinates(pin.lat, pin.lng, compact ? 2.55 : 2.3);
+    },
+    [compact, focusCoordinates]
+  );
 
   const tripPins = useMemo(() => pins.filter((p) => p.kind === 'trip'), [pins]);
   const cityPins = useMemo(() => pins.filter((p) => p.kind === 'city'), [pins]);
@@ -149,108 +191,87 @@ export default function CaminoGlobe3D({
     ({ canvas, scene, width, height: h, reducedMotion }: ThreeSceneContext) => {
       const R = 1.05;
       const camera = new THREE.PerspectiveCamera(42, width / h, 0.1, 40);
-      const startTarget = CONTINENT_TARGETS[1]!; // Start angled toward Mediterranean / Middle East / Europe
-      const initPos = latLngToVector3(startTarget.lat, startTarget.lng, compact ? 3.05 : 2.85);
+      const startTarget = CONTINENT_TARGETS[1]!;
+      const initPos = latLngToVector3(startTarget.lat, startTarget.lng, compact ? 3.0 : 2.8);
       camera.position.set(initPos.x, initPos.y, initPos.z);
 
       const controls = new OrbitControls(camera, canvas);
       controls.enableDamping = true;
-      controls.dampingFactor = 0.06;
+      controls.dampingFactor = 0.08;
       controls.enablePan = false;
-      controls.minDistance = 2.05;
+      controls.minDistance = 2.0;
       controls.maxDistance = 4.6;
       controls.rotateSpeed = 0.65;
-      controls.autoRotate = !reducedMotion;
-      controls.autoRotateSpeed = compact ? 0.55 : 0.35;
+      controls.autoRotate = !reducedMotion && spinEnabledRef.current;
+      controls.autoRotateSpeed = compact ? 0.42 : 0.28;
 
-      // Lighting matching Camino's sunlit cream warmth
       const hemi = new THREE.HemisphereLight('#fff9ee', '#b7a588', 1.35);
-      scene.add(hemi);
       const keyLight = new THREE.DirectionalLight('#fff2da', 1.2);
       keyLight.position.set(4, 3, 4);
-      scene.add(keyLight);
       const rimLight = new THREE.DirectionalLight('#e6ccb0', 0.45);
       rimLight.position.set(-4, -2, -3);
-      scene.add(rimLight);
+      scene.add(hemi, keyLight, rimLight);
 
       const globeGroup = new THREE.Group();
       scene.add(globeGroup);
 
-      // Core Earth sphere with procedural sage-and-parchment texture
+      // Core Earth sphere with warm parchment & sage coastline map
       const earthTex = createEditorialGlobeTexture();
-      const earthGeo = new THREE.SphereGeometry(R, 64, 48);
-      const earthMat = new THREE.MeshStandardMaterial({
-        map: earthTex,
-        roughness: 0.88,
-        metalness: 0.04,
-      });
-      const earthMesh = new THREE.Mesh(earthGeo, earthMat);
-      globeGroup.add(earthMesh);
+      const earthGeo = new THREE.SphereGeometry(R, 48, 36);
+      const earthMat = new THREE.MeshLambertMaterial({ map: earthTex });
+      globeGroup.add(new THREE.Mesh(earthGeo, earthMat));
 
       // Soft atmospheric rim glow
-      const haloGeo = new THREE.SphereGeometry(R * 1.055, 48, 36);
+      const haloGeo = new THREE.SphereGeometry(R * 1.05, 36, 28);
       const haloMat = new THREE.MeshBasicMaterial({
         color: '#f2cba7',
         transparent: true,
-        opacity: 0.18,
+        opacity: 0.16,
         side: THREE.BackSide,
       });
       globeGroup.add(new THREE.Mesh(haloGeo, haloMat));
 
       // Subtle equatorial meridian ring
-      const eqGeo = new THREE.RingGeometry(R * 1.08, R * 1.086, 96);
+      const eqGeo = new THREE.RingGeometry(R * 1.07, R * 1.075, 72);
       const eqMat = new THREE.MeshBasicMaterial({
         color: '#c67139',
         transparent: true,
-        opacity: 0.22,
+        opacity: 0.18,
         side: THREE.DoubleSide,
       });
       const eqRing = new THREE.Mesh(eqGeo, eqMat);
       eqRing.rotation.x = Math.PI / 2;
       globeGroup.add(eqRing);
 
-      // InstancedMesh for all 355 Atlas city pins (1 draw call!)
-      const cityGeo = new THREE.SphereGeometry(0.014, 10, 10);
-      const cityMat = new THREE.MeshStandardMaterial({
-        color: '#fff8ee',
-        emissive: '#c67139',
-        emissiveIntensity: 0.35,
-        roughness: 0.3,
-      });
-      const cityInstanced = new THREE.InstancedMesh(cityGeo, cityMat, Math.max(1, cityPins.length));
-      const dummy = new THREE.Object3D();
-      cityPins.forEach((p, idx) => {
-        const v = latLngToVector3(p.lat, p.lng, R + 0.01);
-        dummy.position.set(v.x, v.y, v.z);
-        const scale = p.countryId === 'ps' ? 1.55 : 1;
-        dummy.scale.setScalar(scale);
-        dummy.updateMatrix();
-        cityInstanced.setMatrixAt(idx, dummy.matrix);
-      });
-      cityInstanced.instanceMatrix.needsUpdate = true;
-      globeGroup.add(cityInstanced);
+      // Precomputed pick targets with surface normal + 3D world position (zero allocations on hover)
+      interface PickEntry {
+        pin: GlobePin;
+        worldPos: THREE.Vector3;
+        normal: THREE.Vector3;
+        priorityPx: number;
+      }
+      const pickEntries: PickEntry[] = [];
 
       // Highlighted terracotta trip beacons
-      const tripMeshes: { mesh: THREE.Mesh; pin: GlobePin; pulse: THREE.Mesh }[] = [];
-      const beaconGeo = new THREE.SphereGeometry(0.028, 16, 16);
-      const ringGeo = new THREE.RingGeometry(0.036, 0.049, 24);
+      const tripMeshes: { mesh: THREE.Mesh; pulse: THREE.Mesh }[] = [];
+      const beaconGeo = new THREE.SphereGeometry(0.028, 12, 10);
+      const ringGeo = new THREE.RingGeometry(0.036, 0.048, 20);
       tripPins.forEach((pin) => {
-        const mat = new THREE.MeshStandardMaterial({
+        const mat = new THREE.MeshLambertMaterial({
           color: '#c67139',
           emissive: '#a44b19',
-          emissiveIntensity: 0.55,
-          roughness: 0.25,
+          emissiveIntensity: 0.65,
         });
         const mesh = new THREE.Mesh(beaconGeo, mat);
-        const pos = latLngToVector3(pin.lat, pin.lng, R + 0.022);
-        mesh.position.set(pos.x, pos.y, pos.z);
-        mesh.userData = { pin };
+        const pos = latLngToVector3(pin.lat, pin.lng, R + 0.02);
+        const worldPos = new THREE.Vector3(pos.x, pos.y, pos.z);
+        mesh.position.copy(worldPos);
         globeGroup.add(mesh);
 
         const pMat = new THREE.MeshBasicMaterial({
           color: '#c67139',
           transparent: true,
-          opacity: 0.55,
+          opacity: 0.5,
           side: THREE.DoubleSide,
         });
         const pulse = new THREE.Mesh(ringGeo, pMat);
@@ -259,100 +280,221 @@ export default function CaminoGlobe3D({
         pulse.lookAt(nPos.x * 2, nPos.y * 2, nPos.z * 2);
         globeGroup.add(pulse);
 
-        tripMeshes.push({ mesh, pin, pulse });
+        tripMeshes.push({ mesh, pulse });
+        pickEntries.push({
+          pin,
+          worldPos,
+          normal: worldPos.clone().normalize(),
+          priorityPx: 7,
+        });
       });
 
-      // Great-circle travel arcs connecting active trips + Palestine crossroads
-      const hubAnchor: readonly [number, number] = [31.78, 35.23]; // Jerusalem
-      const arcTargets = tripPins.map((t) => [t.lat, t.lng] as const);
-      const travelers: { mesh: THREE.Mesh; pts: THREE.Vector3[]; offset: number }[] = [];
-      const beadGeo = new THREE.SphereGeometry(0.016, 10, 10);
-      const beadMat = new THREE.MeshBasicMaterial({ color: '#ffecd9' });
+      // Single draw-call InstancedMesh for all Atlas city pins (low-poly + larger clear beads)
+      const cityGeo = new THREE.SphereGeometry(0.017, 8, 6);
+      const cityMat = new THREE.MeshLambertMaterial({
+        color: '#fff9ef',
+        emissive: '#c67139',
+        emissiveIntensity: 0.42,
+      });
+      const cityInstanced = new THREE.InstancedMesh(cityGeo, cityMat, Math.max(1, cityPins.length));
+      const dummy = new THREE.Object3D();
+      cityPins.forEach((pin, idx) => {
+        const v = latLngToVector3(pin.lat, pin.lng, R + 0.012);
+        const worldPos = new THREE.Vector3(v.x, v.y, v.z);
+        dummy.position.copy(worldPos);
+        const scale = pin.countryId === 'ps' ? 1.5 : 1;
+        dummy.scale.setScalar(scale);
+        dummy.updateMatrix();
+        cityInstanced.setMatrixAt(idx, dummy.matrix);
 
+        pickEntries.push({
+          pin,
+          worldPos,
+          normal: worldPos.clone().normalize(),
+          priorityPx: pin.countryId === 'ps' ? 3 : 0,
+        });
+      });
+      cityInstanced.instanceMatrix.needsUpdate = true;
+      globeGroup.add(cityInstanced);
+
+      // Sleek low-altitude route arcs (no distracting jittering dots)
+      const hubAnchor: readonly [number, number] = [31.78, 35.23];
+      const arcTargets = tripPins.map((t) => [t.lat, t.lng] as const);
       arcTargets.forEach((to, i) => {
         const from = i === 0 ? hubAnchor : arcTargets[(i - 1) % arcTargets.length]!;
-        const raw = createGreatCirclePoints(from, to, R + 0.012, 36, 0.3);
+        const raw = createGreatCirclePoints(from, to, R + 0.01, 24, 0.14);
         const vecs = raw.map((v) => new THREE.Vector3(v.x, v.y, v.z));
         const curve = new THREE.CatmullRomCurve3(vecs);
-        const tubeGeo = new THREE.TubeGeometry(curve, 36, 0.0048, 6, false);
+        const tubeGeo = new THREE.TubeGeometry(curve, 24, 0.004, 5, false);
         const tubeMat = new THREE.MeshBasicMaterial({
           color: '#c67139',
           transparent: true,
-          opacity: 0.52,
+          opacity: 0.38,
         });
         globeGroup.add(new THREE.Mesh(tubeGeo, tubeMat));
-
-        const bead = new THREE.Mesh(beadGeo, beadMat);
-        globeGroup.add(bead);
-        travelers.push({ mesh: bead, pts: vecs, offset: i * 0.17 });
       });
 
-      // Pointer raycasting for tooltip hover & click navigation
-      const raycaster = new THREE.Raycaster();
-      const pointer = new THREE.Vector2();
+      // Immediate GPU hover halo ring (highlights caught country/city instantaneously)
+      const hoverHaloGeo = new THREE.RingGeometry(0.028, 0.044, 24);
+      const hoverHaloMat = new THREE.MeshBasicMaterial({
+        color: '#c67139',
+        side: THREE.DoubleSide,
+      });
+      const hoverHalo = new THREE.Mesh(hoverHaloGeo, hoverHaloMat);
+      hoverHalo.visible = false;
+      globeGroup.add(hoverHalo);
+
+      // Scratch vectors for zero-GC picking and spherical camera slerp
+      const _camDir = new THREE.Vector3();
+      const _projected = new THREE.Vector3();
+      const _curDir = new THREE.Vector3();
+      const _rotAxis = new THREE.Vector3();
+
+      let pointerInside = false;
+      let resumeTimer: ReturnType<typeof setTimeout> | null = null;
       let pointerDownPos: { x: number; y: number } | null = null;
-      let isHoveringPin = false;
+      let downCaughtPin: GlobePin | null = null;
+      let lastHoverId: string | null = null;
+
+      const clearHover = () => {
+        hoverHalo.visible = false;
+        if (lastHoverId !== null) {
+          lastHoverId = null;
+          setHoverInfo(null);
+        }
+      };
 
       const pickAt = (clientX: number, clientY: number) => {
         const rect = canvas.getBoundingClientRect();
-        pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
-        pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
-        raycaster.setFromCamera(pointer, camera);
+        if (rect.width < 10 || rect.height < 10) return null;
+        const localX = clientX - rect.left;
+        const localY = clientY - rect.top;
 
-        const tripHits = raycaster.intersectObjects(
-          tripMeshes.map((t) => t.mesh),
-          false
+        _camDir.copy(camera.position).normalize();
+
+        let bestEntry: PickEntry | null = null;
+        let bestScore = Infinity;
+        let bestSx = localX;
+        let bestSy = localY;
+
+        for (let i = 0; i < pickEntries.length; i++) {
+          const entry = pickEntries[i]!;
+          // Strict front-hemisphere occlusion: never pick destinations on the far side of Earth
+          if (entry.normal.dot(_camDir) <= 0.14) continue;
+
+          _projected.copy(entry.worldPos).project(camera);
+          if (_projected.z > 1) continue;
+
+          const sx = (_projected.x + 1) * 0.5 * rect.width;
+          const sy = (1 - _projected.y) * 0.5 * rect.height;
+          const distPx = Math.hypot(sx - localX, sy - localY);
+
+          if (distPx <= 22) {
+            const score = distPx - entry.priorityPx;
+            if (score < bestScore) {
+              bestScore = score;
+              bestEntry = entry;
+              bestSx = sx;
+              bestSy = sy;
+            }
+          }
+        }
+
+        if (!bestEntry) return null;
+        return { entry: bestEntry, x: bestSx, y: bestSy };
+      };
+
+      const applyHover = (hit: ReturnType<typeof pickAt>) => {
+        if (!hit) {
+          canvas.style.cursor = pointerDownPos ? 'grabbing' : 'grab';
+          clearHover();
+          return;
+        }
+        canvas.style.cursor = 'pointer';
+        hoverHalo.visible = true;
+        hoverHalo.position.copy(hit.entry.normal).multiplyScalar(R + 0.015);
+        hoverHalo.lookAt(
+          hit.entry.normal.x * 2,
+          hit.entry.normal.y * 2,
+          hit.entry.normal.z * 2
         );
-        if (tripHits[0]) {
-          const pin = tripHits[0].object.userData.pin as GlobePin;
-          return { pin, x: clientX - rect.left, y: clientY - rect.top };
+        if (lastHoverId !== hit.entry.pin.id) {
+          lastHoverId = hit.entry.pin.id;
+          setHoverInfo({ pin: hit.entry.pin, x: hit.x, y: hit.y });
         }
+      };
 
-        const cityHits = raycaster.intersectObject(cityInstanced, false);
-        if (cityHits[0] && typeof cityHits[0].instanceId === 'number') {
-          const pin = cityPins[cityHits[0].instanceId];
-          if (pin) return { pin, x: clientX - rect.left, y: clientY - rect.top };
+      const onPointerEnter = () => {
+        pointerInside = true;
+        if (resumeTimer) {
+          clearTimeout(resumeTimer);
+          resumeTimer = null;
         }
-        return null;
+        controls.autoRotate = false;
       };
 
       const onPointerMove = (e: PointerEvent) => {
-        const hit = pickAt(e.clientX, e.clientY);
-        isHoveringPin = Boolean(hit);
-        canvas.style.cursor = hit ? 'pointer' : 'grab';
-        controls.autoRotate = !reducedMotion && !hit && !pointerDownPos;
-        setHoverInfo(hit);
+        if (pointerDownPos) return;
+        pointerInside = true;
+        controls.autoRotate = false;
+        applyHover(pickAt(e.clientX, e.clientY));
       };
 
       const onPointerDown = (e: PointerEvent) => {
-        pointerDownPos = { x: e.clientX, y: e.clientY };
+        if (resumeTimer) {
+          clearTimeout(resumeTimer);
+          resumeTimer = null;
+        }
         cameraGoalRef.current.active = false;
         controls.autoRotate = false;
+        pointerDownPos = { x: e.clientX, y: e.clientY };
+        const hit = pickAt(e.clientX, e.clientY);
+        downCaughtPin = hit?.entry.pin ?? null;
+        canvas.style.cursor = downCaughtPin ? 'pointer' : 'grabbing';
       };
 
       const onPointerUp = (e: PointerEvent) => {
         const moved = pointerDownPos
           ? Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y)
           : 999;
+        const captured = downCaughtPin;
         pointerDownPos = null;
-        controls.autoRotate = !reducedMotion && !isHoveringPin;
-        if (moved < 6) {
-          const hit = pickAt(e.clientX, e.clientY);
-          if (hit) onSelectRef.current?.(hit.pin);
+        downCaughtPin = null;
+
+        if (moved <= 10) {
+          const hit = captured ? { pin: captured } : (() => {
+            const p = pickAt(e.clientX, e.clientY);
+            return p ? { pin: p.entry.pin } : null;
+          })();
+          if (hit) {
+            onSelectRef.current?.(hit.pin);
+            return;
+          }
         }
+        applyHover(pickAt(e.clientX, e.clientY));
       };
 
       const onPointerLeave = () => {
-        isHoveringPin = false;
+        pointerInside = false;
         pointerDownPos = null;
-        setHoverInfo(null);
-        controls.autoRotate = !reducedMotion;
+        downCaughtPin = null;
+        canvas.style.cursor = 'grab';
+        clearHover();
+        if (!reducedMotion && spinEnabledRef.current) {
+          resumeTimer = setTimeout(() => {
+            if (!pointerInside && spinEnabledRef.current) {
+              controls.autoRotate = true;
+            }
+          }, 1200);
+        }
       };
 
+      canvas.addEventListener('pointerenter', onPointerEnter);
       canvas.addEventListener('pointermove', onPointerMove);
       canvas.addEventListener('pointerdown', onPointerDown);
       canvas.addEventListener('pointerup', onPointerUp);
       canvas.addEventListener('pointerleave', onPointerLeave);
+      canvas.style.cursor = 'grab';
 
       return {
         camera,
@@ -361,30 +503,52 @@ export default function CaminoGlobe3D({
           camera.updateProjectionMatrix();
         },
         onFrame: (_dt: number, elapsed: number) => {
-          if (cameraGoalRef.current.active) {
-            camera.position.lerp(cameraGoalRef.current.pos, 0.08);
-            if (camera.position.distanceTo(cameraGoalRef.current.pos) < 0.03) {
-              cameraGoalRef.current.active = false;
+          const goal = cameraGoalRef.current;
+          if (goal.active) {
+            const curDist = Math.max(0.01, camera.position.length());
+            _curDir.copy(camera.position).divideScalar(curDist);
+            const angle = _curDir.angleTo(goal.dir);
+
+            if (angle > 1e-4) {
+              _rotAxis.crossVectors(_curDir, goal.dir);
+              if (_rotAxis.lengthSq() < 1e-6) {
+                // Antipodal safe axis so 180-deg continent jumps never NaN or cross the center
+                _rotAxis.set(0, 1, 0);
+                if (Math.abs(_curDir.y) > 0.92) _rotAxis.set(1, 0, 0);
+              }
+              _rotAxis.normalize();
+              const step = reducedMotion ? angle : Math.min(angle, Math.max(0.018, angle * 0.14));
+              _curDir.applyAxisAngle(_rotAxis, step).normalize();
             }
+
+            const nextDist = reducedMotion
+              ? goal.dist
+              : THREE.MathUtils.lerp(curDist, goal.dist, 0.14);
+            camera.position.copy(_curDir).multiplyScalar(nextDist);
+
+            if (angle < 0.01 && Math.abs(nextDist - goal.dist) < 0.02) {
+              camera.position.copy(goal.dir).multiplyScalar(goal.dist);
+              goal.active = false;
+            }
+          }
+
+          if (!pointerInside && !pointerDownPos && !goal.active) {
+            controls.autoRotate = !reducedMotion && spinEnabledRef.current;
+          } else {
+            controls.autoRotate = false;
           }
           controls.update();
 
-          if (!reducedMotion) {
-            tripMeshes.forEach((t, idx) => {
-              const s = 1 + Math.sin(elapsed * 2.4 + idx) * 0.22;
-              t.pulse.scale.setScalar(s);
-            });
-            travelers.forEach((tr) => {
-              if (tr.pts.length === 0) return;
-              const raw = elapsed * 0.22 + tr.offset;
-              const t = ((raw % 1) + 1) % 1;
-              const idx = Math.min(tr.pts.length - 1, Math.max(0, Math.floor(t * (tr.pts.length - 1))));
-              const pt = tr.pts[idx];
-              if (pt) tr.mesh.position.copy(pt);
-            });
+          if (!reducedMotion && spinEnabledRef.current) {
+            for (let i = 0; i < tripMeshes.length; i++) {
+              const s = 1 + Math.sin(elapsed * 2 + i) * 0.16;
+              tripMeshes[i]!.pulse.scale.setScalar(s);
+            }
           }
         },
         onDispose: () => {
+          if (resumeTimer) clearTimeout(resumeTimer);
+          canvas.removeEventListener('pointerenter', onPointerEnter);
           canvas.removeEventListener('pointermove', onPointerMove);
           canvas.removeEventListener('pointerdown', onPointerDown);
           canvas.removeEventListener('pointerup', onPointerUp);
@@ -415,27 +579,77 @@ export default function CaminoGlobe3D({
         </div>
       }
     >
-      <div className={styles.hudTopLeft}>
-        {CONTINENT_TARGETS.map((c) => (
+      <div className={styles.hudTopBar}>
+        <div className={styles.hudGroup}>
+          {CONTINENT_TARGETS.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              className={`${styles.hudPill} ${activeRegion === c.id ? styles.hudPillActive : ''}`}
+              onClick={() => focusRegion(c.id)}
+            >
+              {c.label}
+            </button>
+          ))}
+        </div>
+
+        <div className={styles.hudGroup}>
+          <div className={styles.searchWrap}>
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Find country or city…"
+              aria-label="Find country or city on globe"
+              className={styles.hudSearch}
+            />
+            {searchMatches.length > 0 && (
+              <div className={styles.searchDropdown} role="listbox" aria-label="Matching destinations">
+                {searchMatches.map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    role="option"
+                    aria-selected={focusedPin?.id === m.id}
+                    className={styles.searchOption}
+                    onClick={() => handleJumpToPin(m)}
+                  >
+                    <span>{m.label}</span>
+                    <span className={styles.searchOptionSub}>{m.sublabel}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
           <button
-            key={c.id}
             type="button"
-            className={`${styles.hudPill} ${activeRegion === c.id ? styles.hudPillActive : ''}`}
-            onClick={() => focusRegion(c.id)}
+            className={`${styles.hudPill} ${!spinEnabled ? styles.hudPillActive : ''}`}
+            aria-pressed={!spinEnabled}
+            onClick={() => setSpinEnabled((v) => !v)}
           >
-            {c.label}
+            {spinEnabled ? 'Pause spin' : 'Spin paused'}
           </button>
-        ))}
+        </div>
       </div>
 
-      {!compact && (
-        <div className={styles.hudBottom}>
-          <span className={styles.caption}>
-            Drag to rotate · Scroll to zoom · Click any glowing pin ({cityPins.length} cities &amp;{' '}
-            {tripPins.length} trips)
-          </span>
-        </div>
-      )}
+      <div className={styles.hudBottom}>
+        {focusedPin ? (
+          <button
+            type="button"
+            className={`${styles.hudPill} ${styles.hudPillActive}`}
+            onClick={() => onSelectRef.current?.(focusedPin)}
+          >
+            Open {focusedPin.label} ({focusedPin.sublabel}) →
+          </button>
+        ) : (
+          !compact && (
+            <span className={styles.caption}>
+              Hover pauses rotation · Click any highlighted pin ({cityPins.length} cities &amp;{' '}
+              {tripPins.length} trips)
+            </span>
+          )
+        )}
+      </div>
 
       {hoverInfo && (
         <div

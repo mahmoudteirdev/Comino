@@ -119,3 +119,115 @@
   font-weight: 500;
   backdrop-filter: blur(8px);
 }
+
+.hudTopBar {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.hudGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.hudGroup > * {
+  pointer-events: auto;
+}
+
+.searchWrap {
+  position: relative;
+}
+
+.hudSearch {
+  width: 175px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--color-text) 16%, transparent);
+  background: rgba(255, 252, 246, 0.94);
+  backdrop-filter: blur(8px);
+  font: inherit;
+  font-size: 12px;
+  color: var(--color-text);
+  box-shadow: var(--shadow-sm);
+}
+
+.hudSearch:focus {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.searchDropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 220px;
+  max-height: 210px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 252, 246, 0.98);
+  border: 1px solid color-mix(in srgb, var(--color-text) 14%, transparent);
+  box-shadow: var(--shadow-lg);
+  z-index: 8;
+}
+
+.searchOption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text);
+  text-align: left;
+}
+
+.searchOption:hover {
+  background: var(--color-accent-100);
+  color: var(--color-accent-800);
+}
+
+.searchOptionSub {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-neutral-600);
+}
+
+.contextLostBox {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  padding: 20px;
+  text-align: center;
+  color: var(--color-neutral-700);
+}
+
+@media (max-width: 720px) {
+  .searchDropdown {
+    left: 0;
+    right: auto;
+  }
+}
