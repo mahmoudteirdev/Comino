@@ -141,28 +141,27 @@ test.describe('Public visitor experience & Google Sign-In', () => {
     await expect(
       page
         .locator('canvas[aria-label="Interactive 3D Camino world atlas globe"]')
-        .or(page.getByText(/Interactive 3D globe requires WebGL/i))
+        .or(page.locator('canvas[aria-label="Interactive Camino world atlas globe (2D)"]'))
     ).toBeVisible();
 
     await page.goto('/explore');
     await expect(page.locator('.app-root[data-hydrated="true"]')).toBeVisible();
     await page.getByRole('button', { name: '3D Globe' }).click();
     await expect(page).toHaveURL(/globe=1/);
-    const globeCanvas = page.locator('canvas[aria-label="Interactive 3D Camino world atlas globe"]');
-    await expect(
-      globeCanvas.or(page.getByText(/Interactive 3D globe requires WebGL/i))
-    ).toBeVisible();
-    if (await globeCanvas.isVisible().catch(() => false)) {
-      await page.getByRole('button', { name: 'Americas', exact: true }).click();
-      await page.getByRole('button', { name: 'Asia', exact: true }).click();
-      await page.getByRole('button', { name: 'Europe', exact: true }).click();
+    const globeCanvas = page
+      .locator('canvas[aria-label="Interactive 3D Camino world atlas globe"]')
+      .or(page.locator('canvas[aria-label="Interactive Camino world atlas globe (2D)"]'));
+    await expect(globeCanvas).toBeVisible();
+    await page.getByRole('button', { name: 'Americas', exact: true }).click();
+    await page.getByRole('button', { name: 'Asia', exact: true }).click();
+    await page.getByRole('button', { name: 'Europe', exact: true }).click();
 
-      // Quick country/city search bar flies straight to a destination and shows Open button.
-      const finder = page.getByPlaceholder('Find country or city…');
-      await finder.fill('Jerusalem');
-      await page.getByRole('option', { name: /Jerusalem/i }).first().click();
-      await expect(page.getByRole('button', { name: /Open Jerusalem/i })).toBeVisible();
-    }
+    // Quick country/city search bar flies straight to a destination and shows Open button.
+    const finder = page.getByPlaceholder('Find country or city…');
+    await finder.fill('Jerusalem');
+    await page.getByRole('option', { name: /Jerusalem/i }).first().click();
+    await expect(page.getByRole('button', { name: /Open Jerusalem/i })).toBeVisible();
+
     await page.getByRole('button', { name: 'Cards' }).click();
 
     await page.goto('/trips/turtle');

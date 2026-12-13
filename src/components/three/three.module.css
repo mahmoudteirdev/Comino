@@ -223,6 +223,7 @@
   padding: 20px;
   text-align: center;
   color: var(--color-neutral-700);
+  user-select: none;
 }
 
 @media (max-width: 720px) {

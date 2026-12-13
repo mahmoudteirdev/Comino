@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { createGreatCirclePoints, latLngToVector3 } from './geo';
 import { ThreeCanvasHost, type ThreeSceneContext } from './ThreeCanvasHost';
+import { Globe2DFallback } from './Globe2DFallback';
 import { WORLD_LAND_POLYGONS } from './world-polygons';
 import styles from './three.module.css';
 
@@ -143,6 +144,12 @@ export default function CaminoGlobe3D({
     spinEnabledRef.current = spinEnabled;
   }, [spinEnabled]);
 
+  const invalidateRef = useRef<(() => void) | null>(null);
+
+  const handleContextLost = useCallback(() => {
+    setHoverInfo(null);
+  }, []);
+
   const focusCoordinates = useCallback((lat: number, lng: number, dist: number) => {
     const v = latLngToVector3(lat, lng, 1);
     cameraGoalRef.current = {
@@ -150,6 +157,7 @@ export default function CaminoGlobe3D({
       dist,
       active: true,
     };
+    invalidateRef.current?.();
   }, []);
 
   const focusRegion = useCallback(
@@ -188,7 +196,8 @@ export default function CaminoGlobe3D({
   const cityPins = useMemo(() => pins.filter((p) => p.kind === 'city'), [pins]);
 
   const setup = useCallback(
-    ({ canvas, scene, width, height: h, reducedMotion }: ThreeSceneContext) => {
+    ({ canvas, scene, width, height: h, reducedMotion, invalidate }: ThreeSceneContext) => {
+      invalidateRef.current = invalidate;
       const R = 1.05;
       const camera = new THREE.PerspectiveCamera(42, width / h, 0.1, 40);
       const startTarget = CONTINENT_TARGETS[1]!;
@@ -204,6 +213,7 @@ export default function CaminoGlobe3D({
       controls.rotateSpeed = 0.65;
       controls.autoRotate = !reducedMotion && spinEnabledRef.current;
       controls.autoRotateSpeed = compact ? 0.42 : 0.28;
+      controls.addEventListener('change', invalidate);
 
       const hemi = new THREE.HemisphereLight('#fff9ee', '#b7a588', 1.35);
       const keyLight = new THREE.DirectionalLight('#fff2da', 1.2);
@@ -357,7 +367,10 @@ export default function CaminoGlobe3D({
       let lastHoverId: string | null = null;
 
       const clearHover = () => {
-        hoverHalo.visible = false;
+        if (hoverHalo.visible) {
+          hoverHalo.visible = false;
+          invalidate();
+        }
         if (lastHoverId !== null) {
           lastHoverId = null;
           setHoverInfo(null);
@@ -421,6 +434,7 @@ export default function CaminoGlobe3D({
         if (lastHoverId !== hit.entry.pin.id) {
           lastHoverId = hit.entry.pin.id;
           setHoverInfo({ pin: hit.entry.pin, x: hit.x, y: hit.y });
+          invalidate();
         }
       };
 
@@ -503,8 +517,10 @@ export default function CaminoGlobe3D({
           camera.updateProjectionMatrix();
         },
         onFrame: (_dt: number, elapsed: number) => {
+          let activeMotion = false;
           const goal = cameraGoalRef.current;
           if (goal.active) {
+            activeMotion = true;
             const curDist = Math.max(0.01, camera.position.length());
             _curDir.copy(camera.position).divideScalar(curDist);
             const angle = _curDir.angleTo(goal.dir);
@@ -532,22 +548,24 @@ export default function CaminoGlobe3D({
             }
           }
 
-          if (!pointerInside && !pointerDownPos && !goal.active) {
-            controls.autoRotate = !reducedMotion && spinEnabledRef.current;
-          } else {
-            controls.autoRotate = false;
+          const spinning = !pointerInside && !pointerDownPos && !goal.active && spinEnabledRef.current && !reducedMotion;
+          controls.autoRotate = spinning;
+          if (controls.update() || spinning) {
+            activeMotion = true;
           }
-          controls.update();
 
-          if (!reducedMotion && spinEnabledRef.current) {
+          if (spinning) {
             for (let i = 0; i < tripMeshes.length; i++) {
               const s = 1 + Math.sin(elapsed * 2 + i) * 0.16;
               tripMeshes[i]!.pulse.scale.setScalar(s);
             }
           }
+          return activeMotion;
         },
         onDispose: () => {
+          invalidateRef.current = null;
           if (resumeTimer) clearTimeout(resumeTimer);
+          controls.removeEventListener('change', invalidate);
           canvas.removeEventListener('pointerenter', onPointerEnter);
           canvas.removeEventListener('pointermove', onPointerMove);
           canvas.removeEventListener('pointerdown', onPointerDown);
@@ -566,18 +584,24 @@ export default function CaminoGlobe3D({
       height={height}
       ariaLabel="Interactive 3D Camino world atlas globe"
       setup={setup}
+      onContextLost={handleContextLost}
       fallback={
-        <div
-          className="card"
-          style={{
-            padding: 28,
-            textAlign: 'center',
-            color: 'var(--color-neutral-700)',
-          }}
-        >
-          Interactive 3D globe requires WebGL. Browse countries and destinations in Grid mode above.
-        </div>
+        <Globe2DFallback
+          pins={pins}
+          height={height}
+          compact={compact}
+          onSelectPin={(pin) => onSelectRef.current?.(pin)}
+        />
       }
+      contextLostFallback={(retry3D) => (
+        <Globe2DFallback
+          pins={pins}
+          height={height}
+          compact={compact}
+          onSelectPin={(pin) => onSelectRef.current?.(pin)}
+          onRetry3D={retry3D}
+        />
+      )}
     >
       <div className={styles.hudTopBar}>
         <div className={styles.hudGroup}>
