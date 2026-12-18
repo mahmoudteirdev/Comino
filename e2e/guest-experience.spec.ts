@@ -175,4 +175,31 @@ test.describe('Public visitor experience & Google Sign-In', () => {
 
     expect(errors).toEqual([]);
   });
+
+  test('LCP hero priority, security headers, skip link, and Ask Camino AI concierge work cleanly', async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+
+    const res = await page.goto('/');
+    expect(res?.headers()['x-content-type-options']).toBe('nosniff');
+    expect(res?.headers()['content-security-policy-report-only']).toContain("default-src 'self'");
+
+    await expect(page.locator('.app-root[data-hydrated="true"]')).toBeVisible();
+    await expect(page.locator('a.skip-link[href="#main-content"]')).toBeAttached();
+
+    const heroImg = page.locator('img[alt="Volunteers walking along a sunrise coastline"]');
+    await expect(heroImg).toHaveAttribute('loading', 'eager');
+    await expect(heroImg).toHaveAttribute('fetchpriority', 'high');
+
+    await page.goto('/search');
+    await expect(page.locator('.app-root[data-hydrated="true"]')).toBeVisible();
+    const concierge = page.getByLabel('Camino AI Trip Concierge');
+    await concierge.getByRole('button', { name: 'Ask Camino AI' }).click();
+    await concierge.getByRole('button', { name: 'Volunteer coastal trip under €900' }).click();
+    await expect(concierge.locator('a[href^="/trips/"]').first()).toBeVisible({ timeout: 15_000 });
+
+    expect(errors).toEqual([]);
+  });
 });

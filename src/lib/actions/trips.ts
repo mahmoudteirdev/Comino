@@ -5,6 +5,7 @@ import { and, eq, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import * as schema from '@/db/schema';
 import { getCurrentUser, assertTripOrganizer } from '@/lib/dal/auth';
+import { verifyHumanRequest } from '@/lib/bot-guard';
 import { tags } from '@/lib/cache-tags';
 import { sendBookingReceiptEmail, sendRequestResolvedEmail } from '@/lib/email';
 import { expire, refresh } from './invalidate';
@@ -24,6 +25,11 @@ import {
 
 export async function submitRequest(input: unknown): Promise<ActionResult<{ id: string }>> {
   return guard(async () => {
+    const botCheck = await verifyHumanRequest();
+    if (!botCheck.allowed) {
+      throw new ActionError(botCheck.reason ?? 'Request blocked');
+    }
+
     const actor = await getCurrentUser();
 
     const parsed = submitRequestSchema.safeParse(input);

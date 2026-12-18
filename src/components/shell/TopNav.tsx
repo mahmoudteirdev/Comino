@@ -4,7 +4,6 @@
    /discover, /explore, /search, /trips/[id], /ngo/[id], /how-it-works) and
    authenticated travellers, organizers, and admins. */
 
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import { routes } from '@/lib/routes';
@@ -12,6 +11,7 @@ import { IconBell, IconBrand } from '@/components/ui/Icon';
 import { Photo } from '@/components/ui/Photo';
 import styles from './TopNav.module.css';
 import { useClientPathname } from './useClientPathname';
+import { useNavState } from './useNavState';
 
 function initialsOf(name: string | null | undefined): string {
   const parts = (name ?? '').trim().split(/\s+/).filter(Boolean);
@@ -34,41 +34,10 @@ const PROTECTED_PREFIXES = [
   '/admin',
 ];
 
-interface NavStatePayload {
-  authenticated: boolean;
-  role: string | null;
-  name: string | null;
-  initials: string;
-  unreadCount: number;
-  primaryGroupId: string | null;
-  avatarUrl: string | null;
-}
-
 export function TopNav() {
   const pathname = useClientPathname();
   const { data: session, status } = useSession();
-  const [navState, setNavState] = useState<NavStatePayload>({
-    authenticated: false,
-    role: null,
-    name: null,
-    initials: '··',
-    unreadCount: 0,
-    primaryGroupId: null,
-    avatarUrl: null,
-  });
-
-  useEffect(() => {
-    let active = true;
-    fetch('/api/nav-state', { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d: NavStatePayload | null) => {
-        if (active && d) setNavState(d);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, [session?.user?.id, pathname]);
+  const navState = useNavState();
 
   const onProtectedRoute = Boolean(
     pathname &&

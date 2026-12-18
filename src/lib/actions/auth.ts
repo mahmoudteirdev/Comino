@@ -8,6 +8,7 @@ import { signIn, signOut } from '@/auth';
 import { db } from '@/db';
 import * as schema from '@/db/schema';
 import { getCurrentUser } from '@/lib/dal/auth';
+import { verifyHumanRequest } from '@/lib/bot-guard';
 import { sendPasswordResetEmail, sendWelcomeEmail } from '@/lib/email';
 import { routes } from '@/lib/routes';
 import { changePasswordSchema, registerUserSchema, resetPasswordSchema } from '@/lib/schemas';
@@ -59,6 +60,11 @@ export async function signOutAction(): Promise<void> {
 
 export async function registerUser(input: unknown): Promise<ActionResult<{ userId: string }>> {
   return guard(async () => {
+    const botCheck = await verifyHumanRequest();
+    if (!botCheck.allowed) {
+      throw new ActionError(botCheck.reason ?? 'Request blocked');
+    }
+
     const parsed = registerUserSchema.safeParse(input);
     if (!parsed.success) return fromZodError(parsed.error);
     const { name, email, password, home, interests, ageBand, tripType, referralCode } = parsed.data;

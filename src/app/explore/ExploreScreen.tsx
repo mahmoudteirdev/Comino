@@ -25,6 +25,7 @@ import { routes } from '@/lib/routes';
 import { Photo, img } from '@/components/ui/Photo';
 import { RouteMapLazy } from '@/components/map/RouteMapLazy';
 import { CaminoGlobeLazy } from '@/components/three/CaminoGlobeLazy';
+import { TripAssistant } from '@/components/ai/TripAssistant';
 import { buildGlobePins } from '@/components/three/globe-pins';
 import type { GlobePin } from '@/components/three/CaminoGlobe3D';
 import { IconCalendar, IconHeart, IconMap } from '@/components/ui/Icon';
@@ -422,6 +423,8 @@ export function ExploreScreen({
               ))}
             </div>
           )}
+
+          {level === 'continents' && !exGlobe && <TripAssistant surface="explore" />}
 
           {level === 'cities' && exMap && mapPoints.length > 0 && (
             <div className="card" style={{ padding: 10, marginBottom: 18 }}>

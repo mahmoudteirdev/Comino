@@ -1,0 +1,112 @@
+.box {
+  margin-bottom: 18px;
+  padding: 14px 18px;
+  background: var(--color-surface);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 18%, transparent);
+}
+
+.headerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.titleGroup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--color-accent-100);
+  color: var(--color-accent-700);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.title {
+  font-family: var(--font-heading);
+  font-size: 17px;
+  color: var(--color-text);
+}
+
+.subtitle {
+  font-size: 13px;
+  color: var(--color-neutral-600);
+}
+
+.body {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-divider);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.msgUser,
+.msgAssistant {
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.msgUser {
+  align-self: flex-end;
+  max-width: 85%;
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.msgAssistant {
+  align-self: flex-start;
+  max-width: 95%;
+  background: var(--color-neutral-100);
+  color: var(--color-text);
+  border: 1px solid var(--color-neutral-200);
+}
+
+.inlineLink {
+  display: inline-block;
+  margin-left: 4px;
+  color: var(--color-accent-700);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.error {
+  font-size: 13px;
+  color: var(--color-danger-600);
+  margin: 0;
+}

@@ -2,6 +2,9 @@
    Organic design system. Ported from design/Social/Social Travel.dc.html. */
 
 :root {
+  /* Motion tokens aligned with Organic design engineering guidelines */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   /* Alarm red — the one hue the prototype uses outside the Organic ramps, for
      the SOS control, destructive console actions and error indicators. Declared
      here rather than in organic.css so that file stays byte-faithful to the
@@ -17,6 +20,36 @@
 
 body {
   -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+.tabular-nums,
+.table td {
+  font-variant-numeric: tabular-nums;
+}
+
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 400;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: #fff;
+  font-weight: 600;
+  font-size: 13px;
+  box-shadow: var(--shadow-md);
+  transition: top 0.15s var(--ease-out);
+}
+.skip-link:focus {
+  top: 14px;
+  color: #fff;
 }
 
 a {
@@ -167,8 +200,8 @@ input[type='file'].input::file-selector-button:hover {
   100% { background-position: 400px 0; }
 }
 
-.st-fade { animation: stFade 0.4s ease both; }
-.wf-rise { animation: wfRise 0.4s ease both; }
+.st-fade { animation: stFade 0.28s var(--ease-out) both; }
+.wf-rise { animation: wfRise 0.28s var(--ease-out) both; }
 
 .wf-skel {
   background: linear-gradient(
@@ -204,8 +237,8 @@ input[type='file'].input::file-selector-button:hover {
 .wf-grid > *:nth-child(5) { animation-delay: 0.2s; }
 .wf-grid > *:nth-child(6) { animation-delay: 0.25s; }
 
-button { transition: transform 0.08s ease; }
-button:active { transform: translateY(1px); }
+button { transition: transform 0.12s var(--ease-out), opacity 0.15s var(--ease-out); }
+button:active { transform: scale(0.985) translateY(1px); }
 
 :where(button, a, input, textarea, [tabindex]):focus-visible {
   outline: 2px solid var(--color-accent);
@@ -257,6 +290,9 @@ button:active { transform: translateY(1px); }
   font: inherit;
   font-size: 10px;
   font-weight: 600;
+  min-width: 48px;
+  min-height: 44px;
+  justify-content: center;
   padding: 4px 10px;
   border-radius: 12px;
   text-decoration: none;

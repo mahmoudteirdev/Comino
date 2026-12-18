@@ -2,7 +2,6 @@
 
 /* Bottom mobile navigation bar rendered below 760px for both guests and signed-in users. */
 
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import { routes } from '@/lib/routes';
@@ -15,6 +14,7 @@ import {
   IconUsers,
 } from '@/components/ui/Icon';
 import { useClientPathname } from './useClientPathname';
+import { useNavState } from './useNavState';
 
 const PROTECTED_PREFIXES = [
   '/groups',
@@ -31,23 +31,9 @@ const PROTECTED_PREFIXES = [
 export function MobileTabbar() {
   const pathname = useClientPathname();
   const { status } = useSession();
-  const [groupId, setGroupId] = useState<string | null>(null);
-  const [authedFromApi, setAuthedFromApi] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    fetch('/api/nav-state', { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d: { authenticated?: boolean; primaryGroupId?: string | null } | null) => {
-        if (!active || !d) return;
-        setAuthedFromApi(Boolean(d.authenticated));
-        if (d.primaryGroupId) setGroupId(d.primaryGroupId);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, [pathname]);
+  const navState = useNavState();
+  const groupId = navState.primaryGroupId;
+  const authedFromApi = navState.authenticated;
 
   const onProtectedRoute = Boolean(
     pathname &&

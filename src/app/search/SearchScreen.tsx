@@ -12,6 +12,7 @@ import { routes } from '@/lib/routes';
 import { Chip } from '@/components/ui/Chip';
 import { Photo } from '@/components/ui/Photo';
 import { RouteMapLazy } from '@/components/map/RouteMapLazy';
+import { TripAssistant } from '@/components/ai/TripAssistant';
 import { IconSearch } from '@/components/ui/Icon';
 import styles from './SearchScreen.module.css';
 
@@ -82,6 +83,8 @@ export function SearchScreen({ trips, prices, efforts, coords }: SearchScreenPro
           </Chip>
         ))}
       </div>
+
+      <TripAssistant surface="search" />
 
       <div className={`card ${styles.panel}`}>
         <div style={{ flex: 1, minWidth: 220 }}>

@@ -35,10 +35,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       data-density={THEME.spaciousness}
       data-hydrated={hydrated ? 'true' : undefined}
     >
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
       <Suspense fallback={null}>
         <TopNav />
       </Suspense>
-      {children}
+      <div id="main-content" tabIndex={-1} style={{ outline: 'none' }}>
+        {children}
+      </div>
       <Suspense fallback={null}>
         <MobileTabbar />
         <GuidedTour />

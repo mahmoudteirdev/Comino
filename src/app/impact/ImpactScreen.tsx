@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Impact } from '@/lib/types';
 import { routes } from '@/lib/routes';
@@ -36,6 +36,15 @@ export function ImpactScreen({
 }) {
   const router = useRouter();
   const [certOpen, setCertOpen] = useState(false);
+
+  useEffect(() => {
+    if (!certOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setCertOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [certOpen]);
 
   return (
     <main className={`st-fade ${styles.main}`}>

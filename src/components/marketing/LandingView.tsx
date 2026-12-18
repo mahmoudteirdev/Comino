@@ -135,7 +135,7 @@ export async function LandingView() {
             <span className={styles.avatarStack}>
               {HERO_AVATARS.map((a, i) => (
                 <span key={a.seed} className={styles.avatarDot} style={{ zIndex: 3 - i }}>
-                  <Photo src={img(a.seed, 120, 120)} alt={a.alt} />
+                  <Photo src={img(a.seed, 120, 120)} alt={a.alt} priority />
                 </span>
               ))}
             </span>
@@ -147,7 +147,11 @@ export async function LandingView() {
         </div>
 
         <div className={`washed ${styles.heroMedia}`}>
-          <Photo src={img('hero', 900, 680)} alt="Volunteers walking along a sunrise coastline" />
+          <Photo
+            src={img('hero', 900, 680)}
+            alt="Volunteers walking along a sunrise coastline"
+            priority
+          />
         </div>
       </section>
 

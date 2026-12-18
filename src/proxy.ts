@@ -22,6 +22,7 @@ const PUBLIC = [
   /^\/trips\/[^/]+\/?$/,
   /^\/admin\/login/,
   /^\/api\/auth/,
+  /^\/api\/chat/,
   /^\/apple-icon/,
   /\/opengraph-image$/,
 ];

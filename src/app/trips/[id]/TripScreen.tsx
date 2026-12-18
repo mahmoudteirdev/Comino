@@ -60,6 +60,15 @@ export function TripScreen({
     }
   }, []);
 
+  useEffect(() => {
+    if (lightboxIndex === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightboxIndex(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [lightboxIndex]);
+
   const origin = useSyncExternalStore(
     () => () => {},
     () => window.location.origin,
@@ -197,7 +206,7 @@ export function TripScreen({
           onClick={() => setLightboxIndex(0)}
           aria-label="Open trip photo gallery"
         >
-          <Photo src={gallery[0] ?? trip.img} alt={`${trip.name} — main photo`} />
+          <Photo src={gallery[0] ?? trip.img} alt={`${trip.name} — main photo`} priority />
         </button>
         {[1, 2, 3, 4].map((idx) => (
           <button

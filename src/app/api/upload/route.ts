@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSessionUser } from '@/lib/dal/auth';
+import { verifyHumanRequest } from '@/lib/bot-guard';
 import { uploadMediaObject } from '@/lib/storage';
 
 const MAX_BYTES = 8 * 1024 * 1024; // 8 MB
@@ -17,6 +18,11 @@ const ALLOWED_TYPES: Record<string, { ext: string; kind: 'image' | 'video' | 'do
 const FOLDERS = new Set(['avatars', 'groups', 'reviews', 'trips', 'docs']);
 
 export async function POST(req: Request) {
+  const botCheck = await verifyHumanRequest();
+  if (!botCheck.allowed) {
+    return NextResponse.json({ error: botCheck.reason ?? 'Access denied' }, { status: 403 });
+  }
+
   const actor = await getSessionUser();
   if (!actor) {
     return NextResponse.json({ error: 'Not authorised' }, { status: 401 });

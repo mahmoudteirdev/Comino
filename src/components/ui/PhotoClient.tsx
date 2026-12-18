@@ -1,6 +1,7 @@
 'use client';
 
-/* Client image component with graceful fallback on load errors. */
+/* Client image component with graceful fallback and optional eager/high-priority
+   LCP loading hints for above-the-fold hero images. */
 
 import { useState } from 'react';
 import { resolvePhotoUrl } from '@/lib/media';
@@ -11,6 +12,7 @@ interface PhotoProps {
   className?: string;
   style?: React.CSSProperties;
   fallback?: string;
+  priority?: boolean;
 }
 
 export function Photo({
@@ -19,6 +21,7 @@ export function Photo({
   className,
   style,
   fallback = '/images/hero/coastal-volunteers.jpg',
+  priority = false,
 }: PhotoProps) {
   const [failed, setFailed] = useState(false);
   const resolved = failed ? fallback : resolvePhotoUrl(src);
@@ -28,7 +31,9 @@ export function Photo({
     <img
       src={resolved}
       alt={alt}
-      loading="lazy"
+      loading={priority ? 'eager' : 'lazy'}
+      fetchPriority={priority ? 'high' : 'auto'}
+      decoding={priority ? 'sync' : 'async'}
       onError={() => {
         if (!failed && resolved !== fallback) setFailed(true);
       }}
