@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import { getEfforts, getPrices, getTripCoords, getTrips } from '@/lib/dal/trips';
 import { SearchScreen } from './SearchScreen';
+import styles from './SearchScreen.module.css';
 
 export const metadata: Metadata = {
   title: 'Search trips — Camino',
@@ -32,5 +34,12 @@ export default async function SearchPage() {
     getEfforts(),
     getTripCoords(),
   ]);
-  return <SearchScreen trips={trips} prices={prices} efforts={efforts} coords={coords} />;
+  return (
+    <main className={`st-fade ${styles.main}`}>
+      <h1 className={styles.h1}>Search volunteer &amp; group trips</h1>
+      <Suspense fallback={null}>
+        <SearchScreen trips={trips} prices={prices} efforts={efforts} coords={coords} />
+      </Suspense>
+    </main>
+  );
 }

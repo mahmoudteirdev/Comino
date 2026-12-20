@@ -58,8 +58,7 @@ export function SearchScreen({ trips, prices, efforts, coords }: SearchScreenPro
   const mapKey = useMemo(() => results.map((r) => r.id).join(','), [results]);
 
   return (
-    <main className={`st-fade ${styles.main}`}>
-      <h1 className={styles.h1}>Search volunteer &amp; group trips</h1>
+    <div>
       <div className={styles.searchRow}>
         <div className={`input ${styles.searchField}`}>
           <IconSearch size={18} stroke="var(--color-neutral-500)" />
@@ -179,6 +178,6 @@ export function SearchScreen({ trips, prices, efforts, coords }: SearchScreenPro
           </div>
         </aside>
       </div>
-    </main>
+    </div>
   );
 }
