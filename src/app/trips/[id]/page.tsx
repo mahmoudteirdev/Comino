@@ -18,6 +18,7 @@ export async function generateMetadata({
   return {
     title: `${trip.name} — Camino`,
     description: trip.blurb,
+    alternates: { canonical: `/trips/${id}` },
     openGraph: {
       title: `${trip.name} · ${trip.place}`,
       description: trip.blurb,

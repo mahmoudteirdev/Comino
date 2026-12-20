@@ -31,6 +31,21 @@ export const metadata: Metadata = {
   title: 'Camino — volunteer & group travel',
   description:
     'Find volunteer and group trips worth taking, plan them with the people going, and see the impact afterwards.',
+  openGraph: {
+    title: 'Camino — volunteer & group travel',
+    description:
+      'Find volunteer and group trips worth taking, plan them with the people going, and see the impact afterwards.',
+    siteName: 'Camino',
+    type: 'website',
+    images: [{ url: '/images/hero/coastal-volunteers.jpg', width: 1200, height: 900, alt: 'Camino volunteers walking along a sunrise coastline' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Camino — volunteer & group travel',
+    description:
+      'Find volunteer and group trips worth taking, plan them with the people going, and see the impact afterwards.',
+    images: ['/images/hero/coastal-volunteers.jpg'],
+  },
 };
 
 export default function RootLayout({

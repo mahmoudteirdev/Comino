@@ -4,7 +4,19 @@ import { OnboardScreen } from './OnboardScreen';
 
 export const metadata: Metadata = {
   title: 'Create your account — Camino',
-  description: 'Tell us what moves you and we’ll match you to a group and a trip.',
+  description: 'Tell us what moves you and we’ll match you to a small volunteer group and a verified trip.',
+  alternates: { canonical: '/signup' },
+  openGraph: {
+    title: 'Create your account — Camino',
+    description: 'Tell us what moves you and we’ll match you to a small volunteer group and a verified trip.',
+    url: '/signup',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Create your account — Camino',
+    description: 'Tell us what moves you and we’ll match you to a small volunteer group and a verified trip.',
+  },
 };
 
 export default function SignupPage() {

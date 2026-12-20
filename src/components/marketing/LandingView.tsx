@@ -70,13 +70,13 @@ const FEATURES = [
     Icon: IconPurpose,
     sage: false,
     title: 'Trips with a purpose',
-    body: 'Conservation, teaching, trail-building and more — vetted projects that genuinely need hands.',
+    body: 'Conservation, teaching, trail-building and more: vetted projects that genuinely need hands.',
   },
   {
     Icon: IconSmallGroups,
     sage: true,
     title: 'Small, real groups',
-    body: 'Capped at 12. Chat, plan the route, and split costs together — before you even land.',
+    body: 'Capped at 12. Chat, plan the route, and split costs together before you even land.',
   },
   {
     Icon: IconVerifiedSafe,
@@ -118,7 +118,7 @@ export async function LandingView() {
           </h1>
           <p className={styles.lede}>
             Join a small group, choose your route together, and spend two weeks doing something that
-            matters — with a verified local partner.
+            matters with a verified local partner.
           </p>
 
           <HeroQuickSearch />
@@ -173,7 +173,7 @@ export async function LandingView() {
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, marginBottom: 18 }}>
           <h2 className={styles.h2}>Trips people love</h2>
           <Link href={routes.discover} className="btn btn-ghost">
-            See all →
+            See all <span aria-hidden="true">→</span>
           </Link>
         </div>
         <div className={styles.tripGrid}>
@@ -185,13 +185,15 @@ export async function LandingView() {
                   <span className={`tag ${t.tagClass} ${styles.tripTag}`}>{t.kind}</span>
                 </div>
                 <div className={styles.tripBody}>
-                  <div style={{ fontSize: 12, color: 'var(--color-neutral-600)', marginBottom: 3 }}>
+                  <div style={{ fontSize: 12, color: 'var(--color-neutral-700)', marginBottom: 3 }}>
                     {t.place}
                   </div>
                   <h3 className={styles.tripName}>{t.name}</h3>
                   <div className={styles.tripMetaRow}>
-                    <span>{t.spots} spots left</span>
-                    <span>View route →</span>
+                    <span>{t.spots}</span>
+                    <span>
+                      View route <span aria-hidden="true">→</span>
+                    </span>
                   </div>
                 </div>
               </Link>
@@ -204,7 +206,7 @@ export async function LandingView() {
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, marginBottom: 18 }}>
           <h2 className={styles.h2}>Explore the Atlas</h2>
           <Link href={routes.explore} className="btn btn-ghost">
-            Open map →
+            Open map <span aria-hidden="true">→</span>
           </Link>
         </div>
         <LandingGlobeBanner pins={globePins} cityCount={cityCount} tripCount={tripCount} />

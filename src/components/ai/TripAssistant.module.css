@@ -40,7 +40,7 @@
 
 .subtitle {
   font-size: 13px;
-  color: var(--color-neutral-600);
+  color: var(--color-neutral-700);
 }
 
 .body {
@@ -78,7 +78,7 @@
 .msgUser {
   align-self: flex-end;
   max-width: 85%;
-  background: var(--color-accent);
+  background: var(--color-accent-fill);
   color: #fff;
 }
 

@@ -11,6 +11,7 @@ export const RouteMapLazy = dynamic(() => import('./RouteMap'), {
   loading: () => (
     <div
       className="wf-skel"
+      role="status"
       style={{ height: 440, borderRadius: 'var(--radius-md)' }}
       aria-label="Loading map"
     />

@@ -26,10 +26,16 @@
   font: inherit;
   color: var(--color-accent-700);
   font-weight: 600;
-  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 .crumb:hover {
-  color: var(--color-accent);
+  background: var(--color-accent-100);
+  color: var(--color-accent-800);
 }
 
 .plannerLink {
@@ -63,7 +69,7 @@
 }
 
 .sub {
-  color: var(--color-neutral-600);
+  color: var(--color-neutral-700);
   margin: 4px 0 0;
 }
 
@@ -74,7 +80,7 @@
 }
 
 .h2sub {
-  color: var(--color-neutral-600);
+  color: var(--color-neutral-700);
   margin: -8px 0 14px;
   font-size: 14px;
 }
@@ -114,12 +120,22 @@
   padding: 6px 14px;
   border-radius: 999px;
   color: var(--color-neutral-700);
-  transition: background-color 140ms ease, color 140ms ease;
+  transition: background-color 140ms ease, color 140ms ease, transform 140ms var(--ease-out);
+}
+.viewBtn:hover {
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
+  color: var(--color-text);
+  transform: translateY(-1px);
 }
 
 .viewBtnActive {
-  background: var(--color-accent);
+  background: var(--color-accent-fill);
   color: #fff;
+}
+.viewBtnActive:hover {
+  background: var(--color-accent-fill-hover);
+  color: #fff;
+  transform: translateY(-1px);
 }
 
 .facts {
@@ -134,7 +150,7 @@
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
 }
 
 .catChips {
@@ -156,13 +172,24 @@
 }
 
 .catOn {
-  background: var(--color-accent);
+  background: var(--color-accent-fill);
   color: #fff;
+  transition: background-color 140ms ease, transform 140ms var(--ease-out);
+}
+.catOn:hover {
+  background: var(--color-accent-fill-hover);
+  transform: translateY(-1px);
 }
 
 .catOff {
   background: var(--color-neutral-200);
   color: var(--color-neutral-700);
+  transition: background-color 140ms ease, color 140ms ease, transform 140ms var(--ease-out);
+}
+.catOff:hover {
+  background: var(--color-accent-100);
+  color: var(--color-accent-800);
+  transform: translateY(-1px);
 }
 
 /* — grid — */

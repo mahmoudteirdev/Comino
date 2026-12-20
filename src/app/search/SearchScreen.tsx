@@ -59,6 +59,7 @@ export function SearchScreen({ trips, prices, efforts, coords }: SearchScreenPro
 
   return (
     <main className={`st-fade ${styles.main}`}>
+      <h1 className={styles.h1}>Search volunteer &amp; group trips</h1>
       <div className={styles.searchRow}>
         <div className={`input ${styles.searchField}`}>
           <IconSearch size={18} stroke="var(--color-neutral-500)" />
@@ -90,7 +91,7 @@ export function SearchScreen({ trips, prices, efforts, coords }: SearchScreenPro
         <div style={{ flex: 1, minWidth: 220 }}>
           <div className={styles.priceHead}>
             <span style={{ fontWeight: 600 }}>Max contribution</span>
-            <span style={{ color: 'var(--color-accent)', fontWeight: 700 }}>
+            <span style={{ color: 'var(--color-accent-700)', fontWeight: 700 }}>
               €{maxPrice}
             </span>
           </div>
@@ -134,7 +135,7 @@ export function SearchScreen({ trips, prices, efforts, coords }: SearchScreenPro
           {results.length === 0 ? (
             <div className="card" style={{ padding: 40, textAlign: 'center' }}>
               <div className={styles.emptyTitle}>No trips match that</div>
-              <p style={{ color: 'var(--color-neutral-600)', margin: 0, fontSize: 14 }}>
+              <p style={{ color: 'var(--color-neutral-700)', margin: 0, fontSize: 14 }}>
                 Try a broader term, or clear the filters to see everything.
               </p>
             </div>
@@ -151,13 +152,13 @@ export function SearchScreen({ trips, prices, efforts, coords }: SearchScreenPro
                         <span className={`tag ${t.tagClass}`} style={{ padding: '2px 10px', fontSize: 11 }}>
                           {t.kind}
                         </span>
-                        <span style={{ fontSize: 12, color: 'var(--color-neutral-600)' }}>
+                        <span style={{ fontSize: 12, color: 'var(--color-neutral-700)' }}>
                           {t.place}
                         </span>
                       </div>
-                      <h3 className={styles.rowName}>{t.name}</h3>
+                      <h2 className={styles.rowName}>{t.name}</h2>
                       <p className={styles.rowBlurb}>{t.blurb}</p>
-                      <div style={{ fontSize: 13, color: 'var(--color-neutral-600)' }}>
+                      <div style={{ fontSize: 13, color: 'var(--color-neutral-700)' }}>
                         {t.spots} · €{prices[t.id]} · {efforts[t.id]}
                       </div>
                     </div>

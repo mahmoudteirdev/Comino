@@ -5,7 +5,22 @@ import styles from './HowItWorks.module.css';
 
 export const metadata: Metadata = {
   title: 'How it works — Camino',
-  description: 'Three steps to a trip that means something.',
+  description:
+    'See how Camino connects small volunteer and adventure groups with verified local partners in three simple steps.',
+  alternates: { canonical: '/how-it-works' },
+  openGraph: {
+    title: 'How it works — Camino',
+    description:
+      'See how Camino connects small volunteer and adventure groups with verified local partners in three simple steps.',
+    url: '/how-it-works',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'How it works — Camino',
+    description:
+      'See how Camino connects small volunteer and adventure groups with verified local partners in three simple steps.',
+  },
 };
 
 const STEPS = [
@@ -16,8 +31,8 @@ const STEPS = [
   },
   {
     n: '2',
-    title: 'Request & get approved',
-    body: 'Tell the organiser about yourself. They review every request, then you pay a deposit to lock your spot — fully refundable.',
+    title: 'Get approved',
+    body: 'Tell the organiser about yourself. They review every request, then you pay a deposit to lock your spot, fully refundable.',
   },
   {
     n: '3',

@@ -4,7 +4,22 @@ import { SearchScreen } from './SearchScreen';
 
 export const metadata: Metadata = {
   title: 'Search trips — Camino',
-  description: 'Search volunteer and group trips by destination, cause, price and effort.',
+  description:
+    'Search volunteer and group trips by destination, cause, contribution ceiling, and effort level, or ask Camino AI.',
+  alternates: { canonical: '/search' },
+  openGraph: {
+    title: 'Search trips — Camino',
+    description:
+      'Search volunteer and group trips by destination, cause, contribution ceiling, and effort level, or ask Camino AI.',
+    url: '/search',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Search trips — Camino',
+    description:
+      'Search volunteer and group trips by destination, cause, contribution ceiling, and effort level, or ask Camino AI.',
+  },
 };
 
 /* Reads the catalogue and its price/effort/coordinate maps; search and filtering

@@ -27,7 +27,7 @@ export function HeroQuickSearch() {
           <IconSearch size={18} stroke="var(--color-neutral-500)" />
           <input
             className={styles.searchInput}
-            placeholder="Where do you want to travel & help?"
+            placeholder="Search destinations or causes"
             aria-label="Search destinations or causes"
             value={query}
             onChange={(e) => setQuery(e.target.value)}

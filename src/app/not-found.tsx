@@ -19,7 +19,7 @@ export default function NotFoundPage() {
         <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: 28, margin: '0 0 10px' }}>
           We couldn’t find that page
         </h1>
-        <p style={{ color: 'var(--color-neutral-600)', fontSize: 15, margin: '0 0 24px', lineHeight: 1.5 }}>
+        <p style={{ color: 'var(--color-neutral-700)', fontSize: 15, margin: '0 0 24px', lineHeight: 1.5 }}>
           The trip, destination, or conversation you’re looking for may have moved or no longer exists.
         </p>
         <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>

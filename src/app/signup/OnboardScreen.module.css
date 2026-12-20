@@ -49,11 +49,11 @@
 .formTitle {
   font-family: var(--font-heading);
   font-size: 26px;
-  margin-bottom: 4px;
+  margin: 0 0 4px;
 }
 
 .formSub {
-  color: var(--color-neutral-600);
+  color: var(--color-neutral-700);
   font-size: 14px;
   margin: 0 0 22px;
 }

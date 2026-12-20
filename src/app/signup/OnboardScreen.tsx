@@ -106,7 +106,7 @@ export function OnboardScreen({ googleEnabled = false }: OnboardScreenProps) {
         </div>
 
         <form className={styles.form} onSubmit={finish}>
-          <div className={styles.formTitle}>Create your account</div>
+          <h1 className={styles.formTitle}>Create your account</h1>
           <p className={styles.formSub}>
             Already have an account? <Link href={routes.login}>Sign in</Link>
           </p>
@@ -119,7 +119,7 @@ export function OnboardScreen({ googleEnabled = false }: OnboardScreenProps) {
                   display: 'flex',
                   alignItems: 'center',
                   gap: 12,
-                  color: 'var(--color-neutral-500)',
+                  color: 'var(--color-neutral-700)',
                   fontSize: 13,
                   marginTop: 14,
                 }}

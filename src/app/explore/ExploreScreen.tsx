@@ -458,7 +458,7 @@ export function ExploreScreen({
                     )}
                   </div>
                   <div style={{ padding: '16px 18px' }}>
-                    <h3 className={styles.cardName}>{c.name}</h3>
+                    <h2 className={styles.cardName}>{c.name}</h2>
                     {c.blurb && <p className={styles.cardBlurb}>{c.blurb}</p>}
                   </div>
                 </button>
@@ -474,7 +474,7 @@ export function ExploreScreen({
           <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: 24, margin: '0 0 8px' }}>
             Destination not found
           </h1>
-          <p style={{ color: 'var(--color-neutral-600)', margin: '0 0 18px', fontSize: 14 }}>
+          <p style={{ color: 'var(--color-neutral-700)', margin: '0 0 18px', fontSize: 14 }}>
             That place may have been archived or the link is incomplete.
           </p>
           <button type="button" className="btn btn-primary" onClick={toExplore}>
@@ -523,13 +523,13 @@ export function ExploreScreen({
                               <span className={`tag ${t.tagClass}`} style={{ padding: '2px 10px', fontSize: 11 }}>
                                 {t.kind}
                               </span>
-                              <span style={{ fontSize: 12, color: 'var(--color-neutral-600)' }}>
+                              <span style={{ fontSize: 12, color: 'var(--color-neutral-700)' }}>
                                 {t.place}
                               </span>
                             </div>
                             <h3 className={styles.tripName}>{t.name}</h3>
-                            <div style={{ fontSize: 13, color: 'var(--color-accent)', fontWeight: 600 }}>
-                              {t.spots} · View trip →
+                            <div style={{ fontSize: 13, color: 'var(--color-accent-700)', fontWeight: 600 }}>
+                              {t.spots} · View trip <span aria-hidden="true">→</span>
                             </div>
                           </div>
                         </Link>

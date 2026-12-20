@@ -8,7 +8,22 @@ import { ExploreScreen } from './ExploreScreen';
 
 export const metadata: Metadata = {
   title: 'Explore — Camino',
-  description: 'An atlas of continents, countries, cities and the places worth going.',
+  description:
+    'Explore an interactive 3D atlas of continents, countries, cities, and verified volunteer travel destinations worldwide.',
+  alternates: { canonical: '/explore' },
+  openGraph: {
+    title: 'Explore — Camino',
+    description:
+      'Explore an interactive 3D atlas of continents, countries, cities, and verified volunteer travel destinations worldwide.',
+    url: '/explore',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Explore — Camino',
+    description:
+      'Explore an interactive 3D atlas of continents, countries, cities, and verified volunteer travel destinations worldwide.',
+  },
 };
 
 /* Uses optional session read (getSessionUser) so both guests and signed-in

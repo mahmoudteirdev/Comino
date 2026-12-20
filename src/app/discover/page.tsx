@@ -7,7 +7,22 @@ import { DiscoverScreen } from './DiscoverScreen';
 
 export const metadata: Metadata = {
   title: 'Discover — Camino',
-  description: 'Open volunteer and group trips still taking requests.',
+  description:
+    'Browse open volunteer and group travel trips still taking requests across conservation, teaching, and adventure routes.',
+  alternates: { canonical: '/discover' },
+  openGraph: {
+    title: 'Discover — Camino',
+    description:
+      'Browse open volunteer and group travel trips still taking requests across conservation, teaching, and adventure routes.',
+    url: '/discover',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Discover — Camino',
+    description:
+      'Browse open volunteer and group travel trips still taking requests across conservation, teaching, and adventure routes.',
+  },
 };
 
 export default async function DiscoverPage() {

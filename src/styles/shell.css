@@ -5,6 +5,9 @@
   /* Motion tokens aligned with Organic design engineering guidelines */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  /* AA-compliant terracotta fills for white-on-clay interactive controls (5.32:1 / 6.81:1) */
+  --color-accent-fill: #a65522;
+  --color-accent-fill-hover: #8c491a;
   /* Alarm red — the one hue the prototype uses outside the Organic ramps, for
      the SOS control, destructive console actions and error indicators. Declared
      here rather than in organic.css so that file stays byte-faithful to the
@@ -40,7 +43,7 @@ p {
   z-index: 400;
   padding: 10px 16px;
   border-radius: 999px;
-  background: var(--color-accent);
+  background: var(--color-accent-fill);
   color: #fff;
   font-weight: 600;
   font-size: 13px;
@@ -48,7 +51,7 @@ p {
   transition: top 0.15s var(--ease-out);
 }
 .skip-link:focus {
-  top: 14px;
+  top: 72px;
   color: #fff;
 }
 
@@ -57,15 +60,30 @@ a {
   text-decoration: none;
 }
 a:not(.btn):not(.chip):hover {
-  color: var(--color-accent);
+  color: var(--color-accent-800);
 }
 
-/* Reinforce button contrast over global anchor/nav rules. */
+/* Reinforce WCAG AA contrast for terracotta primary buttons and checked segments
+   without mutating the byte-faithful organic.css token sheet. */
+.btn-primary,
 a.btn-primary,
+.nav a.btn-primary {
+  background: var(--color-accent-fill);
+  color: #fff;
+}
+.btn-primary:hover,
 a.btn-primary:hover,
-a.btn-primary:active,
-.nav a.btn-primary,
 .nav a.btn-primary:hover {
+  background: var(--color-accent-fill-hover);
+  color: #fff;
+}
+.btn-primary:active,
+a.btn-primary:active {
+  background: var(--color-accent-800);
+  color: #fff;
+}
+.seg-opt:has(input:checked) {
+  background: var(--color-accent-fill);
   color: #fff;
 }
 a.btn-secondary,

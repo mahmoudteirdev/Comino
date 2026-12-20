@@ -27,7 +27,7 @@
   width: 30px;
   height: 30px;
   border-radius: 999px;
-  background: var(--color-accent);
+  background: var(--color-accent-fill);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -109,7 +109,7 @@
   width: 34px;
   height: 34px;
   border-radius: 999px;
-  background: var(--color-accent-2);
+  background: var(--color-accent-2-700);
   color: #fff;
   display: inline-flex;
   align-items: center;

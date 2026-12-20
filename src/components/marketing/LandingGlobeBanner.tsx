@@ -64,8 +64,8 @@ export function LandingGlobeBanner({
           >
             Interactive 3D World Atlas
           </div>
-          <div style={{ fontSize: 13, color: 'var(--color-neutral-600)' }}>
-            {cityCount} cities and {tripCount} active volunteer routes — drag to orbit, click any pin to explore.
+          <div style={{ fontSize: 13, color: 'var(--color-neutral-700)' }}>
+            {cityCount} cities and {tripCount} active volunteer routes. Drag to orbit, click any pin to explore.
           </div>
         </div>
         <Link href={`${routes.explore}?globe=1`} className="btn btn-secondary" style={{ fontSize: 13, padding: '7px 14px' }}>

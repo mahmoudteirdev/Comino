@@ -11,6 +11,7 @@ export const CaminoGlobeLazy = dynamic(() => import('./CaminoGlobe3D'), {
   loading: () => (
     <div
       className="wf-skel"
+      role="status"
       style={{ height: 460, borderRadius: 'var(--radius-lg)' }}
       aria-label="Loading 3D globe"
     />

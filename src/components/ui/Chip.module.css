@@ -9,13 +9,18 @@
   font: inherit;
   font-weight: 600;
   font-size: 14px;
-  transition: all 0.15s;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s var(--ease-out);
 }
 
 .on {
-  border: 1.5px solid var(--color-accent-2);
-  background: var(--color-accent-2);
+  border: 1.5px solid var(--color-accent-2-700);
+  background: var(--color-accent-2-700);
   color: #fff;
+}
+.on:hover {
+  border-color: var(--color-accent-2-800);
+  background: var(--color-accent-2-800);
+  transform: translateY(-1px);
 }
 
 .off {
@@ -24,6 +29,8 @@
   color: var(--color-neutral-700);
 }
 .off:hover {
-  border-color: var(--color-accent-2);
+  background: var(--color-accent-2-100);
+  border-color: var(--color-accent-2-700);
   color: var(--color-accent-2-800);
+  transform: translateY(-1px);
 }

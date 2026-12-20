@@ -175,10 +175,13 @@ export function LoginScreen({ googleEnabled = false }: LoginScreenProps) {
         </div>
 
         <div className={styles.demoHint}>
-          <div style={{ fontWeight: 600, marginBottom: 4 }}>Demo accounts · password “{DEMO_PASSWORD}”</div>
+          <div style={{ fontWeight: 600, marginBottom: 4 }}>
+            Demo accounts · password{' '}
+            <span style={{ whiteSpace: 'nowrap' }}>“{DEMO_PASSWORD}”</span>
+          </div>
           {DEMO_PERSONAS.map((p) => (
-            <div key={p.email} style={{ fontSize: 12, color: 'var(--color-neutral-600)' }}>
-              {p.email} — {p.label}
+            <div key={p.email} style={{ fontSize: 12, color: 'var(--color-neutral-700)' }}>
+              <span style={{ fontWeight: 600 }}>{p.email}</span> · {p.label}
             </div>
           ))}
         </div>

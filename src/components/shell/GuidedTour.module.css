@@ -6,7 +6,7 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  background: var(--color-accent);
+  background: var(--color-accent-fill);
   color: #fff;
   border: none;
   border-radius: 999px;
@@ -16,9 +16,11 @@
   font-size: 14px;
   cursor: pointer;
   box-shadow: var(--shadow-lg);
+  transition: background-color 0.15s ease, transform 0.15s var(--ease-out);
 }
 .launch:hover {
-  background: var(--color-accent-600);
+  background: var(--color-accent-fill-hover);
+  transform: translateY(-1px);
 }
 
 .bar {
