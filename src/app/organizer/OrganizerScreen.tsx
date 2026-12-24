@@ -12,7 +12,6 @@ import type { getRoster } from '@/lib/dal/organizer';
 import { routes } from '@/lib/routes';
 import { Photo } from '@/components/ui/Photo';
 import { FilePicker } from '@/components/ui/FilePicker';
-import { IconCheck } from '@/components/ui/Icon';
 import styles from './OrganizerScreen.module.css';
 
 interface OrganizerScreenProps {
@@ -150,11 +149,9 @@ export function OrganizerScreen({
         <div style={{ flex: 1, minWidth: 200 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <h1 className={styles.h1}>{orgName}</h1>
-            <span className={styles.verified}>
-              <IconCheck size={13} strokeWidth={3} /> Verified partner
-            </span>
+            <span className="tag tag-accent-2">Verified partner</span>
           </div>
-          <div style={{ fontSize: 14, color: 'var(--color-neutral-600)', marginTop: 4, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <div style={{ fontSize: 14, color: 'var(--color-neutral-700)', marginTop: 4, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <span>{tripName} · you’re the organizer</span>
             {orgTrips.length > 1 && (
               <select
@@ -162,7 +159,7 @@ export function OrganizerScreen({
                 value={tripId}
                 onChange={(e) => router.push(`${routes.organizer}?trip=${e.target.value}`)}
                 aria-label="Switch trip"
-                style={{ width: 'auto', padding: '4px 10px', fontSize: 13 }}
+                style={{ width: 'auto', padding: '4px 10px', fontSize: 14 }}
               >
                 {orgTrips.map((t) => (
                   <option key={t.id} value={t.id}>
@@ -184,25 +181,25 @@ export function OrganizerScreen({
         </Link>
       </header>
 
-      <div className={styles.kpis}>
-        <div className="card" style={{ padding: 18 }}>
-          <div className={styles.kpiAccent}>{kpis.pending}</div>
-          <div className={styles.kpiLabel}>pending requests</div>
+      <div className="figures" style={{ marginBottom: 32 }}>
+        <div>
+          <div className="figure-n">{kpis.pending}</div>
+          <div className="figure-l">pending requests</div>
         </div>
-        <div className="card" style={{ padding: 18 }}>
-          <div className={styles.kpi}>
+        <div>
+          <div className="figure-n">
             {seats}
-            <span style={{ fontSize: 16, color: 'var(--color-neutral-500)' }}>/{cap}</span>
+            <span style={{ fontSize: 20, color: 'var(--color-neutral-700)' }}>/{cap}</span>
           </div>
-          <div className={styles.kpiLabel}>spots filled</div>
+          <div className="figure-l">spots filled</div>
         </div>
-        <Link href={routes.organizerFinances} className={`card ${styles.kpiLink}`}>
-          <div className={styles.kpiSage}>{kpis.fundsLabel}</div>
-          <div className={styles.kpiLabel}>funds committed →</div>
+        <Link href={routes.organizerFinances} className={styles.kpiLink}>
+          <div className="figure-n">{kpis.fundsLabel}</div>
+          <div className="figure-l">funds committed →</div>
         </Link>
-        <div className="card" style={{ padding: 18 }}>
-          <div className={styles.kpi}>{kpis.daysToDeparture ?? '—'}</div>
-          <div className={styles.kpiLabel}>days to departure</div>
+        <div>
+          <div className="figure-n">{kpis.daysToDeparture ?? '—'}</div>
+          <div className="figure-l">days to departure</div>
         </div>
       </div>
 
@@ -211,18 +208,18 @@ export function OrganizerScreen({
           <h2 className={styles.h2}>Join requests</h2>
 
           {openRequests.length > 0 ? (
-            <div className={styles.reqList}>
+            <div className={`rows ${styles.reqList}`}>
               {openRequests.map((r) => (
-                <div key={r.id} className={`card ${styles.req}`}>
+                <div key={r.id} className={styles.req}>
                   <span className={styles.reqAvatar}>{r.initials}</span>
                   <div style={{ flex: 1 }}>
                     <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
                       <b>{r.name}</b>
-                      <span style={{ fontSize: 12, color: 'var(--color-neutral-600)' }}>
+                      <span style={{ fontSize: 12, color: 'var(--color-neutral-700)' }}>
                         {r.from} · {r.when}
                       </span>
                       {r.passportCountry && (
-                        <span className="tag tag-neutral" style={{ padding: '1px 8px', fontSize: 11 }}>
+                        <span className="tag tag-neutral" style={{ padding: '1px 8px', fontSize: 12 }}>
                           {r.passportCountry}
                         </span>
                       )}
@@ -232,7 +229,7 @@ export function OrganizerScreen({
                           target="_blank"
                           rel="noreferrer"
                           className="tag tag-accent-2"
-                          style={{ padding: '1px 8px', fontSize: 11, textDecoration: 'none' }}
+                          style={{ padding: '1px 8px', fontSize: 12, textDecoration: 'none' }}
                         >
                           Insurance attached ↗
                         </a>
@@ -273,14 +270,14 @@ export function OrganizerScreen({
               <div style={{ fontFamily: 'var(--font-heading)', fontSize: 20, marginBottom: 4 }}>
                 All caught up
               </div>
-              <p style={{ color: 'var(--color-neutral-600)', margin: 0, fontSize: 14 }}>
+              <p style={{ color: 'var(--color-neutral-700)', margin: 0, fontSize: 14 }}>
                 No requests waiting. We’ll notify you when someone new applies.
               </p>
             </div>
           )}
 
           <h2 className={styles.h2}>Post an update</h2>
-          <form className="card" style={{ padding: 18, marginBottom: 20 }} onSubmit={submitUpdate}>
+          <form style={{ marginBottom: 24 }} onSubmit={submitUpdate}>
             <textarea
               className="input"
               style={{ minHeight: 70, padding: '12px 14px', resize: 'vertical', width: '100%' }}
@@ -296,12 +293,12 @@ export function OrganizerScreen({
             </div>
           </form>
 
-          <div className={styles.updates}>
+          <div className="rows">
             {updates.map((u, i) => (
-              <div key={i} className={`card ${styles.update}`}>
+              <div key={i} className={styles.update}>
                 <span className={styles.updateAvatar}>{u.initials}</span>
                 <div>
-                  <div style={{ fontSize: 13, color: 'var(--color-neutral-600)', marginBottom: 3 }}>
+                  <div style={{ fontSize: 14, color: 'var(--color-neutral-700)', marginBottom: 3 }}>
                     <b style={{ color: 'var(--color-text)' }}>{u.who}</b> · {u.when}
                   </div>
                   <div style={{ fontSize: 14, lineHeight: 1.5 }}>{u.text}</div>
@@ -312,14 +309,14 @@ export function OrganizerScreen({
         </div>
 
         <aside className={styles.aside}>
-          <div className="card" style={{ padding: 20 }}>
+          <div>
             <div style={{ fontWeight: 700, marginBottom: 12 }}>Confirmed roster · {roster.length}</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {roster.map((m) => (
                 <div key={m.initials} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   <span className={styles.rosterAvatar}>{m.initials}</span>
                   <span style={{ flex: 1, fontSize: 14 }}>{m.name}</span>
-                  <span className={`tag ${m.statusClass}`} style={{ padding: '2px 9px', fontSize: 11 }}>
+                  <span className={`tag ${m.statusClass}`} style={{ padding: '2px 9px', fontSize: 12 }}>
                     {m.status}
                   </span>
                 </div>
@@ -334,7 +331,7 @@ export function OrganizerScreen({
             </Link>
           </div>
 
-          <div className="card" style={{ padding: 20 }}>
+          <div>
             <div style={{ fontWeight: 700, marginBottom: 6 }}>Documents</div>
             <div className={styles.docs}>
               {docs.map((d) => (
@@ -348,7 +345,7 @@ export function OrganizerScreen({
           <form className="card" style={{ padding: 20 }} onSubmit={handleSaveKyc}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
               <b>Organization KYC</b>
-              <span className={`tag ${orgStatus === 'Verified' ? 'tag-accent-2' : 'tag-neutral'}`} style={{ padding: '2px 8px', fontSize: 11 }}>
+              <span className={`tag ${orgStatus === 'Verified' ? 'tag-accent-2' : 'tag-neutral'}`} style={{ padding: '2px 8px', fontSize: 12 }}>
                 {orgStatus}
               </span>
             </div>

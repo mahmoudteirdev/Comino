@@ -98,7 +98,6 @@ export function LoginScreen({ googleEnabled = false }: LoginScreenProps) {
         <IconBrand size={28} />
       </span>
       <h1 className={styles.h1}>Welcome back</h1>
-      <p className={styles.lede}>Sign in to your Camino account.</p>
 
       <form className={`card ${styles.card}`} action={action}>
         <input type="hidden" name="redirectTo" value={redirectTarget} />
@@ -110,7 +109,7 @@ export function LoginScreen({ googleEnabled = false }: LoginScreenProps) {
               borderRadius: 'var(--radius-sm)',
               background: 'var(--color-accent-100)',
               color: 'var(--color-accent-800)',
-              fontSize: 13,
+              fontSize: 14,
               fontWeight: 600,
               textAlign: 'center',
             }}
@@ -154,7 +153,7 @@ export function LoginScreen({ googleEnabled = false }: LoginScreenProps) {
         </div>
 
         {state?.error && (
-          <p role="alert" style={{ color: 'var(--color-danger-600)', fontSize: 13, margin: 0 }}>
+          <p role="alert" style={{ color: 'var(--color-danger-600)', fontSize: 14, margin: 0 }}>
             {state.error}
           </p>
         )}
@@ -193,7 +192,7 @@ export function LoginScreen({ googleEnabled = false }: LoginScreenProps) {
           style={{ marginTop: 12, marginBottom: 14, borderColor: 'var(--color-accent)' }}
           onSubmit={handleCompleteReset}
         >
-          <div style={{ fontWeight: 700, fontSize: 15 }}>Choose a new password</div>
+          <div style={{ fontWeight: 700, fontSize: 16 }}>Choose a new password</div>
           <div className="field">
             <label htmlFor="rst-new-pw">New password (min 8 chars)</label>
             <input
@@ -218,7 +217,7 @@ export function LoginScreen({ googleEnabled = false }: LoginScreenProps) {
           style={{ marginTop: 12 }}
           onSubmit={handleReset}
         >
-          <div style={{ fontWeight: 700, fontSize: 15 }}>Reset your password</div>
+          <div style={{ fontWeight: 700, fontSize: 16 }}>Reset your password</div>
           <div className="field">
             <label htmlFor="rst-email">Account email</label>
             <input

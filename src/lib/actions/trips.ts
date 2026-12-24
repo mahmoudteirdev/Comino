@@ -7,7 +7,7 @@ import * as schema from '@/db/schema';
 import { getCurrentUser, assertTripOrganizer } from '@/lib/dal/auth';
 import { verifyHumanRequest } from '@/lib/bot-guard';
 import { tags } from '@/lib/cache-tags';
-import { sendBookingReceiptEmail, sendRequestResolvedEmail } from '@/lib/email';
+import { sendAfterResponse, sendBookingReceiptEmail, sendRequestResolvedEmail } from '@/lib/email';
 import { expire, refresh } from './invalidate';
 import { ActionError, NotFoundError, fromZodError, guard, ok, type ActionResult } from './result';
 import {
@@ -169,14 +169,16 @@ export async function resolveRequest(input: unknown): Promise<ActionResult> {
 
     const applicant = await db.query.users.findFirst({ where: eq(schema.users.id, request.userId) });
     if (applicant?.email) {
-      void sendRequestResolvedEmail({
-        to: applicant.email,
-        name: applicant.name,
-        tripId: trip.id,
-        tripName: trip.name,
-        organizerName: actor.name,
-        approved,
-      });
+      sendAfterResponse(() =>
+        sendRequestResolvedEmail({
+          to: applicant.email,
+          name: applicant.name,
+          tripId: trip.id,
+          tripName: trip.name,
+          organizerName: actor.name,
+          approved,
+        })
+      );
     }
 
     return ok();
@@ -239,15 +241,17 @@ export async function payDeposit(input: unknown): Promise<ActionResult<{ id: str
     expire(tags.userBookings(actor.id), tags.userRequest(actor.id, tripId));
     refresh(tags.trip(tripId));
 
-    void sendBookingReceiptEmail({
-      to: actor.email,
-      name: actor.name,
-      tripId: trip.id,
-      tripName: trip.name,
-      paymentRef,
-      paidLabel: `€${Math.round(depositCents / 100)}`,
-      kind: 'deposit',
-    });
+    sendAfterResponse(() =>
+      sendBookingReceiptEmail({
+        to: actor.email,
+        name: actor.name,
+        tripId: trip.id,
+        tripName: trip.name,
+        paymentRef,
+        paidLabel: `€${Math.round(depositCents / 100)}`,
+        kind: 'deposit',
+      })
+    );
 
     return ok({ id: row.id });
   });
@@ -293,15 +297,17 @@ export async function payBalance(input: unknown): Promise<ActionResult> {
 
     const trip = await db.query.trips.findFirst({ where: eq(schema.trips.id, tripId) });
     if (trip) {
-      void sendBookingReceiptEmail({
-        to: actor.email,
-        name: actor.name,
-        tripId: trip.id,
-        tripName: trip.name,
-        paymentRef: booking.paymentRef ?? 'CAMINO',
-        paidLabel: `€${Math.round(booking.totalCents / 100)}`,
-        kind: 'balance',
-      });
+      sendAfterResponse(() =>
+        sendBookingReceiptEmail({
+          to: actor.email,
+          name: actor.name,
+          tripId: trip.id,
+          tripName: trip.name,
+          paymentRef: booking.paymentRef ?? 'CAMINO',
+          paidLabel: `€${Math.round(booking.totalCents / 100)}`,
+          kind: 'balance',
+        })
+      );
     }
     return ok();
   });
@@ -344,15 +350,17 @@ export async function cancelBooking(input: unknown): Promise<ActionResult> {
 
     const trip = await db.query.trips.findFirst({ where: eq(schema.trips.id, tripId) });
     if (trip) {
-      void sendBookingReceiptEmail({
-        to: actor.email,
-        name: actor.name,
-        tripId: trip.id,
-        tripName: trip.name,
-        paymentRef: booking.paymentRef ?? 'CAMINO',
-        paidLabel: `€${Math.round(booking.paidCents / 100)}`,
-        kind: 'refund',
-      });
+      sendAfterResponse(() =>
+        sendBookingReceiptEmail({
+          to: actor.email,
+          name: actor.name,
+          tripId: trip.id,
+          tripName: trip.name,
+          paymentRef: booking.paymentRef ?? 'CAMINO',
+          paidLabel: `€${Math.round(booking.paidCents / 100)}`,
+          kind: 'refund',
+        })
+      );
     }
     return ok();
   });

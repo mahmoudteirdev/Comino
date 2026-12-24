@@ -6,7 +6,7 @@
 
 .h1 {
   font-family: var(--font-heading);
-  font-size: 32px;
+  font-size: 28px;
   margin: 0 0 22px;
 }
 
@@ -32,7 +32,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   flex: none;
 }
@@ -41,8 +41,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--color-neutral-100);
+  padding: 14px 0;
 }
 
 @media (max-width: 760px) {

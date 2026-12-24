@@ -22,13 +22,13 @@ export function DetailsTab({
 
   return (
     <div className={styles.wide}>
-      <div className="card" style={{ padding: 24 }}>
+      <div>
         <h2 className={styles.h2} style={{ marginBottom: 12 }}>
           About the group
         </h2>
         <p
           style={{
-            fontSize: 15,
+            fontSize: 16,
             lineHeight: 1.6,
             color: 'var(--color-neutral-800)',
             margin: '0 0 20px',
@@ -46,20 +46,20 @@ export function DetailsTab({
         </div>
       </div>
 
-      <div className="card" style={{ padding: 24 }}>
+      <div>
         <h2 className={styles.h2} style={{ marginBottom: 14 }}>
           Members · {members.length}
         </h2>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div className="rows">
           {members.map((m) => (
             <div key={m.id} className={styles.memberRow}>
               <span className={styles.memberAvatar}>{m.initials}</span>
               <div style={{ flex: 1 }}>
                 <div style={{ fontWeight: 600, fontSize: 14 }}>{m.name}</div>
-                <div style={{ fontSize: 12, color: 'var(--color-neutral-600)' }}>{m.role}</div>
+                <div style={{ fontSize: 12, color: 'var(--color-neutral-700)' }}>{m.role}</div>
               </div>
               {m.org && (
-                <span className="tag tag-accent" style={{ padding: '2px 9px', fontSize: 11 }}>
+                <span className="tag tag-accent" style={{ padding: '2px 9px', fontSize: 12 }}>
                   Organizer
                 </span>
               )}

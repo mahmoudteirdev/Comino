@@ -10,7 +10,7 @@ import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { db } from '@/db';
 import { notifications, userPreferences, users } from '@/db/schema';
-import { sendWelcomeEmail } from '@/lib/email';
+import { sendAfterResponse, sendWelcomeEmail } from '@/lib/email';
 
 /* Auth.js v5 configuration.
 
@@ -155,7 +155,7 @@ async function findOrCreateGoogleUser(input: {
     return row;
   });
 
-  void sendWelcomeEmail(normalizedEmail, displayName, ownReferralCode);
+  sendAfterResponse(() => sendWelcomeEmail(normalizedEmail, displayName, ownReferralCode));
   return created;
 }
 

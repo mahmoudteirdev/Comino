@@ -6,7 +6,6 @@ import Link from 'next/link';
 import type { Trip, TripDetail } from '@/lib/types';
 import { routes } from '@/lib/routes';
 import { Photo } from '@/components/ui/Photo';
-import { IconCheck } from '@/components/ui/Icon';
 import styles from './ConfirmedScreen.module.css';
 
 export function ConfirmedScreen({
@@ -19,17 +18,13 @@ export function ConfirmedScreen({
 
   return (
     <main className={`st-fade ${styles.main}`}>
-      <span className={styles.check}>
-        <IconCheck size={40} strokeWidth={3} />
-      </span>
-
       <h1 className={styles.h1}>You’re going!</h1>
       <p className={styles.lede}>
         Your spot on <b>{trip.name}</b> is confirmed. We’ve added you to the group chat and emailed
         your itinerary.
       </p>
 
-      <div className={`card ${styles.card}`}>
+      <div className={styles.card}>
         <div className={`washed ${styles.thumb}`}>
           <Photo src={trip.img} alt="" />
         </div>

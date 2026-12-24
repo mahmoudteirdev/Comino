@@ -28,40 +28,29 @@ export function FinancesScreen({ finances }: { finances: Finances }) {
 
       <h1 className={styles.h1}>Finances</h1>
 
-      <div className={styles.figures}>
+      <div className="figures" style={{ marginBottom: 32 }}>
         {FIGURES.map((f) => (
-          <div key={f.l} className="card" style={{ padding: 20 }}>
-            <div
-              className={
-                f.tone === 'accent' ? styles.figAccent : f.tone === 'sage' ? styles.figSage : styles.fig
-              }
-            >
-              {f.n}
-            </div>
-            <div style={{ fontSize: 13, color: 'var(--color-neutral-600)' }}>{f.l}</div>
+          <div key={f.l}>
+            <div className="figure-n">{f.n}</div>
+            <div className="figure-l">{f.l}</div>
           </div>
         ))}
       </div>
 
       <h2 className={styles.h2}>Recent transactions</h2>
-      <div className="card" style={{ padding: finances.empty ? 28 : 8 }}>
+      <div className={finances.empty ? 'card' : 'rows'} style={{ padding: finances.empty ? 28 : 0 }}>
         {finances.empty ? (
-          <p style={{ textAlign: 'center', color: 'var(--color-neutral-600)', margin: 0, fontSize: 14 }}>
+          <p style={{ textAlign: 'center', color: 'var(--color-neutral-700)', margin: 0, fontSize: 14 }}>
             No transactions yet. Deposits and payouts appear here as they happen.
           </p>
         ) : (
-          TRANSACTIONS.map((t, i) => (
-            <div
-              key={t.key}
-              className={styles.row}
-              style={{ borderBottom: i === TRANSACTIONS.length - 1 ? 'none' : undefined }}
-            >
-              <span className={t.credit ? styles.markCredit : styles.markDebit}>{t.sign}</span>
+          TRANSACTIONS.map((t) => (
+            <div key={t.key} className={styles.row}>
               <div style={{ flex: 1 }}>
                 <div style={{ fontWeight: 600, fontSize: 14 }}>{t.what}</div>
-                <div style={{ fontSize: 12, color: 'var(--color-neutral-600)' }}>{t.when}</div>
+                <div style={{ fontSize: 12, color: 'var(--color-neutral-700)' }}>{t.when}</div>
               </div>
-              <b style={{ color: t.credit ? 'var(--color-accent-2)' : undefined }}>{t.amount}</b>
+              <b style={{ color: t.credit ? 'var(--color-accent-2-700)' : undefined }}>{t.amount}</b>
             </div>
           ))
         )}

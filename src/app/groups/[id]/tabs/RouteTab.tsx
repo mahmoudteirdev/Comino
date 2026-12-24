@@ -141,6 +141,8 @@ export function RouteTab({
                 onClick={() => setSelectedRouteId(r.id)}
                 style={{
                   border: 'none',
+                  font: 'inherit',
+                  color: 'inherit',
                   padding: 0,
                   background: 'none',
                   textAlign: 'left',
@@ -166,7 +168,7 @@ export function RouteTab({
                 <button
                   type="button"
                   className="btn btn-ghost"
-                  style={{ padding: '4px 8px', fontSize: 13 }}
+                  style={{ padding: '4px 8px', fontSize: 14 }}
                   onClick={() => setSelectedRouteId(r.id)}
                 >
                   <IconMessage size={14} />
@@ -177,15 +179,16 @@ export function RouteTab({
                 <button
                   type="button"
                   className="btn btn-ghost"
-                  style={{ padding: '4px 8px', fontSize: 13 }}
+                  style={{ padding: '4px 8px', fontSize: 14 }}
                   aria-pressed={voted}
                   aria-label={`Vote for ${r.name}`}
                   onClick={() => onVote(r.id)}
                 >
                   <IconHeart
+                    className={voteOverlay[r.id] ? 'pop-icon' : undefined}
                     size={14}
-                    fill={voted ? 'var(--color-accent)' : 'none'}
-                    stroke={voted ? 'var(--color-accent)' : 'currentColor'}
+                    weight={voted ? 'fill' : 'bold'}
+                    color={voted ? 'var(--color-accent)' : 'currentColor'}
                   />
                   <span style={{ marginLeft: 4 }}>{totalLikes}</span>
                 </button>
@@ -210,17 +213,17 @@ export function RouteTab({
       )}
 
       {routeProposals.length > 0 && (
-        <div className="card" style={{ padding: 20, marginBottom: 18 }}>
+        <div style={{ marginBottom: 32 }}>
           <h3 className={styles.h3} style={{ marginBottom: 12 }}>
             Member itinerary proposals · {routeProposals.length}
           </h3>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div className="rows">
             {routeProposals.map((p) => (
-              <div key={p.id} style={{ padding: '10px 12px', borderRadius: 10, background: 'var(--color-neutral-50)' }}>
+              <div key={p.id} style={{ padding: '14px 0' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
                   <span className={styles.cAvatar}>{p.initials}</span>
-                  <b style={{ fontSize: 13 }}>{p.who}</b>
-                  <span style={{ fontSize: 12, color: 'var(--color-neutral-500)' }}>· {p.when}</span>
+                  <b style={{ fontSize: 14 }}>{p.who}</b>
+                  <span style={{ fontSize: 12, color: 'var(--color-neutral-700)' }}>· {p.when}</span>
                 </div>
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                   {p.items.map((item, idx) => (
@@ -235,12 +238,12 @@ export function RouteTab({
         </div>
       )}
 
-      <div className="card" style={{ padding: 20 }}>
+      <div>
         <h3 className={styles.h3}>Discussion · {decisionRoute?.name ?? 'Route'}</h3>
 
         <div className={styles.comments}>
           {optimisticComments.length === 0 ? (
-            <p style={{ fontSize: 13, color: 'var(--color-neutral-500)', margin: 0 }}>
+            <p style={{ fontSize: 14, color: 'var(--color-neutral-700)', margin: 0 }}>
               No comments on this route yet.
             </p>
           ) : (
@@ -248,9 +251,9 @@ export function RouteTab({
               <div key={i} style={{ display: 'flex', gap: 10 }}>
                 <span className={styles.cAvatar}>{c.initials}</span>
                 <div>
-                  <div style={{ fontSize: 13, fontWeight: 600 }}>
+                  <div style={{ fontSize: 14, fontWeight: 600 }}>
                     {c.who}{' '}
-                    <span style={{ color: 'var(--color-neutral-500)', fontWeight: 400 }}>
+                    <span style={{ color: 'var(--color-neutral-700)', fontWeight: 400 }}>
                       · {c.ago}
                     </span>
                   </div>

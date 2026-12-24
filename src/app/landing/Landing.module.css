@@ -1,47 +1,59 @@
 .hero {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 48px 28px 20px;
+  padding: 56px 28px 64px;
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: 44px;
-  align-items: center;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 40px 48px;
+  align-items: end;
 }
 
 .h1 {
   font-family: var(--font-heading);
-  font-size: 68px;
-  line-height: 0.98;
-  margin: 0 0 20px;
+  font-size: 60px;
+  line-height: 1;
+  margin: 0;
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.sectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.causes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .h2 {
   font-family: var(--font-heading);
-  font-size: 32px;
+  font-size: 28px;
   margin: 0;
-  flex: 1;
 }
 
 .lede {
-  font-size: 19px;
   line-height: 1.5;
-  color: var(--color-neutral-700);
-  max-width: 40ch;
-  margin: 0 0 28px;
-}
-
-.quickBox {
-  margin: 0 0 22px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  color: var(--color-neutral-800);
+  margin: 0;
 }
 
 .searchForm {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   align-items: center;
-  max-width: 470px;
+  width: 100%;
 }
 
 .searchField {
@@ -59,100 +71,39 @@
   outline: none;
   flex: 1;
   min-width: 0;
-  font-size: 15px;
+  font-size: 16px;
   font-family: var(--font-body);
   color: var(--color-neutral-900);
 }
 
-.quickPills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.ctas {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.bigBtn {
-  padding: 13px 26px;
-  font-size: 16px;
-}
-
-.social {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 24px;
-  color: var(--color-neutral-700);
-  font-size: 14px;
-}
-
-.avatarStack {
-  display: inline-flex;
-  align-items: center;
-}
-
-.avatarDot {
-  width: 34px;
-  height: 34px;
-  border-radius: 999px;
-  overflow: hidden;
-  border: 2px solid var(--color-bg);
-  background: var(--color-neutral-200);
-  position: relative;
-  flex: 0 0 auto;
-}
-
-.avatarDot + .avatarDot {
-  margin-left: -10px;
-}
-
 .heroMedia {
+  grid-column: 1 / -1;
   border-radius: var(--radius-lg);
   overflow: hidden;
-  box-shadow: var(--shadow-lg);
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 21 / 9;
 }
 
-/* — features — */
+/* — how a trip works, plainly — */
 
 .features {
   max-width: 1120px;
-  margin: 0 auto;
-  padding: 56px 28px;
-}
-
-.featureGrid {
+  margin: 0 auto 72px;
+  padding: 0 28px;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
+  gap: 24px;
 }
 
-.featIconClay,
-.featIconSage {
-  width: 54px;
-  height: 54px;
-  border-radius: 15px;
+.people {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 16px;
-  box-shadow: var(--shadow-sm);
+  gap: 8px;
 }
 
-.featIconClay {
-  background: var(--color-accent-100);
-  border: 1px solid var(--color-accent-200);
-  color: var(--color-accent-700);
-}
-
-.featIconSage {
-  background: var(--color-accent-2-100);
-  border: 1px solid var(--color-accent-2-200);
-  color: var(--color-accent-2-800);
+.person {
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  overflow: hidden;
 }
 
 .featTitle {
@@ -163,7 +114,6 @@
 
 .featBody {
   margin: 0;
-  font-size: 14px;
   color: var(--color-neutral-700);
   line-height: 1.5;
 }
@@ -173,22 +123,18 @@
 .loved {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 0 28px 56px;
+  padding: 0 28px 72px;
 }
 
 .tripGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
+  gap: 32px 24px;
 }
 
 .tripCard {
-  padding: 0;
-  gap: 0;
   min-width: 0;
   width: 100%;
-  overflow: hidden;
-  cursor: pointer;
 }
 
 .tripLink {
@@ -202,11 +148,11 @@
 }
 
 .tripMedia {
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 4 / 3;
   width: 100%;
-  flex: 0 0 auto;
   overflow: hidden;
   position: relative;
+  border-radius: var(--radius-md);
 }
 
 .tripMedia img {
@@ -224,42 +170,28 @@
 }
 
 .tripBody {
-  padding: 16px 18px;
-  display: flex;
-  flex-direction: column;
-  flex: 1;
+  padding: 12px 0 0;
+}
+
+.tripMeta {
+  font-size: 14px;
+  color: var(--color-neutral-700);
 }
 
 .tripName {
   font-family: var(--font-heading);
-  font-size: 19px;
-  margin: 0;
-  line-height: 1.1;
-}
-
-.tripMetaRow {
-  margin-top: auto;
-  padding-top: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 12px;
-  color: var(--color-neutral-700);
-  font-weight: 600;
+  font-size: 20px;
+  margin: 0 0 2px;
+  line-height: 1.15;
 }
 
 .atlasGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
+  gap: 28px 24px;
 }
 
 .atlasCard {
-  padding: 0;
-  gap: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
   min-width: 0;
   color: inherit;
 }
@@ -268,11 +200,11 @@
 }
 
 .atlasMedia {
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9;
   width: 100%;
-  flex: 0 0 auto;
   overflow: hidden;
   position: relative;
+  border-radius: var(--radius-md);
 }
 
 .atlasMedia img {
@@ -284,19 +216,33 @@
 }
 
 .atlasBody {
-  padding: 14px 16px;
+  padding: 12px 0 0;
 }
 
 .atlasName {
   font-family: var(--font-heading);
-  font-size: 18px;
+  font-size: 20px;
   margin-bottom: 3px;
 }
 
 .atlasBlurb {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-neutral-700);
   line-height: 1.4;
+}
+
+.globe {
+  margin-bottom: 28px;
+}
+
+.globeNote {
+  margin: 0 0 14px;
+  font-size: 14px;
+  color: var(--color-neutral-700);
+}
+.globeNote b {
+  font-size: 16px;
+  color: var(--color-text);
 }
 
 /* — proof — */
@@ -313,36 +259,13 @@
   padding: 0 28px;
 }
 
-.stats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 24px;
-  margin-bottom: 36px;
-}
-
-.statN {
-  font-family: var(--font-heading);
-  font-size: 46px;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-
-.statL {
-  font-size: 14px;
-  opacity: 0.85;
-  margin-top: 4px;
-}
-
 .quotes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
+  gap: 32px 48px;
 }
 
 .quote {
-  background: rgba(255, 255, 255, 0.12);
-  border-radius: var(--radius-md);
-  padding: 24px;
   margin: 0;
   display: flex;
   flex-direction: column;
@@ -350,55 +273,60 @@
 
 .quoteText {
   font-family: var(--font-heading);
-  font-size: 20px;
-  line-height: 1.35;
+  font-size: 28px;
+  line-height: 1.25;
   margin: 0 0 18px;
 }
 
 .quote figcaption {
   margin-top: auto;
-  color: rgba(255, 255, 255, 0.94);
+  font-size: 14px;
+  color: #fff;
 }
 
 /* — closer — */
 
 .closer {
-  max-width: 800px;
+  max-width: 1120px;
   margin: 0 auto;
-  padding: 64px 28px;
-  text-align: center;
+  padding: 72px 28px;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
 }
 
 .closerH2 {
   font-family: var(--font-heading);
   font-size: 40px;
-  margin: 0 0 12px;
+  margin: 0;
   line-height: 1.05;
 }
 
 .closerCtas {
   display: flex;
   gap: 12px;
-  justify-content: center;
   flex-wrap: wrap;
 }
 
 @media (max-width: 760px) {
   .hero {
     grid-template-columns: minmax(0, 1fr);
-    padding: 28px 16px 12px;
+    gap: 20px;
+    padding: 28px 16px 48px;
   }
   .h1 {
     font-size: 40px;
   }
-  .featureGrid,
+  .heroMedia {
+    aspect-ratio: 4 / 3;
+  }
+  .features,
   .tripGrid,
   .atlasGrid,
   .quotes {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .closerH2 {
     font-size: 28px;

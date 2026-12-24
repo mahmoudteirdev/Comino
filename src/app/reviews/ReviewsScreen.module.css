@@ -6,40 +6,39 @@
 
 .h1 {
   font-family: var(--font-heading);
-  font-size: 32px;
+  font-size: 28px;
   margin: 0 0 20px;
 }
 
 .h2 {
   font-family: var(--font-heading);
-  font-size: 24px;
+  font-size: 28px;
   margin: 0 0 14px;
 }
 
 .summary {
-  padding: 24px;
-  flex-direction: row;
+  display: flex;
   gap: 32px;
   align-items: center;
   flex-wrap: wrap;
-  margin-bottom: 26px;
+  margin-bottom: 32px;
 }
 
 .avg {
   font-family: var(--font-heading);
-  font-size: 56px;
+  font-size: 60px;
   line-height: 1;
-  color: var(--color-accent);
+  color: var(--color-accent-700);
 }
 
 .stars {
-  color: var(--color-accent);
+  color: var(--color-accent-700);
   letter-spacing: 2px;
-  font-size: 18px;
+  font-size: 20px;
 }
 
 .starsSm {
-  color: var(--color-accent);
+  color: var(--color-accent-700);
   letter-spacing: 2px;
 }
 
@@ -58,14 +57,14 @@
 }
 
 .distStar {
-  font-size: 13px;
-  color: var(--color-neutral-600);
+  font-size: 14px;
+  color: var(--color-neutral-700);
   width: 32px;
 }
 
 .distPct {
-  font-size: 13px;
-  color: var(--color-neutral-600);
+  font-size: 14px;
+  color: var(--color-neutral-700);
   width: 36px;
   text-align: right;
 }
@@ -86,10 +85,7 @@
 }
 
 .list {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  margin-bottom: 40px;
+  margin-bottom: 48px;
 }
 
 .reviewHead {
@@ -114,7 +110,7 @@
 
 .text {
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.6;
   color: var(--color-neutral-800);
 }
@@ -133,22 +129,9 @@
   align-items: start;
 }
 
-.stack {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.safetyRow {
-  padding: 16px 18px;
-  flex-direction: row;
-  gap: 12px;
-  align-items: flex-start;
-}
-
 .safetyText {
   margin: 4px 0 0;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-neutral-700);
   line-height: 1.45;
 }

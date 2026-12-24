@@ -64,39 +64,39 @@ export function WalletScreen({ bookings }: { bookings: Bookings }) {
 
       {bookings.length === 0 ? (
         <div className="card" style={{ padding: 44, textAlign: 'center' }}>
-          <div style={{ fontFamily: 'var(--font-heading)', fontSize: 22, marginBottom: 6 }}>
+          <div style={{ fontFamily: 'var(--font-heading)', fontSize: 20, marginBottom: 6 }}>
             No bookings yet
           </div>
-          <p style={{ color: 'var(--color-neutral-600)', margin: '0 0 16px', fontSize: 14 }}>
+          <p style={{ color: 'var(--color-neutral-700)', margin: '0 0 16px', fontSize: 14 }}>
             When you join a trip and pay your deposit, the receipt shows up here.
           </p>
-          <Link href={routes.discover} className="btn btn-primary">
+          <Link href={routes.discover} className="btn btn-primary" style={{ alignSelf: 'center' }}>
             Browse trips
           </Link>
         </div>
       ) : (
-        <div className={styles.list}>
+        <div className="rows">
           {bookings.map((b) => (
-            <div key={b.id} className={`card ${styles.row}`}>
+            <div key={b.id} className={styles.row}>
               <div className={`washed ${styles.thumb}`}>
                 <Photo src={img(b.seed, 160, 120)} alt="" />
               </div>
               <div style={{ flex: 1 }}>
                 <div className={styles.name}>{b.name}</div>
-                <div style={{ fontSize: 13, color: 'var(--color-neutral-600)' }}>
+                <div style={{ fontSize: 14, color: 'var(--color-neutral-700)' }}>
                   {b.place} · {b.when} · Ref {b.paymentRef}
                 </div>
               </div>
               <div style={{ textAlign: 'right' }}>
                 <div style={{ fontWeight: 700 }}>
                   {b.paid}{' '}
-                  <span style={{ fontWeight: 400, color: 'var(--color-neutral-500)' }}>
+                  <span style={{ fontWeight: 400, color: 'var(--color-neutral-700)' }}>
                     / {b.total}
                   </span>
                 </div>
                 <span
                   className={`tag ${b.statusClass}`}
-                  style={{ padding: '2px 10px', fontSize: 11, marginTop: 4, display: 'inline-block' }}
+                  style={{ padding: '2px 10px', fontSize: 12, marginTop: 4, display: 'inline-block' }}
                 >
                   {b.status}
                 </span>
@@ -158,31 +158,31 @@ export function WalletScreen({ bookings }: { bookings: Bookings }) {
             >
               <IconX size={18} />
             </button>
-            <div style={{ fontSize: 12, color: 'var(--color-neutral-500)', marginBottom: 4 }}>
-              CAMINO RECEIPT · {receipt.paymentRef}
+            <div style={{ fontSize: 12, color: 'var(--color-neutral-700)', marginBottom: 4 }}>
+              Receipt {receipt.paymentRef}
             </div>
-            <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: 22, margin: '0 0 14px' }}>
+            <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: 20, margin: '0 0 14px' }}>
               {receipt.name}
             </h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 14, marginBottom: 20 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: 'var(--color-neutral-600)' }}>Destination</span>
+                <span style={{ color: 'var(--color-neutral-700)' }}>Destination</span>
                 <b>{receipt.place}</b>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: 'var(--color-neutral-600)' }}>Total contribution</span>
+                <span style={{ color: 'var(--color-neutral-700)' }}>Total contribution</span>
                 <b>{receipt.total}</b>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: 'var(--color-neutral-600)' }}>Amount paid</span>
+                <span style={{ color: 'var(--color-neutral-700)' }}>Amount paid</span>
                 <b>{receipt.paid}</b>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: 'var(--color-neutral-600)' }}>Remaining balance</span>
+                <span style={{ color: 'var(--color-neutral-700)' }}>Remaining balance</span>
                 <b>{receipt.remaining}</b>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: 'var(--color-neutral-600)' }}>Status</span>
+                <span style={{ color: 'var(--color-neutral-700)' }}>Status</span>
                 <b>{receipt.status}</b>
               </div>
             </div>

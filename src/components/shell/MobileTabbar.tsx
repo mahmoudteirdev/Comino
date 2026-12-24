@@ -84,12 +84,12 @@ export function MobileTabbar() {
             alignItems: 'center',
             gap: 3,
             color: 'inherit',
-            fontSize: 10,
+            fontSize: 12,
             fontWeight: 600,
             padding: '4px 10px',
           }}
         >
-          <Icon size={22} strokeWidth={2.5} />
+          <Icon size={22} />
           <span>{label}</span>
         </Link>
       ))}

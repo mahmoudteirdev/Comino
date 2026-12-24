@@ -205,6 +205,11 @@ export function resolvePhotoUrl(seedOrUrl: string, category?: string): string {
   return hashPick(key, SCENIC_POOL);
 }
 
+/** The AVIF copy stored beside each bundled JPG; undefined for uploads and remote photos. */
+export function avifCopy(url: string): string | undefined {
+  return /^\/images\/.+\.jpg$/.test(url) ? url.replace(/\.jpg$/, '.avif') : undefined;
+}
+
 /** Real photography helper replacing the prototype's picsum.photos helper. */
 export function img(seed: string, _w = 640, _h = 440, category?: string): string {
   void _w;

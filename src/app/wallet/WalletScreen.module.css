@@ -6,21 +6,15 @@
 
 .h1 {
   font-family: var(--font-heading);
-  font-size: 32px;
+  font-size: 28px;
   margin: 0 0 20px;
 }
 
-.list {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
 .row {
-  padding: 16px;
-  flex-direction: row;
+  display: flex;
   align-items: center;
   gap: 16px;
+  padding: 16px 0;
 }
 
 .thumb {
@@ -33,7 +27,7 @@
 
 .name {
   font-family: var(--font-heading);
-  font-size: 18px;
+  font-size: 20px;
 }
 
 @media (max-width: 760px) {

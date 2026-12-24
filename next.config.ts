@@ -36,6 +36,9 @@ const nextConfig: NextConfig = {
      dynamic holes. */
   cacheComponents: true,
 
+  /* Lets React's <ViewTransition> animate route changes (see TripMorph). */
+  experimental: { viewTransition: true },
+
   images: {
     unoptimized: true,
     remotePatterns: [
@@ -52,6 +55,13 @@ const nextConfig: NextConfig = {
       {
         source: '/(.*)',
         headers: SECURITY_HEADERS,
+      },
+      {
+        // File names carry no hash, so a replaced photo must be able to expire.
+        source: '/images/:path*',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' },
+        ],
       },
     ];
   },

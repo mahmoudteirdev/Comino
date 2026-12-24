@@ -4,53 +4,18 @@
   padding: 24px 28px 80px;
 }
 
-.hero {
-  padding: 0;
-  overflow: hidden;
-  margin-bottom: 24px;
-}
-
 .heroMedia {
-  height: 200px;
-  position: relative;
-}
-
-.heroOverlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(32, 30, 29, 0.75), transparent);
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding: 26px;
-  color: #fff;
-  pointer-events: none;
-}
-
-.kicker {
-  font-size: 13px;
-  opacity: 0.85;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  height: 280px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-bottom: 20px;
 }
 
 .heroTitle {
   font-family: var(--font-heading);
-  font-size: 32px;
+  font-size: 40px;
   line-height: 1.05;
-}
-
-.figures {
-  padding: 24px;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 18px;
-}
-
-.fig {
-  font-family: var(--font-heading);
-  font-size: 30px;
-  color: var(--color-accent);
+  margin: 0 0 20px;
 }
 
 .cols {
@@ -62,7 +27,7 @@
 
 .h2 {
   font-family: var(--font-heading);
-  font-size: 22px;
+  font-size: 20px;
   margin: 0 0 12px;
 }
 
@@ -81,13 +46,11 @@
 .aside {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 24px;
 }
 
 .cta {
   padding: 20px;
-  text-align: center;
-  background: linear-gradient(120deg, var(--color-accent-100), var(--color-surface));
 }
 
 .nextThumb {
@@ -101,9 +64,6 @@
 @media (max-width: 760px) {
   .main {
     padding: 20px 16px 90px;
-  }
-  .figures {
-    grid-template-columns: 1fr 1fr;
   }
   .cols {
     grid-template-columns: 1fr;

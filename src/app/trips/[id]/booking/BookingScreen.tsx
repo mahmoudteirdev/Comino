@@ -54,12 +54,12 @@ export function BookingScreen({ tripId, tripName, cost, deposit, balance }: Book
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
             <span style={{ fontWeight: 700 }}>Simulated checkout</span>
-            <span className="tag tag-accent-2" style={{ fontSize: 11 }}>
+            <span className="tag tag-accent-2" style={{ fontSize: 12 }}>
               Test mode · no real charge
             </span>
           </div>
 
-          <p style={{ fontSize: 13, color: 'var(--color-neutral-600)', margin: 0 }}>
+          <p style={{ fontSize: 14, color: 'var(--color-neutral-700)', margin: 0 }}>
             No card number is collected in simulated mode. Confirming records your deposit and
             generates a booking reference in your wallet.
           </p>
@@ -101,20 +101,16 @@ export function BookingScreen({ tripId, tripName, cost, deposit, balance }: Book
           <div className={styles.summaryTitle}>{tripName}</div>
           <div className={styles.lines}>
             <div className={styles.line}>
-              <span style={{ color: 'var(--color-neutral-600)' }}>Trip contribution</span>
+              <span style={{ color: 'var(--color-neutral-700)' }}>Trip contribution</span>
               <b>{cost}</b>
             </div>
-            <div className={styles.line}>
-              <span style={{ color: 'var(--color-neutral-600)' }}>Deposit due today</span>
-              <b>{deposit}</b>
-            </div>
-            <div className={styles.line} style={{ color: 'var(--color-neutral-600)' }}>
+            <div className={styles.line} style={{ color: 'var(--color-neutral-700)' }}>
               <span>Balance (30 days out)</span>
               <span>{balance}</span>
             </div>
             <div className={`${styles.line} ${styles.total}`}>
               <span>Due now</span>
-              <b style={{ color: 'var(--color-accent)' }}>{deposit}</b>
+              <b style={{ color: 'var(--color-accent-700)' }}>{deposit}</b>
             </div>
           </div>
         </aside>

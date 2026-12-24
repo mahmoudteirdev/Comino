@@ -28,7 +28,7 @@ import { CaminoGlobeLazy } from '@/components/three/CaminoGlobeLazy';
 import { TripAssistant } from '@/components/ai/TripAssistant';
 import { buildGlobePins } from '@/components/three/globe-pins';
 import type { GlobePin } from '@/components/three/CaminoGlobe3D';
-import { IconCalendar, IconHeart, IconMap } from '@/components/ui/Icon';
+import { IconHeart, IconMap } from '@/components/ui/Icon';
 import styles from './ExploreScreen.module.css';
 
 interface Card {
@@ -204,7 +204,7 @@ export function ExploreScreen({
     if (level === 'continents') {
       return {
         title: 'Explore the world',
-        sub: 'Pick a continent to start.',
+        sub: '',
         cards: atlas.continents.map((c) => ({
           id: c.id,
           name: c.name,
@@ -217,7 +217,7 @@ export function ExploreScreen({
     if (level === 'countries') {
       return {
         title: 'Countries',
-        sub: 'Where to next?',
+        sub: '',
         cards: (atlas.countriesByContinent[exCont ?? ''] ?? []).map((c) => ({
           id: c.id,
           name: c.name,
@@ -245,7 +245,7 @@ export function ExploreScreen({
       if (exCat !== 'All') list = list.filter((p) => p.cat === exCat);
       return {
         title: cityName(exCity),
-        sub: 'Most-visited places',
+        sub: '',
         cards: list.map((p) => ({
           id: p.id,
           name: p.name,
@@ -344,7 +344,7 @@ export function ExploreScreen({
             <button type="button" className={styles.crumb} onClick={c.go}>
               {c.label}
             </button>
-            <span style={{ color: 'var(--color-neutral-400)' }}>/</span>
+            <span aria-hidden style={{ color: 'var(--color-neutral-700)' }}>/</span>
           </span>
         ))}
         <Link href={routes.planner} className={styles.plannerLink}>
@@ -392,7 +392,7 @@ export function ExploreScreen({
           </div>
 
           {level === 'cities' && country && (
-            <div className={`card ${styles.facts}`}>
+            <div className={`figures ${styles.facts}`}>
               <div>
                 <div className={styles.factLabel}>Language</div>
                 <div style={{ fontWeight: 600 }}>{country.lang}</div>
@@ -427,38 +427,33 @@ export function ExploreScreen({
           {level === 'continents' && !exGlobe && <TripAssistant surface="explore" />}
 
           {level === 'cities' && exMap && mapPoints.length > 0 && (
-            <div className="card" style={{ padding: 10, marginBottom: 18 }}>
+            <div className={styles.mapWrap}>
               <RouteMapLazy points={mapPoints} names={mapNames} height={520} />
             </div>
           )}
 
           {level === 'continents' && exGlobe ? (
-            <div className="card" style={{ padding: 12, marginBottom: 18 }}>
-              <CaminoGlobeLazy pins={globePins} height={500} onSelectPin={onSelectGlobePin} />
-            </div>
+            <CaminoGlobeLazy pins={globePins} height={500} onSelectPin={onSelectGlobePin} />
           ) : (
             <div className={styles.grid}>
-            {cards.map((c) => (
-              <article key={c.id} className={`card elev-sm wf-rise ${styles.card}`}>
+            {cards.map((c, i) => (
+              <article key={c.id} className={`wf-rise ${styles.card}`}>
                 <button type="button" className={styles.cardBtn} onClick={c.onOpen}>
                   <div className={`washed ${styles.cardMedia}`}>
-                    <Photo src={c.img} alt="" />
-                    {c.cat && (
-                      <span className={`tag tag-accent-2 ${styles.cardCat}`}>{c.cat}</span>
-                    )}
+                    <Photo src={c.img} alt="" priority={i === 0} />
                     {c.isFav && (
                       <span className={styles.favDot}>
                         <IconHeart
                           size={17}
-                          strokeWidth={2}
-                          fill="var(--color-accent)"
-                          stroke="var(--color-accent)"
+                          weight="fill"
+                          color="var(--color-accent)"
                         />
                       </span>
                     )}
                   </div>
-                  <div style={{ padding: '16px 18px' }}>
+                  <div className={styles.cardBody}>
                     <h2 className={styles.cardName}>{c.name}</h2>
+                    {c.cat && <div className={styles.cardCat}>{c.cat}</div>}
                     {c.blurb && <p className={styles.cardBlurb}>{c.blurb}</p>}
                   </div>
                 </button>
@@ -471,7 +466,7 @@ export function ExploreScreen({
 
       {!isGrid && !place && (
         <div className="card" style={{ padding: 40, textAlign: 'center', marginTop: 16 }}>
-          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: 24, margin: '0 0 8px' }}>
+          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: 28, margin: '0 0 8px' }}>
             Destination not found
           </h1>
           <p style={{ color: 'var(--color-neutral-700)', margin: '0 0 18px', fontSize: 14 }}>
@@ -488,48 +483,34 @@ export function ExploreScreen({
           <div className={`washed ${styles.hero}`}>
             <Photo src={img(`poi-${place.id}`, 1000, 560, place.cat)} alt={place.name} />
             <div className={styles.heroOverlay}>
-              <span className="tag tag-accent-2" style={{ alignSelf: 'flex-start', marginBottom: 8 }}>
-                {place.cat}
-              </span>
               <div className={styles.heroName}>{place.name}</div>
-              <div style={{ opacity: 0.9, marginTop: 2 }}>{cityName(place.cityId)}</div>
+              <div>
+                {place.cat} · {cityName(place.cityId)}
+              </div>
             </div>
           </div>
 
           <div className={styles.placeCols}>
             <div>
-              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 16 }}>
-                <span className={styles.bestTime}>
-                  <IconCalendar size={15} />
-                  Best time to visit · {placeCountry?.season ?? '—'}
-                </span>
-              </div>
-
               <p className={styles.placeBlurb}>{place.blurb}</p>
+              <p className={styles.bestTime}>
+                Best time to visit: <b>{placeCountry?.season ?? '—'}</b>
+              </p>
 
               {placeTrips.length > 0 && (
                 <>
                   <h2 className={styles.h2}>Trips that go here</h2>
-                  <p className={styles.h2sub}>Join a group heading to this destination.</p>
-                  <div className={styles.tripList}>
+                  <div className={`rows ${styles.tripList}`}>
                     {placeTrips.map((t) => (
-                      <article key={t.id} className={`card elev-sm ${styles.tripRow}`}>
+                      <article key={t.id} className={styles.tripRow}>
                         <Link href={routes.trip(t.id)} className={styles.tripLink}>
                           <div className={`washed ${styles.tripMedia}`}>
                             <Photo src={t.img} alt="" />
                           </div>
                           <div className={styles.tripBody}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                              <span className={`tag ${t.tagClass}`} style={{ padding: '2px 10px', fontSize: 11 }}>
-                                {t.kind}
-                              </span>
-                              <span style={{ fontSize: 12, color: 'var(--color-neutral-700)' }}>
-                                {t.place}
-                              </span>
-                            </div>
                             <h3 className={styles.tripName}>{t.name}</h3>
-                            <div style={{ fontSize: 13, color: 'var(--color-accent-700)', fontWeight: 600 }}>
-                              {t.spots} · View trip <span aria-hidden="true">→</span>
+                            <div className={styles.tripMeta}>
+                              {t.kind} · {t.place} · {t.spots}
                             </div>
                           </div>
                         </Link>
@@ -549,17 +530,17 @@ export function ExploreScreen({
               </div>
 
               <h2 className={styles.h2}>Where to eat nearby</h2>
-              <div className={styles.eats}>
+              <div className={`rows ${styles.eats}`}>
                 {restaurants.map((r, i) => (
-                  <div key={r.n} className={`card ${styles.eatRow}`}>
+                  <div key={r.n} className={styles.eatRow}>
                     <div className={`washed ${styles.eatThumb}`}>
                       <Photo src={img(`rest-${place.cityId}${i}`, 200, 200)} alt="" />
                     </div>
                     <div style={{ flex: 1 }}>
                       <div style={{ fontWeight: 600 }}>{r.n}</div>
-                      <div style={{ fontSize: 13, color: 'var(--color-neutral-600)' }}>{r.c}</div>
+                      <div style={{ fontSize: 14, color: 'var(--color-neutral-700)' }}>{r.c}</div>
                     </div>
-                    <span style={{ fontWeight: 700, color: 'var(--color-accent)' }}>{r.p}</span>
+                    <span style={{ fontWeight: 700, color: 'var(--color-accent-700)' }}>{r.p}</span>
                   </div>
                 ))}
               </div>

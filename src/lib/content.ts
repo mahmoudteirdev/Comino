@@ -1,4 +1,4 @@
-/* Authored UI content — filter chips, marketing stats and quotes, onboarding
+/* Authored UI content — filter chips, marketing quotes, onboarding
    interests, the guided-tour script, and the NGO safety copy.
 
    This is content the interface renders, not data the database owns, so it does
@@ -13,7 +13,7 @@ export { FILTERS } from '@/data/trips';
 /* Per-trip map coordinates for the Search map. Authored — the trips table has no
    coordinates of its own — so it stays UI content rather than a DAL read. */
 export { COORDS } from '@/data/trips';
-export { STATS, TESTIMONIALS, OB_INTERESTS, TOUR } from '@/data/social';
+export { TESTIMONIALS, OB_INTERESTS, TOUR } from '@/data/social';
 
 /** The "how we're verified" list shown on an NGO partner profile. */
 export const SAFETY = REVIEWS.safety;

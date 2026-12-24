@@ -9,7 +9,7 @@ import { db } from '@/db';
 import * as schema from '@/db/schema';
 import { getCurrentUser } from '@/lib/dal/auth';
 import { verifyHumanRequest } from '@/lib/bot-guard';
-import { sendPasswordResetEmail, sendWelcomeEmail } from '@/lib/email';
+import { sendAfterResponse, sendPasswordResetEmail, sendWelcomeEmail } from '@/lib/email';
 import { routes } from '@/lib/routes';
 import { changePasswordSchema, registerUserSchema, resetPasswordSchema } from '@/lib/schemas';
 import { ActionError, fromZodError, guard, ok, type ActionResult } from './result';
@@ -134,7 +134,7 @@ export async function registerUser(input: unknown): Promise<ActionResult<{ userI
       return user.id;
     });
 
-    void sendWelcomeEmail(normalizedEmail, name.trim(), ownReferralCode);
+    sendAfterResponse(() => sendWelcomeEmail(normalizedEmail, name.trim(), ownReferralCode));
 
     return ok({ userId });
   });
@@ -180,7 +180,7 @@ export async function requestPasswordReset(email: string): Promise<ActionResult<
         tokenHash,
         expiresAt: new Date(Date.now() + 60 * 60 * 1000),
       });
-      await sendPasswordResetEmail(normalized, user.name, rawToken);
+      sendAfterResponse(() => sendPasswordResetEmail(normalized, user.name, rawToken));
       if (process.env.NODE_ENV !== 'production') {
         console.info(`[auth] password reset token for ${normalized}: ${rawToken}`);
       }

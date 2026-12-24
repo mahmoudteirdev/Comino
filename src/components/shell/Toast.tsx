@@ -21,7 +21,7 @@ export function Toast() {
         title="Dismiss"
       >
         <span className={styles.icon}>
-          <IconCheck size={17} strokeWidth={3} />
+          <IconCheck size={17} />
         </span>
         <span>{state.toast}</span>
       </button>

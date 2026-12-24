@@ -14,14 +14,6 @@ import { markNotificationsRead } from '@/lib/actions/social';
 import { routes } from '@/lib/routes';
 import styles from './InboxScreen.module.css';
 
-/* The prototype tinted the leading dot by notification kind. */
-const DOT: Record<string, string> = {
-  approved: 'var(--color-accent-2)',
-  route: 'var(--color-accent)',
-  message: 'var(--color-accent-2-400)',
-  system: 'var(--color-neutral-400)',
-};
-
 type Notifications = Awaited<ReturnType<typeof getNotifications>>;
 
 export function InboxScreen({ notifications }: { notifications: Notifications }) {
@@ -60,23 +52,18 @@ export function InboxScreen({ notifications }: { notifications: Notifications })
           <div style={{ fontFamily: 'var(--font-heading)', fontSize: 20, marginBottom: 6 }}>
             All caught up
           </div>
-          <p style={{ color: 'var(--color-neutral-600)', margin: 0, fontSize: 14 }}>
+          <p style={{ color: 'var(--color-neutral-700)', margin: 0, fontSize: 14 }}>
             Trip approvals, route decisions, and messages appear here.
           </p>
         </div>
       ) : (
-        <ul className={styles.list}>
+        <ul className={`rows ${styles.list}`}>
           {notifications.map((n) => (
-            <li key={n.id} className={`card ${styles.row}`}>
-              <span
-                className={styles.dot}
-                style={{ background: DOT[n.kind] ?? 'var(--color-neutral-400)' }}
-                aria-hidden
-              />
+            <li key={n.id} className={styles.row}>
               <div style={{ flex: 1 }}>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-                  <b style={{ fontSize: 15, flex: 1 }}>{n.title}</b>
-                  <span style={{ fontSize: 12, color: 'var(--color-neutral-500)' }}>{n.when}</span>
+                  <b style={{ fontSize: 16, flex: 1 }}>{n.title}</b>
+                  <span style={{ fontSize: 12, color: 'var(--color-neutral-700)' }}>{n.when}</span>
                 </div>
                 <p className={styles.body}>{n.body}</p>
               </div>

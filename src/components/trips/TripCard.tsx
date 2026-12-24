@@ -11,7 +11,8 @@ import { toggleSaveTrip } from '@/lib/actions/social';
 import { useCamino } from '@/lib/state/store';
 import { routes } from '@/lib/routes';
 import { Photo } from '@/components/ui/Photo';
-import { IconBookmark, IconMapPin } from '@/components/ui/Icon';
+import { IconBookmark } from '@/components/ui/Icon';
+import { openTrip, TripMorph } from './TripMorph';
 import styles from './TripCard.module.css';
 
 function ctaLabel(standing: TripStanding | undefined): string {
@@ -32,11 +33,14 @@ export function TripCard({
   standing,
   saved = false,
   isGuest = false,
+  priority = false,
 }: {
   trip: Trip;
   standing?: TripStanding;
   saved?: boolean;
   isGuest?: boolean;
+  /** Load the photo first: for the card visible on arrival. */
+  priority?: boolean;
 }) {
   const router = useRouter();
   const { showToast } = useCamino();
@@ -66,47 +70,34 @@ export function TripCard({
 
   return (
     <article
-      className={`card elev-sm ${styles.card}`}
-      onClick={() => router.push(routes.trip(trip.id))}
+      className={styles.card}
+      onClick={() => {
+        openTrip('grid', trip);
+        router.push(routes.trip(trip.id));
+      }}
     >
-      <div className={`washed ${styles.media}`}>
-        <Photo src={trip.img} alt={`${trip.place} — ${trip.name}`} />
-        <span className={`tag ${trip.tagClass} ${styles.kind}`}>{trip.kind}</span>
-        <button
-          type="button"
-          onClick={onToggleSave}
-          aria-label={isSaved ? 'Remove from saved' : 'Save trip'}
-          aria-pressed={isSaved}
-          style={{
-            position: 'absolute',
-            top: 10,
-            right: 10,
-            width: 32,
-            height: 32,
-            borderRadius: 999,
-            border: 'none',
-            background: 'rgba(255, 255, 255, 0.92)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            cursor: 'pointer',
-            boxShadow: '0 2px 8px rgba(0,0,0,0.14)',
-          }}
-        >
-          <IconBookmark
-            size={15}
-            strokeWidth={2.2}
-            fill={isSaved ? 'var(--color-accent)' : 'none'}
-            stroke={isSaved ? 'var(--color-accent)' : 'var(--color-neutral-700)'}
-          />
-        </button>
-      </div>
+      <TripMorph tripId={trip.id} list="grid">
+        <div className={`washed ${styles.media}`}>
+          <Photo src={trip.img} alt={`${trip.place} — ${trip.name}`} priority={priority} />
+          <span className={`tag ${trip.tagClass} ${styles.kind}`}>{trip.kind}</span>
+          <button
+            type="button"
+            onClick={onToggleSave}
+            aria-label={isSaved ? 'Remove from saved' : 'Save trip'}
+            aria-pressed={isSaved}
+            className={`${styles.save} ${optimisticSaved ? 'pop' : ''}`}
+          >
+            <IconBookmark
+              size={15}
+              weight={isSaved ? 'fill' : 'bold'}
+              color={isSaved ? 'var(--color-accent)' : 'var(--color-neutral-700)'}
+            />
+          </button>
+        </div>
+      </TripMorph>
 
       <div className={styles.body}>
-        <div className={styles.place}>
-          <IconMapPin size={14} />
-          {trip.place}
-        </div>
+        <div className={styles.place}>{trip.place}</div>
 
         <h3 className={styles.title}>
           <Link href={routes.trip(trip.id)} className={styles.titleLink}>
@@ -128,7 +119,6 @@ export function TripCard({
           <Link
             href={standing === 'member' ? routes.group(trip.id) : routes.tripRequest(trip.id)}
             className="btn btn-secondary"
-            style={{ padding: '7px 14px' }}
             onClick={(e) => e.stopPropagation()}
           >
             {ctaLabel(standing)}

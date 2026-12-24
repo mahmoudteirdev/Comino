@@ -16,7 +16,7 @@
   max-width: min(460px, 100%);
   padding: 12px 20px;
   border: none;
-  border-radius: 999px;
+  border-radius: var(--radius-md);
   background: var(--color-text);
   color: var(--color-bg);
   box-shadow: var(--shadow-lg);
@@ -30,7 +30,7 @@
 }
 
 .icon {
-  color: var(--color-accent-2);
+  color: var(--color-accent-2-400);
   display: flex;
   flex: none;
 }

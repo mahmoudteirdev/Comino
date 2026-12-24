@@ -120,7 +120,7 @@ export function OnboardScreen({ googleEnabled = false }: OnboardScreenProps) {
                   alignItems: 'center',
                   gap: 12,
                   color: 'var(--color-neutral-700)',
-                  fontSize: 13,
+                  fontSize: 14,
                   marginTop: 14,
                 }}
               >
@@ -224,7 +224,7 @@ export function OnboardScreen({ googleEnabled = false }: OnboardScreenProps) {
           </fieldset>
 
           {error && (
-            <p role="alert" style={{ color: 'var(--color-danger-600)', fontSize: 13, margin: '0 0 12px' }}>
+            <p role="alert" style={{ color: 'var(--color-danger-600)', fontSize: 14, margin: '0 0 12px' }}>
               {error}
             </p>
           )}

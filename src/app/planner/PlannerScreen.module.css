@@ -6,13 +6,13 @@
 
 .h1 {
   font-family: var(--font-heading);
-  font-size: 34px;
+  font-size: 40px;
   margin: 0 0 20px;
 }
 
 .h2 {
   font-family: var(--font-heading);
-  font-size: 24px;
+  font-size: 28px;
   margin: 0 0 14px;
 }
 
@@ -24,13 +24,6 @@
   flex-wrap: wrap;
 }
 
-.hint {
-  color: var(--color-neutral-600);
-  font-size: 14px;
-  flex: 1;
-  min-width: 200px;
-}
-
 .days {
   display: flex;
   flex-direction: column;
@@ -38,45 +31,17 @@
   margin-bottom: 36px;
 }
 
-.dayHead {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 10px;
-}
-
-.dayNum {
-  width: 30px;
-  height: 30px;
-  border-radius: 999px;
-  background: var(--color-accent);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-heading);
-  font-size: 15px;
-  flex: none;
-}
-
 .dayLabel {
   font-family: var(--font-heading);
   font-size: 20px;
-  margin: 0;
-}
-
-.dayItems {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding-left: 40px;
+  margin: 0 0 10px;
 }
 
 .item {
-  padding: 10px;
-  flex-direction: row;
+  display: flex;
   align-items: center;
   gap: 12px;
+  padding: 12px 0;
 }
 
 .thumb {
@@ -116,7 +81,7 @@
 }
 .move:hover {
   border-color: var(--color-accent);
-  color: var(--color-accent);
+  color: var(--color-accent-700);
 }
 
 .favGrid {
@@ -126,9 +91,7 @@
 }
 
 .fav {
-  padding: 0;
-  overflow: hidden;
-  cursor: pointer;
+  min-width: 0;
 }
 
 .favBtn {
@@ -144,15 +107,14 @@
 }
 
 .favMedia {
-  height: 120px;
+  height: 140px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
 }
 
 @media (max-width: 760px) {
   .main {
     padding: 20px 16px 90px;
-  }
-  .dayItems {
-    padding-left: 0;
   }
   .favGrid {
     grid-template-columns: 1fr 1fr;

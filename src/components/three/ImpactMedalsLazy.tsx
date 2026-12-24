@@ -15,7 +15,7 @@ export const ImpactMedalsLazy = dynamic<ImpactMedalsProps>(
           display: 'grid',
           placeItems: 'center',
           background: 'var(--color-surface-sunken)',
-          color: 'var(--color-neutral-600)',
+          color: 'var(--color-neutral-700)',
           fontSize: 13,
           fontWeight: 600,
         }}

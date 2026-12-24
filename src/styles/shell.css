@@ -23,7 +23,82 @@
 
 body {
   -webkit-font-smoothing: antialiased;
+  font-size: 16px;
 }
+
+/* Type scale: 12 / 14 / 16 / 20 / 28 / 40 / 60. Caprasimo is a display face with
+   one heavy weight, so it starts at 20px; anything smaller is Figtree 600. */
+h1 { font-size: 40px; }
+h2 { font-size: 28px; }
+h3, h4 { font-size: 20px; }
+h5, h6 {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.btn {
+  min-height: 40px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+}
+.btn-icon { min-height: 0; }
+.input {
+  min-height: 40px;
+  font-size: 16px;
+  border-color: color-mix(in srgb, var(--color-text) 45%, transparent);
+  border-radius: var(--radius-sm);
+}
+.input::placeholder,
+.input input::placeholder { color: var(--color-neutral-700); opacity: 1; }
+.field > label { font-size: 14px; color: var(--color-neutral-700); }
+.seg { border-radius: var(--radius-sm); }
+.seg-opt { font-size: 14px; }
+
+.card, .dialog { border-radius: var(--radius-lg); }
+.card-title { font-family: var(--font-body); font-size: 16px; font-weight: 600; }
+.card-body { font-size: 14px; }
+.card-meta { font-size: 12px; color: var(--color-neutral-700); }
+.card-kicker {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--color-text);
+}
+.text-muted, figcaption { font-size: 12px; color: var(--color-neutral-700); }
+.tag { font-size: 12px; letter-spacing: 0; border-radius: 6px; }
+.tag-outline { color: var(--color-accent-700); border-color: currentColor; }
+.table th {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--color-neutral-700);
+}
+
+/* A list of like things, separated by hairlines instead of a box each. */
+.rows { border-top: 1px solid var(--color-divider); }
+.rows > * { border-bottom: 1px solid var(--color-divider); }
+
+/* A strip of figures sharing one baseline, split by hairlines. */
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 20px 24px;
+  padding: 20px 0;
+  border-block: 1px solid var(--color-divider);
+}
+.figure-n {
+  font-family: var(--font-heading);
+  font-size: 28px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.figure-l { font-size: 14px; color: var(--color-neutral-700); }
 
 h1, h2, h3 {
   text-wrap: balance;
@@ -46,7 +121,7 @@ p {
   background: var(--color-accent-fill);
   color: #fff;
   font-weight: 600;
-  font-size: 13px;
+  font-size: 14px;
   box-shadow: var(--shadow-md);
   transition: top 0.15s var(--ease-out);
 }
@@ -101,10 +176,10 @@ a.btn-secondary:active,
   gap: 6px;
   padding: 6px 13px;
   border-radius: 999px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--color-neutral-800);
-  background: var(--color-surface);
+  background: transparent;
   border: 1px solid color-mix(in srgb, var(--color-text) 14%, transparent);
   transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
@@ -143,13 +218,10 @@ input[type='file'].input::file-selector-button:hover {
   border-radius: 99px;
 }
 
-/* The page ground: a warm accent bloom off the top-right corner. */
 .app-root {
   min-height: 100vh;
   overflow-x: clip;
-  background:
-    radial-gradient(1200px 500px at 80% -10%, var(--color-accent-100), transparent 60%),
-    var(--color-bg);
+  background: var(--color-bg);
 }
 
 /* ── design-tool knobs ──────────────────────────────────────────────────
@@ -213,23 +285,17 @@ input[type='file'].input::file-selector-button:hover {
   0%, 100% { transform: scale(0.6); opacity: 0.5; }
   50% { transform: scale(1); opacity: 1; }
 }
-@keyframes wfShimmer {
-  0% { background-position: -400px 0; }
-  100% { background-position: 400px 0; }
+@keyframes wfBreathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
 }
 
-.st-fade { animation: stFade 0.28s var(--ease-out) both; }
+.st-fade { animation: stFade 0.28s var(--ease-out) backwards; }
 .wf-rise { animation: wfRise 0.28s var(--ease-out) both; }
 
 .wf-skel {
-  background: linear-gradient(
-    90deg,
-    var(--color-neutral-100) 25%,
-    var(--color-neutral-200) 37%,
-    var(--color-neutral-100) 63%
-  );
-  background-size: 800px 100%;
-  animation: wfShimmer 1.3s infinite linear;
+  background: var(--color-surface);
+  animation: wfBreathe 1.4s infinite ease-in-out;
 }
 
 /* The route-level Suspense fallback (PageLoading) while a screen's per-viewer
@@ -255,6 +321,33 @@ input[type='file'].input::file-selector-button:hover {
 .wf-grid > *:nth-child(5) { animation-delay: 0.2s; }
 .wf-grid > *:nth-child(6) { animation-delay: 0.25s; }
 
+/* Saving or voting: the icon pops once. */
+@keyframes iconPop {
+  40% { transform: scale(1.35); }
+}
+.pop svg,
+svg.pop-icon { animation: iconPop 0.28s var(--ease-out); }
+
+/* Checking in: the tick is drawn left to right. */
+@keyframes drawCheck {
+  from { clip-path: inset(0 100% 0 0); }
+}
+.draw-check svg { animation: drawCheck 0.32s var(--ease-out); }
+
+/* A trip photo travelling from its card to the trip page (TripMorph). The two
+   crops differ in shape, so both fill the moving frame instead of stretching. */
+::view-transition-group(.trip-morph) {
+  animation-duration: 0.38s;
+  animation-timing-function: var(--ease-out);
+}
+::view-transition-old(.trip-morph),
+::view-transition-new(.trip-morph) {
+  height: 100%;
+  object-fit: cover;
+  overflow: clip;
+  border-radius: 12px;
+}
+
 button { transition: transform 0.12s var(--ease-out), opacity 0.15s var(--ease-out); }
 button:active { transform: scale(0.985) translateY(1px); }
 
@@ -271,6 +364,11 @@ button:active { transform: scale(0.985) translateY(1px); }
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }
 
@@ -289,9 +387,8 @@ button:active { transform: scale(0.985) translateY(1px); }
   left: 0;
   right: 0;
   z-index: 150;
-  background: color-mix(in oklch, var(--color-bg), transparent 4%);
-  backdrop-filter: blur(12px);
-  border-top: 1px solid var(--color-neutral-200);
+  background: var(--color-bg);
+  border-top: 1px solid var(--color-divider);
   padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
   justify-content: space-around;
 }
@@ -304,9 +401,9 @@ button:active { transform: scale(0.985) translateY(1px); }
   border: none;
   background: none;
   cursor: pointer;
-  color: var(--color-neutral-600);
+  color: var(--color-neutral-700);
   font: inherit;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   min-width: 48px;
   min-height: 44px;
@@ -319,7 +416,7 @@ button:active { transform: scale(0.985) translateY(1px); }
 .mobile-tabbar button:hover,
 .mobile-tabbar a[aria-current='page'],
 .mobile-tabbar button[aria-current='page'] {
-  color: var(--color-accent);
+  color: var(--color-accent-700);
 }
 
 @media (max-width: 760px) {

@@ -6,7 +6,7 @@
 
 .h1 {
   font-family: var(--font-heading);
-  font-size: 32px;
+  font-size: 28px;
   margin: 0 0 22px;
 }
 
@@ -36,7 +36,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
   font-size: 14px;
 }
 
@@ -58,6 +58,6 @@
 
 .err {
   color: var(--color-danger-600);
-  font-size: 13px;
+  font-size: 14px;
   margin: 4px 0 0;
 }

@@ -22,13 +22,13 @@
 
 .h2 {
   font-family: var(--font-heading);
-  font-size: 24px;
+  font-size: 28px;
   margin: 0 0 16px;
 }
 
 .h3 {
   font-family: var(--font-heading);
-  font-size: 18px;
+  font-size: 20px;
   margin: 0;
 }
 
@@ -48,17 +48,16 @@
 /* — map stops — */
 
 .stop {
-  padding: 14px 16px;
+  padding: 14px 0;
   cursor: pointer;
   text-align: left;
   border: none;
+  border-bottom: 1px solid var(--color-divider);
+  background: none;
   font: inherit;
   color: inherit;
   display: block;
   width: 100%;
-}
-.stop:hover {
-  box-shadow: var(--shadow-md);
 }
 
 .stopHead {
@@ -71,20 +70,24 @@
   width: 26px;
   height: 26px;
   border-radius: 999px;
-  background: var(--color-accent);
+  background: var(--color-accent-fill);
   color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .stopNote {
   margin: 8px 0 4px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-neutral-700);
   line-height: 1.4;
+}
+
+.stop:hover .stopLink {
+  text-decoration: underline;
 }
 
 .stopLink {
@@ -140,6 +143,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  padding: 12px 0;
 }
 
 .memberAvatar {
@@ -152,42 +156,28 @@
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  font-size: 13px;
+  font-size: 14px;
 }
 
-/* — timeline (itinerary / activity) — */
+/* — itinerary — */
 
-.timeline {
-  position: relative;
-  padding-left: 30px;
-}
-
-.timelineRule {
-  position: absolute;
-  left: 9px;
-  top: 6px;
-  bottom: 6px;
-  width: 2px;
-  background: var(--color-neutral-300);
-}
-
-.timelineDot {
-  position: absolute;
-  left: -30px;
-  top: 4px;
-  width: 20px;
-  height: 20px;
-  border-radius: 999px;
-  background: var(--color-accent);
-  border: 3px solid var(--color-bg);
-}
-
-.dayHead {
-  display: flex;
+.dayRow {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) auto;
+  gap: 4px 20px;
   align-items: baseline;
-  gap: 10px;
-  margin-bottom: 4px;
-  flex-wrap: wrap;
+  padding: 18px 0;
+}
+
+.dayWhen {
+  font-size: 14px;
+  color: var(--color-neutral-700);
+}
+
+.dayTitle {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  margin: 0 0 4px;
 }
 
 /* — packing — */
@@ -196,10 +186,10 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 14px;
+  padding: 12px 0;
   cursor: pointer;
-  border-radius: var(--radius-sm);
   border: none;
+  border-bottom: 1px solid var(--color-divider);
   background: none;
   font: inherit;
   color: inherit;
@@ -207,7 +197,7 @@
   text-align: left;
 }
 .packItem:hover {
-  background: var(--color-neutral-100);
+  color: var(--color-accent-700);
 }
 
 .box,
@@ -227,17 +217,23 @@
 }
 
 .boxOn {
-  background: var(--color-accent-2);
+  background: var(--color-accent-2-700);
   border: 2px solid var(--color-accent-2);
   color: #fff;
 }
 
+/* The tick is drawn left to right as an item is checked. */
+.box svg {
+  clip-path: inset(0 100% 0 0);
+}
+.boxOn svg {
+  clip-path: inset(0);
+  transition: clip-path 0.24s var(--ease-out);
+}
+
 .groupLabel {
-  font-weight: 700;
-  font-size: 13px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--color-neutral-600);
+  font-weight: 600;
+  font-size: 16px;
   margin-bottom: 8px;
 }
 
@@ -245,25 +241,18 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 14px;
-  border-radius: var(--radius-sm);
+  padding: 12px 0;
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid var(--color-divider);
+  background: none;
+  font: inherit;
   color: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 .docLink:hover {
-  background: var(--color-neutral-100);
-  color: inherit;
-}
-
-.docIcon {
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-  background: var(--color-accent-100);
   color: var(--color-accent-700);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
 }
 
 /* — budget — */
@@ -272,8 +261,7 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--color-neutral-100);
+  padding: 14px 0;
 }
 
 .expenseAvatar {
@@ -291,8 +279,8 @@
 }
 
 .amount {
-  font-family: var(--font-heading);
-  font-size: 17px;
+  font-weight: 600;
+  font-size: 16px;
 }
 
 .balanceRow {
@@ -303,34 +291,23 @@
 }
 
 .owed {
-  background: var(--color-accent-100);
-  border-radius: var(--radius-md);
-  padding: 14px;
-  text-align: center;
+  border-top: 1px solid var(--color-divider);
+  padding-top: 14px;
 }
 
 .owedFig {
   font-family: var(--font-heading);
-  font-size: 30px;
-  color: var(--color-accent);
+  font-size: 28px;
+  color: var(--color-accent-700);
 }
 
 /* — activity — */
 
-.actRule {
-  position: absolute;
-  left: 15px;
-  top: 8px;
-  bottom: 8px;
-  width: 2px;
-  background: var(--color-neutral-200);
-}
-
 .actRow {
-  position: relative;
   display: flex;
   align-items: flex-start;
   gap: 14px;
+  padding: 14px 0;
 }
 
 .actAvatar {
@@ -343,28 +320,20 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  border: 3px solid var(--color-bg);
-  position: relative;
-  z-index: 1;
-  margin-left: -1px;
-}
-
-.actCard {
-  flex: 1;
-  padding: 12px 16px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-direction: row;
 }
 
 @media (max-width: 760px) {
   .split,
   .wide,
-  .factGrid {
+  .factGrid,
+  .dayRow {
     grid-template-columns: 1fr;
+  }
+  .dayRow > :global(.tag) {
+    justify-self: start;
+    margin-top: 4px;
   }
   .mediaGrid {
     grid-template-columns: repeat(2, 1fr);
@@ -376,7 +345,7 @@
 
 .error {
   margin: 0 0 12px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-danger-700);
   background: var(--color-accent-100);
   border-radius: var(--radius-md);
@@ -390,6 +359,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--color-neutral-600);
+  color: var(--color-neutral-700);
   font-size: 14px;
 }

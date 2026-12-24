@@ -30,7 +30,7 @@
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .stream {
@@ -52,7 +52,7 @@
 
 .mine {
   align-self: flex-end;
-  background: var(--color-accent-2);
+  background: var(--color-accent-2-700);
   color: #fff;
   border-radius: 16px 16px 4px 16px;
 }

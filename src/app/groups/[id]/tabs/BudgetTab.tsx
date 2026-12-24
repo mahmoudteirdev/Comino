@@ -65,88 +65,88 @@ export function BudgetTab({ tripId, expenses, members }: GroupData) {
     <div className={styles.wide}>
       <div>
         <h2 className={styles.h2}>Shared expenses</h2>
-        <div className="card" style={{ padding: 8 }}>
+        <div className="rows">
           {expenses.items.map((e) => (
             <div key={e.id} className={styles.expenseRow}>
               <span className={styles.expenseAvatar}>{e.initials}</span>
               <div style={{ flex: 1 }}>
                 <div style={{ fontWeight: 600, fontSize: 14 }}>{e.what}</div>
-                <div style={{ fontSize: 12, color: 'var(--color-neutral-600)' }}>
+                <div style={{ fontSize: 12, color: 'var(--color-neutral-700)' }}>
                   {e.who} paid · {e.when}
                 </div>
               </div>
               <div style={{ textAlign: 'right' }}>
                 <div className={styles.amount}>€{e.amount}</div>
-                <div style={{ fontSize: 12, color: 'var(--color-neutral-600)' }}>
+                <div style={{ fontSize: 12, color: 'var(--color-neutral-700)' }}>
                   €{e.per} each
                 </div>
               </div>
             </div>
           ))}
+        </div>
 
-          {showAdd && (
-            <form
-              onSubmit={onAddExpense}
-              style={{ padding: 16, borderTop: '1px solid var(--color-neutral-200)', display: 'flex', gap: 8, flexWrap: 'wrap' }}
-            >
-              <input
-                className="input"
-                style={{ flex: 2, minWidth: 180 }}
-                placeholder="What was it for? (e.g. Boat transfer)"
-                value={label}
-                onChange={(e) => setLabel(e.target.value)}
-                required
-              />
-              <input
-                className="input"
-                type="number"
-                min="1"
-                step="1"
-                style={{ width: 110 }}
-                placeholder="€ Amount"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                required
-              />
-              <button type="submit" className="btn btn-primary" disabled={busy}>
-                {busy ? 'Saving…' : 'Save'}
-              </button>
-            </form>
-          )}
-
-          <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '14px 16px' }}>
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() => setShowAdd((v) => !v)}
-            >
-              {showAdd ? 'Cancel' : 'Add an expense'}
+        {showAdd && (
+          <form
+            onSubmit={onAddExpense}
+            style={{ paddingTop: 16, display: 'flex', gap: 8, flexWrap: 'wrap' }}
+          >
+            <input
+              className="input"
+              style={{ flex: 2, minWidth: 180 }}
+              placeholder="What was it for? (e.g. Boat transfer)"
+              value={label}
+              onChange={(e) => setLabel(e.target.value)}
+              required
+            />
+            <input
+              className="input"
+              type="number"
+              min="1"
+              step="1"
+              style={{ width: 110 }}
+              placeholder="€ Amount"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              required
+            />
+            <button type="submit" className="btn btn-primary" disabled={busy}>
+              {busy ? 'Saving…' : 'Save'}
             </button>
-          </div>
+          </form>
+        )}
+
+        <div style={{ paddingTop: 16 }}>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => setShowAdd((v) => !v)}
+          >
+            {showAdd ? 'Cancel' : 'Add an expense'}
+          </button>
         </div>
       </div>
 
       <aside className={`${styles.sticky} ${styles.stack}`}>
         <div className="card" style={{ padding: 22 }}>
-          <div style={{ fontFamily: 'var(--font-heading)', fontSize: 18, marginBottom: 14 }}>
+          <div style={{ fontFamily: 'var(--font-heading)', fontSize: 20, marginBottom: 14 }}>
             Your balance
           </div>
           <div className={styles.balanceRow}>
-            <span style={{ color: 'var(--color-neutral-600)' }}>Group total</span>
+            <span style={{ color: 'var(--color-neutral-700)' }}>Group total</span>
             <b>{euro(expenses.totalCents)}</b>
           </div>
           <div className={styles.balanceRow}>
-            <span style={{ color: 'var(--color-neutral-600)' }}>Your share of others’</span>
+            <span style={{ color: 'var(--color-neutral-700)' }}>Your share of others’</span>
             <b>{euro(expenses.owedCents)}</b>
           </div>
           <div className={styles.balanceRow} style={{ marginBottom: 14 }}>
-            <span style={{ color: 'var(--color-neutral-600)' }}>You paid</span>
+            <span style={{ color: 'var(--color-neutral-700)' }}>You paid</span>
             <b>{euro(expenses.paidByMeCents)}</b>
           </div>
           <div className={styles.owed}>
-            <div style={{ fontSize: 13, color: 'var(--color-accent-800)' }}>You owe the group</div>
+            <div style={{ fontSize: 14 }}>You owe the group</div>
             <div className={styles.owedFig}>{euro(expenses.owedCents)}</div>
-            <div style={{ fontSize: 12, color: 'var(--color-neutral-600)', marginTop: 4 }}>
+            <div style={{ fontSize: 12, color: 'var(--color-neutral-700)', marginTop: 4 }}>
               Net balance:{' '}
               {expenses.netBalanceCents > 0
                 ? `you owe ${euro(expenses.netBalanceCents)}`

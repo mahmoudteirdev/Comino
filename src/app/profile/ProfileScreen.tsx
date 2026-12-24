@@ -9,7 +9,6 @@ import type { getUserProfileData } from '@/lib/dal/social';
 import { useCamino } from '@/lib/state/store';
 import { routes } from '@/lib/routes';
 import { Photo } from '@/components/ui/Photo';
-import { IconShield } from '@/components/ui/Icon';
 import styles from './ProfileScreen.module.css';
 
 type ProfileData = Awaited<ReturnType<typeof getUserProfileData>>;
@@ -37,6 +36,7 @@ export function ProfileScreen({ profile }: { profile: ProfileData }) {
   const stats = [
     { n: String(profile.stats.tripsJoined), l: 'trips joined' },
     { n: String(profile.stats.volunteerHours), l: 'volunteer hours' },
+    { n: String(profile.stats.countries), l: profile.stats.countries === 1 ? 'country' : 'countries' },
     { n: String(profile.stats.activeGroups), l: 'active groups' },
   ];
 
@@ -83,7 +83,7 @@ export function ProfileScreen({ profile }: { profile: ProfileData }) {
         </span>
         <div style={{ flex: 1, minWidth: 200 }}>
           <h1 className={styles.h1}>{profile.name}</h1>
-          <div style={{ color: 'var(--color-neutral-600)' }}>
+          <div style={{ color: 'var(--color-neutral-700)' }}>
             {profile.home} · joined {profile.joinedYear}
           </div>
           {profile.bio && (
@@ -115,7 +115,7 @@ export function ProfileScreen({ profile }: { profile: ProfileData }) {
 
       {editing && (
         <form className="card" style={{ padding: 22, marginBottom: 24, gap: 14 }} onSubmit={save}>
-          <div style={{ fontFamily: 'var(--font-heading)', fontSize: 18 }}>Edit profile</div>
+          <div style={{ fontFamily: 'var(--font-heading)', fontSize: 20 }}>Edit profile</div>
           <div style={{ display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap' }}>
             <span className={styles.avatar} style={{ width: 56, height: 56, overflow: 'hidden' }}>
               {avatarUrl ? <Photo src={avatarUrl} alt="" /> : profile.initials}
@@ -176,56 +176,41 @@ export function ProfileScreen({ profile }: { profile: ProfileData }) {
 
       <nav className={styles.quickLinks} aria-label="Your account">
         {LINKS.map((l) => (
-          <Link key={l.href} href={l.href} className={`btn btn-ghost ${styles.quickLink}`}>
+          <Link key={l.href} href={l.href} className={`btn btn-ghost ${styles.quickLink}`} style={{ padding: '8px 14px' }}>
             {l.label}
           </Link>
         ))}
       </nav>
 
-      <div className={styles.stats}>
+      <div className="figures" style={{ marginBottom: 32 }}>
         {stats.map((s) => (
-          <div key={s.l} className="card" style={{ padding: 20, textAlign: 'center' }}>
-            <div className={styles.statN}>{s.n}</div>
-            <div style={{ fontSize: 13, color: 'var(--color-neutral-600)' }}>{s.l}</div>
+          <div key={s.l}>
+            <div className="figure-n">{s.n}</div>
+            <div className="figure-l">{s.l}</div>
           </div>
         ))}
       </div>
 
-      <Link href={routes.impact} className={`card elev-sm ${styles.impact}`}>
-        <span className={styles.impactIcon}>
-          <IconShield size={26} />
-        </span>
-        <div style={{ flex: 1 }}>
-          <div className={styles.impactTitle}>Your impact</div>
-          <div style={{ fontSize: 13, color: 'var(--color-neutral-700)' }}>
-            {profile.stats.volunteerHours} hours · {profile.stats.tripsJoined}{' '}
-            {profile.stats.tripsJoined === 1 ? 'trip' : 'trips'} · {profile.stats.countries}{' '}
-            {profile.stats.countries === 1 ? 'country' : 'countries'}
-          </div>
-        </div>
-        <span className="btn btn-secondary">View impact</span>
-      </Link>
-
       <h2 className={styles.h2}>Upcoming</h2>
       {profile.upcoming.length === 0 ? (
         <div className="card" style={{ padding: 28, textAlign: 'center', marginBottom: 24 }}>
-          <p style={{ margin: '0 0 12px', color: 'var(--color-neutral-600)', fontSize: 14 }}>
+          <p style={{ margin: '0 0 12px', color: 'var(--color-neutral-700)', fontSize: 14 }}>
             You haven’t joined an upcoming trip yet.
           </p>
-          <Link href={routes.discover} className="btn btn-primary">
+          <Link href={routes.discover} className="btn btn-primary" style={{ alignSelf: 'center' }}>
             Explore open trips
           </Link>
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 24 }}>
+        <div className="rows" style={{ marginBottom: 32 }}>
           {profile.upcoming.map((u) => (
-            <Link key={u.id} href={routes.group(u.id)} className={`card elev-sm ${styles.upcoming}`}>
+            <Link key={u.id} href={routes.group(u.id)} className={styles.upcoming}>
               <div className={`washed ${styles.upThumb}`}>
                 <Photo src={u.img} alt="" />
               </div>
               <div style={{ flex: 1 }}>
-                <div className={styles.impactTitle}>{u.name}</div>
-                <div style={{ fontSize: 13, color: 'var(--color-neutral-600)' }}>{u.dates}</div>
+                <div className={styles.upName}>{u.name}</div>
+                <div style={{ fontSize: 14, color: 'var(--color-neutral-700)' }}>{u.dates}</div>
               </div>
               <span className="btn btn-secondary">Open group</span>
             </Link>
@@ -250,10 +235,10 @@ export function ProfileScreen({ profile }: { profile: ProfileData }) {
           </div>
         </>
       )}
-      <div className="card" style={{ padding: 20, marginTop: 24, display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+      <div className="card" style={{ padding: 20, marginTop: 24, display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
         <div style={{ flex: 1, minWidth: 220 }}>
-          <div style={{ fontFamily: 'var(--font-heading)', fontSize: 18 }}>Invite friends to Camino</div>
-          <div style={{ fontSize: 13, color: 'var(--color-neutral-600)', marginTop: 2 }}>
+          <div style={{ fontFamily: 'var(--font-heading)', fontSize: 20 }}>Invite friends to Camino</div>
+          <div style={{ fontSize: 14, color: 'var(--color-neutral-700)', marginTop: 2 }}>
             Your code: <b>{profile.referralCode}</b> · {profile.referralsCount}{' '}
             {profile.referralsCount === 1 ? 'friend' : 'friends'} joined
           </div>

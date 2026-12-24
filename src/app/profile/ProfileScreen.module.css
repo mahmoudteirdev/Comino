@@ -16,7 +16,7 @@
   width: 76px;
   height: 76px;
   border-radius: 999px;
-  background: var(--color-accent-2);
+  background: var(--color-accent-2-700);
   color: #fff;
   display: flex;
   align-items: center;
@@ -27,13 +27,13 @@
 
 .h1 {
   font-family: var(--font-heading);
-  font-size: 34px;
+  font-size: 40px;
   margin: 0 0 2px;
 }
 
 .h2 {
   font-family: var(--font-heading);
-  font-size: 24px;
+  font-size: 28px;
   margin: 0 0 14px;
 }
 
@@ -45,65 +45,23 @@
 }
 
 .quickLink {
-  border: 1.5px solid var(--color-neutral-300);
-  border-radius: 999px;
-}
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-  margin-bottom: 32px;
-}
-
-.statN {
-  font-family: var(--font-heading);
-  font-size: 34px;
-  color: var(--color-accent);
-}
-
-.impact {
-  padding: 20px;
-  flex-direction: row;
-  align-items: center;
-  gap: 18px;
-  margin-bottom: 32px;
-  cursor: pointer;
-  background: linear-gradient(120deg, var(--color-accent-2-100), var(--color-surface));
-  color: inherit;
-}
-.impact:hover {
-  color: inherit;
-}
-
-.impactIcon {
-  width: 52px;
-  height: 52px;
-  border-radius: 999px;
-  background: var(--color-accent-2);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-}
-
-.impactTitle {
-  font-family: var(--font-heading);
-  font-size: 19px;
+  border: 1px solid var(--color-neutral-300);
 }
 
 .upcoming {
-  padding: 16px;
-  flex-direction: row;
+  display: flex;
   align-items: center;
   gap: 16px;
-  margin-bottom: 32px;
-  cursor: pointer;
+  padding: 16px 0;
   color: inherit;
 }
 .upcoming:hover {
   color: inherit;
+}
+
+.upName {
+  font-family: var(--font-heading);
+  font-size: 20px;
 }
 
 .upThumb {
@@ -135,7 +93,7 @@
   bottom: 10px;
   color: #fff;
   font-weight: 700;
-  font-size: 13px;
+  font-size: 14px;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
   pointer-events: none;
 }
@@ -144,7 +102,10 @@
   .main {
     padding: 24px 16px 90px;
   }
-  .stats,
+  .upThumb {
+    width: 60px;
+    height: 48px;
+  }
   .pastGrid {
     grid-template-columns: 1fr 1fr;
   }

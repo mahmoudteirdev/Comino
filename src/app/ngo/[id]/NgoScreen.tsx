@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import type { getNgoProfile } from '@/lib/dal/organizer';
 import { routes } from '@/lib/routes';
 import { Photo } from '@/components/ui/Photo';
-import { IconCheck, IconChevronLeft, IconShield } from '@/components/ui/Icon';
+import { IconCheck, IconChevronLeft } from '@/components/ui/Icon';
 import styles from './NgoScreen.module.css';
 
 type NgoData = NonNullable<Awaited<ReturnType<typeof getNgoProfile>>>;
@@ -31,7 +31,7 @@ export function NgoScreen({ ngo }: { ngo: NgoData }) {
         <IconChevronLeft size={18} /> Back
       </button>
 
-      <div className={`card elev-sm ${styles.header}`}>
+      <div className={styles.header}>
         <div className={`washed ${styles.cover}`}>
           <Photo src={ngo.cover} alt={ngo.name} />
         </div>
@@ -44,11 +44,11 @@ export function NgoScreen({ ngo }: { ngo: NgoData }) {
               <h1 className={styles.h1}>{ngo.name}</h1>
               {ngo.status === 'Verified' && (
                 <span className={styles.verified}>
-                  <IconCheck size={13} strokeWidth={3} /> Verified partner
+                  <IconCheck size={13} /> Verified partner
                 </span>
               )}
             </div>
-            <div style={{ fontSize: 14, color: 'var(--color-neutral-600)', marginTop: 2 }}>
+            <div style={{ fontSize: 14, color: 'var(--color-neutral-700)', marginTop: 2 }}>
               {ngo.country} · since {ngo.since}
               {ngo.registrationNumber ? ` · Reg. ${ngo.registrationNumber}` : ''}
             </div>
@@ -69,35 +69,28 @@ export function NgoScreen({ ngo }: { ngo: NgoData }) {
           </p>
 
           <h2 className={styles.h2}>How we’re verified</h2>
-          <div className={styles.stack}>
+          <div className="rows">
             {ngo.safety.map((s) => (
-              <div key={s.t} className={`card ${styles.safetyRow}`}>
-                <span style={{ color: 'var(--color-accent-2)', flex: 'none', marginTop: 1 }}>
-                  <IconShield size={20} />
-                </span>
-                <div>
-                  <div style={{ fontWeight: 700, fontSize: 15 }}>{s.t}</div>
-                  <p className={styles.safetyText}>{s.d}</p>
-                </div>
+              <div key={s.t} className={styles.safetyRow}>
+                <h3 className={styles.safetyTitle}>{s.t}</h3>
+                <p className={styles.safetyText}>{s.d}</p>
               </div>
             ))}
           </div>
         </div>
 
         <aside className={styles.aside}>
-          <div className="card" style={{ padding: 22 }}>
-            <div className={styles.figures}>
-              {figures.map((f) => (
-                <div key={f.l}>
-                  <div className={styles.fig}>{f.n}</div>
-                  <div style={{ fontSize: 12, color: 'var(--color-neutral-600)' }}>{f.l}</div>
-                </div>
-              ))}
-            </div>
+          <div className="figures" style={{ gridTemplateColumns: '1fr 1fr' }}>
+            {figures.map((f) => (
+              <div key={f.l}>
+                <div className="figure-n">{f.n}</div>
+                <div className="figure-l">{f.l}</div>
+              </div>
+            ))}
           </div>
 
-          <div className="card" style={{ padding: 20 }}>
-            <div style={{ fontWeight: 700, marginBottom: 12 }}>Trips they run</div>
+          <div>
+            <h2 className={styles.asideTitle}>Trips they run</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {ngo.trips.map((t) => (
                 <Link
@@ -110,7 +103,7 @@ export function NgoScreen({ ngo }: { ngo: NgoData }) {
                   </span>
                   <div style={{ flex: 1 }}>
                     <div style={{ fontSize: 14, fontWeight: 600 }}>{t.name}</div>
-                    <div style={{ fontSize: 12, color: 'var(--color-neutral-600)' }}>
+                    <div style={{ fontSize: 12, color: 'var(--color-neutral-700)' }}>
                       {t.place} · {t.spots}
                     </div>
                   </div>

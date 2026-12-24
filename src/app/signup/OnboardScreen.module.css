@@ -9,7 +9,6 @@
   grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
   border-radius: var(--radius-lg);
   overflow: hidden;
-  box-shadow: var(--shadow-lg);
 }
 
 .hero {
@@ -31,7 +30,7 @@
 
 .heroTitle {
   font-family: var(--font-heading);
-  font-size: 30px;
+  font-size: 28px;
   line-height: 1.05;
 }
 
@@ -48,7 +47,7 @@
 
 .formTitle {
   font-family: var(--font-heading);
-  font-size: 26px;
+  font-size: 28px;
   margin: 0 0 4px;
 }
 

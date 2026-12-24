@@ -7,7 +7,7 @@ import { sendMessage } from '@/lib/actions/groups';
 import { useCamino } from '@/lib/state/store';
 import { useUrlState } from '@/lib/url-state';
 import { Photo, img } from '@/components/ui/Photo';
-import { IconCheck, IconPlus, IconX } from '@/components/ui/Icon';
+import { IconCheck, IconX } from '@/components/ui/Icon';
 import type { GroupData } from '../types';
 import styles from './ChatTab.module.css';
 
@@ -86,7 +86,7 @@ export function ChatTab({
       <div className={`card ${styles.panel}`}>
         <div className={styles.stream}>
           {optimistic.length === 0 ? (
-            <p style={{ color: 'var(--color-neutral-500)', fontSize: 14, textAlign: 'center', margin: 'auto 0' }}>
+            <p style={{ color: 'var(--color-neutral-700)', fontSize: 14, textAlign: 'center', margin: 'auto 0' }}>
               No messages yet — say hello to your travel crew!
             </p>
           ) : (
@@ -104,7 +104,7 @@ export function ChatTab({
                       {m.isOrg && (
                         <span
                           className="tag tag-accent"
-                          style={{ padding: '1px 8px', fontSize: 10, marginLeft: 6 }}
+                          style={{ padding: '1px 8px', fontSize: 12, marginLeft: 6 }}
                         >
                           organizer
                         </span>
@@ -118,7 +118,6 @@ export function ChatTab({
           )}
 
           <button type="button" className={styles.pinned} onClick={() => goTab('route')}>
-            <IconPlus size={15} />{' '}
             {confirmedRouteId
               ? 'Pinned: Route confirmed — view details →'
               : 'Pinned: Route decision — comment & vote →'}
@@ -148,26 +147,17 @@ export function ChatTab({
       </div>
 
       <aside className={styles.aside}>
-        <div className="card" style={{ padding: 18 }}>
+        <div>
           <div className="card-kicker">Next trip</div>
           <div className={styles.next}>{datesLabel}</div>
-          <div style={{ fontSize: 13, color: 'var(--color-neutral-700)' }}>
+          <div style={{ fontSize: 14, color: 'var(--color-neutral-700)' }}>
             {tripPlace} · {confirmedRouteId ? 'route confirmed' : 'route confirmed soon'}
           </div>
         </div>
 
-        <div className="card" style={{ padding: 18 }}>
-          <div className="card-kicker" style={{ marginBottom: 8 }}>
-            Mini map
-          </div>
-          <button
-            type="button"
-            className={`washed ${styles.mini}`}
-            onClick={() => goTab('map')}
-          >
-            <Photo src={img('coast', 400, 220)} alt="Open the route map" />
-          </button>
-        </div>
+        <button type="button" className={`washed ${styles.mini}`} onClick={() => goTab('map')}>
+          <Photo src={img('coast', 400, 220)} alt="Open the route map" />
+        </button>
 
         {isOrganizer && pending && (
           <div className="card" style={{ padding: 18 }}>
@@ -176,7 +166,7 @@ export function ChatTab({
             </div>
             <div className={styles.req}>
               <span className={styles.reqAvatar}>{pending.initials}</span>
-              <span style={{ flex: 1, fontSize: 13 }}>{pending.name} wants to join</span>
+              <span style={{ flex: 1, fontSize: 14 }}>{pending.name} wants to join</span>
               <button
                 type="button"
                 className="btn btn-primary"
@@ -184,7 +174,7 @@ export function ChatTab({
                 aria-label={`Approve ${pending.name}`}
                 onClick={() => resolve(pending.id, true)}
               >
-                <IconCheck size={14} strokeWidth={3} />
+                <IconCheck size={14} />
               </button>
               <button
                 type="button"
@@ -193,7 +183,7 @@ export function ChatTab({
                 aria-label={`Decline ${pending.name}`}
                 onClick={() => resolve(pending.id, false)}
               >
-                <IconX size={14} strokeWidth={3} />
+                <IconX size={14} />
               </button>
             </div>
           </div>

@@ -195,15 +195,15 @@ export function ConsoleSection({
         <>
           <h1 className={styles.h1}>Dashboard</h1>
 
-          <div className={styles.kpiGrid}>
+          <div className="figures" style={{ marginBottom: 28 }}>
             {kpis.map((k) => (
-              <div key={k.label} className="card" style={{ padding: 18 }}>
-                <div style={{ fontSize: 13, color: 'var(--color-neutral-600)' }}>{k.label}</div>
-                <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 4 }}>
-                  <div className={styles.kpiVal}>{k.val}</div>
+              <div key={k.label}>
+                <div className="figure-l">{k.label}</div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '0 8px', marginTop: 4 }}>
+                  <div className="figure-n">{k.val}</div>
                   <span className={k.up ? styles.deltaUp : styles.deltaDown}>{k.delta}</span>
                 </div>
-                <div style={{ fontSize: 12, color: 'var(--color-neutral-500)', marginTop: 2 }}>
+                <div style={{ fontSize: 12, color: 'var(--color-neutral-700)', marginTop: 2 }}>
                   {k.sub}
                 </div>
               </div>
@@ -212,8 +212,7 @@ export function ConsoleSection({
 
           <div className={styles.chartRow}>
             <div className="card" style={{ padding: 20 }}>
-              <div style={{ fontWeight: 700, marginBottom: 4 }}>Sign-ups</div>
-              <div className={styles.chartSub}>Join requests by week</div>
+              <div style={{ fontWeight: 700, marginBottom: 14 }}>Join requests by week</div>
               <svg viewBox="0 0 640 150" className={styles.spark} preserveAspectRatio="none" role="img" aria-label="Join requests by week">
                 <path d={spark.area} fill="var(--color-accent-100)" />
                 <polyline
@@ -227,8 +226,7 @@ export function ConsoleSection({
             </div>
 
             <div className="card" style={{ padding: 20 }}>
-              <div style={{ fontWeight: 700, marginBottom: 4 }}>Payouts</div>
-              <div className={styles.chartSub}>€ hundred-thousands / month</div>
+              <div style={{ fontWeight: 700, marginBottom: 14 }}>Payouts by month, € hundred-thousands</div>
               <div className={styles.bars}>
                 {data.payoutSeries.map((b) => (
                   <div key={b.l} className={styles.barCol}>
@@ -237,7 +235,7 @@ export function ConsoleSection({
                       style={{ height: `${(b.v / maxPayout) * 100}%` }}
                       title={`${b.l}: ${b.v}`}
                     />
-                    <span style={{ fontSize: 12, color: 'var(--color-neutral-600)' }}>{b.l}</span>
+                    <span style={{ fontSize: 12, color: 'var(--color-neutral-700)' }}>{b.l}</span>
                   </div>
                 ))}
               </div>
@@ -245,15 +243,15 @@ export function ConsoleSection({
           </div>
 
           <div className={styles.dashCols}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <div className="card" style={{ padding: 20 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 36 }}>
+              <div>
                 <div style={{ fontWeight: 700, marginBottom: 12 }}>Upcoming departures</div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                   {data.departures.map((d) => (
                     <div key={d.name}>
                       <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 6 }}>
                         <b style={{ fontSize: 14, flex: 1 }}>{d.name}</b>
-                        <span style={{ fontSize: 12, color: 'var(--color-neutral-600)' }}>
+                        <span style={{ fontSize: 12, color: 'var(--color-neutral-700)' }}>
                           {d.place} · {d.when}
                         </span>
                       </div>
@@ -268,7 +266,7 @@ export function ConsoleSection({
                 </div>
               </div>
 
-              <div className="card" style={{ padding: 20 }}>
+              <div>
                 <div style={{ fontWeight: 700, marginBottom: 12 }}>Recent activity</div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                   {data.activity.map((a, i) => (
@@ -276,7 +274,7 @@ export function ConsoleSection({
                       <span className={styles.actAvatar}>{a.initials}</span>
                       <div style={{ fontSize: 14, lineHeight: 1.4, flex: 1 }}>
                         <b>{a.who}</b> {a.text}
-                        <div style={{ fontSize: 12, color: 'var(--color-neutral-500)' }}>
+                        <div style={{ fontSize: 12, color: 'var(--color-neutral-700)' }}>
                           {a.when}
                         </div>
                       </div>
@@ -286,11 +284,8 @@ export function ConsoleSection({
               </div>
             </div>
 
-            <div className="card" style={{ padding: 20 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-                <span style={{ color: 'var(--color-accent)' }}>⚠</span>
-                <b>Needs attention</b>
-              </div>
+            <div>
+              <div style={{ fontWeight: 700, marginBottom: 12 }}>Needs attention</div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                 {data.alerts.map((a) => (
                   <div key={a.text} style={{ display: 'flex', alignItems: 'flex-start', gap: 11 }}>
@@ -302,7 +297,7 @@ export function ConsoleSection({
                       <button
                         type="button"
                         className="btn btn-ghost"
-                        style={{ padding: '4px 0', fontSize: 13 }}
+                        style={{ padding: '4px 0', fontSize: 14 }}
                         onClick={() => {
                           if (/review requests/i.test(a.cta)) {
                             router.push(routes.organizer);
@@ -421,7 +416,7 @@ export function ConsoleSection({
 
           <div className="card" style={{ padding: 26 }}>
             <h2 className={styles.h2}>{WIZ_STEPS[step]}</h2>
-            <p style={{ color: 'var(--color-neutral-600)', fontSize: 14 }}>
+            <p style={{ color: 'var(--color-neutral-700)', fontSize: 14 }}>
               {step === 0 && 'Title, destination, dates and group size.'}
               {step === 1 && 'Lay out the day-by-day plan and the route options.'}
               {step === 2 && 'Add the cover photo and the gallery.'}
@@ -586,20 +581,16 @@ export function ConsoleSection({
               </div>
             </div>
           )}
-          <div className="card" style={{ padding: 8 }}>
-            {atlasRows.map((a, i) => (
-              <div
-                key={a.id}
-                className={styles.listRow}
-                style={{ borderBottom: i === atlasRows.length - 1 ? 'none' : undefined }}
-              >
+          <div className="rows">
+            {atlasRows.map((a) => (
+              <div key={a.id} className={styles.listRow}>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontWeight: 600, fontSize: 14 }}>{a.name}</div>
-                  <div style={{ fontSize: 12, color: 'var(--color-neutral-600)' }}>
+                  <div style={{ fontSize: 12, color: 'var(--color-neutral-700)' }}>
                     {a.city} · {a.photos} photos
                   </div>
                 </div>
-                <span className={`tag ${a.cls}`} style={{ padding: '2px 10px', fontSize: 11 }}>
+                <span className={`tag ${a.cls}`} style={{ padding: '2px 10px', fontSize: 12 }}>
                   {a.status}
                 </span>
                 <button
@@ -650,28 +641,28 @@ export function ConsoleSection({
             </button>
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div className="rows">
             {rows.map((m) => {
               const reason = 'reason' in m ? m.reason : undefined;
               const rating = 'rating' in m ? m.rating : undefined;
               return (
                 <div
                   key={m.id}
-                  className={`card ${showFlagged ? styles.modRowFlagged : styles.modRow}`}
+                  className={styles.modRow}
                 >
                   <div style={{ flex: 1 }}>
                     <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
                       <b>{m.who}</b>
-                      <span style={{ fontSize: 12, color: 'var(--color-neutral-600)' }}>
+                      <span style={{ fontSize: 12, color: 'var(--color-neutral-700)' }}>
                         {m.trip} · {m.when}
                       </span>
                       {rating != null && (
-                        <span style={{ color: 'var(--color-accent)', letterSpacing: 1 }}>
+                        <span style={{ color: 'var(--color-accent-700)', letterSpacing: 1 }}>
                           {'★'.repeat(rating)}
                         </span>
                       )}
                       {reason && (
-                        <span className="tag tag-accent" style={{ padding: '2px 9px', fontSize: 11 }}>
+                        <span className="tag tag-accent" style={{ padding: '2px 9px', fontSize: 12 }}>
                           {reason}
                         </span>
                       )}
@@ -733,10 +724,10 @@ export function ConsoleSection({
           <h1 className={styles.h1}>Pricing &amp; payouts</h1>
           <div className={styles.tierGrid}>
             {data.content.priceTiers.map((t) => (
-              <div key={t.name} className="card" style={{ padding: 20 }}>
+              <div key={t.name}>
                 <div style={{ fontWeight: 700 }}>{t.name}</div>
                 <div className={styles.tierAmount}>{t.amount}</div>
-                <div style={{ fontSize: 13, color: 'var(--color-neutral-600)' }}>{t.note}</div>
+                <div style={{ fontSize: 14, color: 'var(--color-neutral-700)' }}>{t.note}</div>
                 <div className={styles.track} style={{ marginTop: 10 }}>
                   <span className={styles.fill} style={{ width: `${t.pct}%` }} />
                 </div>
@@ -745,19 +736,15 @@ export function ConsoleSection({
           </div>
 
           <h2 className={styles.h2}>Payouts</h2>
-          <div className="card" style={{ padding: 8 }}>
+          <div className="rows">
             {data.payouts.map((p, i) => (
-              <div
-                key={`${p.date}-${i}`}
-                className={styles.listRow}
-                style={{ borderBottom: i === data.payouts.length - 1 ? 'none' : undefined }}
-              >
+              <div key={`${p.date}-${i}`} className={styles.listRow}>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontWeight: 600, fontSize: 14 }}>{p.to}</div>
-                  <div style={{ fontSize: 12, color: 'var(--color-neutral-600)' }}>{p.date}</div>
+                  <div style={{ fontSize: 12, color: 'var(--color-neutral-700)' }}>{p.date}</div>
                 </div>
                 <b>{p.amount}</b>
-                <span className={`tag ${p.cls}`} style={{ padding: '2px 10px', fontSize: 11 }}>
+                <span className={`tag ${p.cls}`} style={{ padding: '2px 10px', fontSize: 12 }}>
                   {p.status}
                 </span>
               </div>
@@ -778,16 +765,12 @@ export function ConsoleSection({
               Upload
             </button>
           </div>
-          <div className="card" style={{ padding: 8 }}>
+          <div className="rows">
             {data.content.docs.map((d, i) => (
-              <div
-                key={d.t}
-                className={styles.listRow}
-                style={{ borderBottom: i === data.content.docs.length - 1 ? 'none' : undefined }}
-              >
+              <div key={`${d.t}-${i}`} className={styles.listRow}>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontWeight: 600, fontSize: 14 }}>{d.t}</div>
-                  <div style={{ fontSize: 12, color: 'var(--color-neutral-600)' }}>{d.s}</div>
+                  <div style={{ fontSize: 12, color: 'var(--color-neutral-700)' }}>{d.s}</div>
                 </div>
                 <button type="button" className="btn btn-ghost" style={{ padding: '6px 12px' }}>
                   Replace
@@ -810,19 +793,15 @@ export function ConsoleSection({
               ＋ Invite
             </button>
           </div>
-          <div className="card" style={{ padding: 8 }}>
-            {data.content.team.map((t, i) => (
-              <div
-                key={t.email}
-                className={styles.listRow}
-                style={{ borderBottom: i === data.content.team.length - 1 ? 'none' : undefined }}
-              >
+          <div className="rows">
+            {data.content.team.map((t) => (
+              <div key={t.email} className={styles.listRow}>
                 <span className={styles.actAvatar}>{t.initials}</span>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontWeight: 600, fontSize: 14 }}>{t.name}</div>
-                  <div style={{ fontSize: 12, color: 'var(--color-neutral-600)' }}>{t.email}</div>
+                  <div style={{ fontSize: 12, color: 'var(--color-neutral-700)' }}>{t.email}</div>
                 </div>
-                <span className="tag tag-neutral" style={{ padding: '2px 10px', fontSize: 11 }}>
+                <span className="tag tag-neutral" style={{ padding: '2px 10px', fontSize: 12 }}>
                   {t.role}
                 </span>
               </div>
@@ -856,12 +835,12 @@ export function ConsoleSection({
             </div>
           </div>
 
-          <div className={styles.kpiGrid}>
+          <div className="figures" style={{ marginBottom: 28 }}>
             {kpis.map((k) => (
-              <div key={k.label} className="card" style={{ padding: 18 }}>
-                <div style={{ fontSize: 13, color: 'var(--color-neutral-600)' }}>{k.label}</div>
-                <div className={styles.kpiVal}>{k.val}</div>
-                <div style={{ fontSize: 12, color: 'var(--color-neutral-500)' }}>{k.sub}</div>
+              <div key={k.label}>
+                <div className="figure-l">{k.label}</div>
+                <div className="figure-n">{k.val}</div>
+                <div style={{ fontSize: 12, color: 'var(--color-neutral-700)' }}>{k.sub}</div>
               </div>
             ))}
           </div>
@@ -942,7 +921,7 @@ export function ConsoleSection({
                             )}
                           </span>
                         ) : (
-                          <span style={{ fontSize: 12, color: 'var(--color-neutral-500)' }}>Pending</span>
+                          <span style={{ fontSize: 12, color: 'var(--color-neutral-700)' }}>Pending</span>
                         )}
                       </td>
                       <td>{o.trips}</td>
@@ -950,7 +929,7 @@ export function ConsoleSection({
                       <td>
                         <span
                           className={`tag ${st === 'Verified' ? 'tag-accent-2' : 'tag-neutral'}`}
-                          style={{ padding: '2px 10px', fontSize: 11 }}
+                          style={{ padding: '2px 10px', fontSize: 12 }}
                         >
                           {st}
                         </span>
@@ -1012,7 +991,7 @@ export function ConsoleSection({
                     <td>{u.trips}</td>
                     <td>{u.joined}</td>
                     <td>
-                      <span className="tag tag-neutral" style={{ padding: '2px 10px', fontSize: 11 }}>
+                      <span className="tag tag-neutral" style={{ padding: '2px 10px', fontSize: 12 }}>
                         {u.status}
                       </span>
                     </td>

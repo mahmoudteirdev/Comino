@@ -80,7 +80,7 @@ export function ConsoleScreen({
       <div className={styles.body}>
         <header className={styles.header}>
           <div className={`input ${styles.search}`}>
-            <IconSearch size={17} stroke="var(--color-neutral-500)" />
+            <IconSearch size={17} color="var(--color-neutral-700)" />
             <input
               className={styles.searchInput}
               value={searchQuery}

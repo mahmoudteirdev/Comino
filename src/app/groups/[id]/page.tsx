@@ -48,18 +48,15 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
      confirmed participants and platform admins. */
   if (!isMember && actor.role !== 'admin') {
     return (
-      <main className="st-fade" style={{ maxWidth: 520, margin: '80px auto', padding: '0 20px', textAlign: 'center' }}>
-        <div className="card" style={{ padding: 36 }}>
-          <span className="tag tag-neutral" style={{ marginBottom: 14, display: 'inline-block' }}>
-            Members only
-          </span>
-          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: 26, margin: '0 0 10px' }}>
+      <main className="st-fade" style={{ maxWidth: 520, margin: '80px auto', padding: '0 20px' }}>
+        <div>
+          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: 28, margin: '0 0 10px' }}>
             Join {trip.name} to access the group
           </h1>
-          <p style={{ color: 'var(--color-neutral-600)', fontSize: 15, margin: '0 0 22px', lineHeight: 1.5 }}>
+          <p style={{ color: 'var(--color-neutral-700)', fontSize: 16, margin: '0 0 22px', lineHeight: 1.5 }}>
             Group chat, route voting, packing lists, and shared expenses unlock once the organizer approves your request.
           </p>
-          <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             <Link href={routes.tripRequest(id)} className="btn btn-primary">
               {standings[id] === 'pending' ? 'View request status' : 'Request to join'}
             </Link>

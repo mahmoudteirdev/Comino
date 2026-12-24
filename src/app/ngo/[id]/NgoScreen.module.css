@@ -5,17 +5,17 @@
 }
 
 .header {
-  padding: 0;
-  overflow: hidden;
-  margin-bottom: 26px;
+  margin-bottom: 36px;
 }
 
 .cover {
-  height: 160px;
+  height: 240px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
 }
 
 .headerBody {
-  padding: 20px 24px;
+  padding: 20px 0 0;
   display: flex;
   align-items: center;
   gap: 16px;
@@ -28,8 +28,6 @@
   border-radius: var(--radius-md);
   overflow: hidden;
   flex: none;
-  margin-top: -52px;
-  border: 3px solid var(--color-surface);
 }
 
 .h1 {
@@ -42,12 +40,9 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  background: var(--color-accent-2-100);
   color: var(--color-accent-2-800);
-  font-size: 12px;
-  font-weight: 700;
-  padding: 3px 10px;
-  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .cols {
@@ -59,7 +54,7 @@
 
 .h2 {
   font-family: var(--font-heading);
-  font-size: 24px;
+  font-size: 28px;
   margin: 0 0 10px;
 }
 
@@ -70,22 +65,26 @@
   margin: 0 0 14px;
 }
 
-.stack {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+.safetyRow {
+  padding: 16px 0;
 }
 
-.safetyRow {
-  padding: 16px 18px;
-  flex-direction: row;
-  gap: 12px;
-  align-items: flex-start;
+.safetyTitle {
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0;
+  margin: 0;
+}
+
+.asideTitle {
+  font-size: 20px;
+  margin-bottom: 12px;
 }
 
 .safetyText {
   margin: 4px 0 0;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-neutral-700);
   line-height: 1.45;
 }
@@ -93,19 +92,7 @@
 .aside {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-}
-
-.figures {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 18px;
-}
-
-.fig {
-  font-family: var(--font-heading);
-  font-size: 28px;
-  color: var(--color-accent);
+  gap: 28px;
 }
 
 .tripThumb {

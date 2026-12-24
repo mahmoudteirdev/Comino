@@ -11,6 +11,7 @@ import { useUrlState } from '@/lib/url-state';
 import { routes } from '@/lib/routes';
 import { Chip } from '@/components/ui/Chip';
 import { Photo } from '@/components/ui/Photo';
+import { openTrip, TripMorph } from '@/components/trips/TripMorph';
 import { RouteMapLazy } from '@/components/map/RouteMapLazy';
 import { TripAssistant } from '@/components/ai/TripAssistant';
 import { IconSearch } from '@/components/ui/Icon';
@@ -61,7 +62,7 @@ export function SearchScreen({ trips, prices, efforts, coords }: SearchScreenPro
     <div>
       <div className={styles.searchRow}>
         <div className={`input ${styles.searchField}`}>
-          <IconSearch size={18} stroke="var(--color-neutral-500)" />
+          <IconSearch size={18} color="var(--color-neutral-700)" />
           <input
             className={styles.searchInput}
             placeholder="Search destinations, causes…"
@@ -86,7 +87,7 @@ export function SearchScreen({ trips, prices, efforts, coords }: SearchScreenPro
 
       <TripAssistant surface="search" />
 
-      <div className={`card ${styles.panel}`}>
+      <div className={styles.panel}>
         <div style={{ flex: 1, minWidth: 220 }}>
           <div className={styles.priceHead}>
             <span style={{ fontWeight: 600 }}>Max contribution</span>
@@ -110,7 +111,7 @@ export function SearchScreen({ trips, prices, efforts, coords }: SearchScreenPro
         </div>
 
         <div>
-          <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Effort</div>
+          <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 6 }}>Effort</div>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             {EFFORT_OPTS.map((v) => (
               <Chip
@@ -132,33 +133,34 @@ export function SearchScreen({ trips, prices, efforts, coords }: SearchScreenPro
           </div>
 
           {results.length === 0 ? (
-            <div className="card" style={{ padding: 40, textAlign: 'center' }}>
+            <div className={styles.empty}>
               <div className={styles.emptyTitle}>No trips match that</div>
               <p style={{ color: 'var(--color-neutral-700)', margin: 0, fontSize: 14 }}>
                 Try a broader term, or clear the filters to see everything.
               </p>
             </div>
           ) : (
-            <div className={styles.list}>
+            <div className="rows">
               {results.map((t) => (
-                <article key={t.id} className={`card elev-sm wf-rise ${styles.row}`}>
-                  <Link href={routes.trip(t.id)} className={styles.rowLink}>
-                    <div className={`washed ${styles.rowMedia}`}>
-                      <Photo src={t.img} alt="" />
-                    </div>
-                    <div className={styles.rowBody}>
-                      <div className={styles.rowTags}>
-                        <span className={`tag ${t.tagClass}`} style={{ padding: '2px 10px', fontSize: 11 }}>
-                          {t.kind}
-                        </span>
-                        <span style={{ fontSize: 12, color: 'var(--color-neutral-700)' }}>
-                          {t.place}
-                        </span>
+                <article key={t.id} className={`wf-rise ${styles.row}`}>
+                  <Link
+                    href={routes.trip(t.id)}
+                    className={styles.rowLink}
+                    onNavigate={() => openTrip('search', t)}
+                  >
+                    <TripMorph tripId={t.id} list="search">
+                      <div className={`washed ${styles.rowMedia}`}>
+                        <Photo src={t.img} alt="" />
                       </div>
+                    </TripMorph>
+                    <div className={styles.rowBody}>
                       <h2 className={styles.rowName}>{t.name}</h2>
+                      <div className={styles.rowMeta}>
+                        {t.kind} · {t.place}
+                      </div>
                       <p className={styles.rowBlurb}>{t.blurb}</p>
-                      <div style={{ fontSize: 13, color: 'var(--color-neutral-700)' }}>
-                        {t.spots} · €{prices[t.id]} · {efforts[t.id]}
+                      <div className={styles.rowMeta}>
+                        <b>€{prices[t.id]}</b> · {efforts[t.id]} · {t.spots}
                       </div>
                     </div>
                   </Link>
@@ -169,7 +171,7 @@ export function SearchScreen({ trips, prices, efforts, coords }: SearchScreenPro
         </div>
 
         <aside className={styles.aside}>
-          <div className="card" style={{ padding: 10 }}>
+          <div className={styles.mapWrap}>
             {points.length > 0 ? (
               <RouteMapLazy key={mapKey} points={points} names={names} height={520} />
             ) : (

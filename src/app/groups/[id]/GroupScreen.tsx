@@ -2,18 +2,11 @@
 
 /* The group space: header + nine-tab strip synced with `?tab=` URL state. */
 
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { Trip } from '@/lib/types';
 import { useCamino } from '@/lib/state/store';
 import { useUrlState } from '@/lib/url-state';
 import { Photo } from '@/components/ui/Photo';
-import {
-  IconBell,
-  IconCalendar,
-  IconMap,
-  IconMessage,
-  IconUsers,
-} from '@/components/ui/Icon';
 import { ChatTab } from './tabs/ChatTab';
 import { MapTab } from './tabs/MapTab';
 import { RouteTab } from './tabs/RouteTab';
@@ -59,13 +52,30 @@ export function GroupScreen(props: GroupData & { trip: Trip }) {
     setUrl({ tab: nextTab === 'chat' ? null : nextTab });
   };
 
+  /* Tell the sliding underline where the active tab is. */
+  const tabsRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const list = tabsRef.current;
+    const active = list?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (!list || !active) return;
+    const place = () => {
+      list.style.setProperty('--tab-x', `${active.offsetLeft}px`);
+      list.style.setProperty('--tab-w', `${active.offsetWidth}px`);
+      list.dataset.placed = 'true';
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    list.querySelectorAll('[role="tab"]').forEach((t) => observer.observe(t));
+    return () => observer.disconnect();
+  }, [tab]);
+
   const { trip, members, confirmedRouteId, orgName } = props;
   const groupName = trip.id === 'turtle' ? 'Costa Rica Turtle Team' : trip.name;
   const organizer = members.find((m) => m.org);
 
   return (
     <main className={`st-fade ${styles.main}`}>
-      <div className={`card elev-sm ${styles.header}`}>
+      <div className={styles.header}>
         <div className={`washed ${styles.cover}`}>
           <Photo src={trip.img} alt="" />
         </div>
@@ -85,14 +95,9 @@ export function GroupScreen(props: GroupData & { trip: Trip }) {
               {organizer && ` · Organized by ${organizer.name.split(' ')[0]} (${orgName})`}
             </div>
           </div>
-          {props.isMember && (
-            <span className="tag tag-accent-2" style={{ alignSelf: 'center' }}>
-              Member ✓
-            </span>
-          )}
         </div>
 
-        <div className={styles.tabs} role="tablist" aria-label="Group sections">
+        <div ref={tabsRef} className={styles.tabs} role="tablist" aria-label="Group sections">
           {TABS.map((t) => {
             const active = tab === t.id;
             return (
@@ -104,7 +109,6 @@ export function GroupScreen(props: GroupData & { trip: Trip }) {
                 onClick={() => selectTab(t.id)}
                 className={active ? styles.tabOn : styles.tabOff}
               >
-                <TabIcon id={t.id} />
                 {t.label}
                 {t.id === 'route' && !confirmedRouteId && <span className={styles.pip} />}
               </button>
@@ -124,22 +128,4 @@ export function GroupScreen(props: GroupData & { trip: Trip }) {
       {tab === 'activity' && <ActivityTab {...props} />}
     </main>
   );
-}
-
-function TabIcon({ id }: { id: string }) {
-  const size = 17;
-  switch (id) {
-    case 'chat':
-      return <IconMessage size={size} />;
-    case 'map':
-      return <IconMap size={size} />;
-    case 'itin':
-      return <IconCalendar size={size} />;
-    case 'details':
-      return <IconUsers size={size} />;
-    case 'activity':
-      return <IconBell size={size} />;
-    default:
-      return null;
-  }
 }

@@ -4,6 +4,9 @@ import { createHash, createHmac, randomUUID } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
+/* Long enough for the 8 MB upload limit on a slow link. */
+const UPLOAD_TIMEOUT_MS = 30_000;
+
 export interface UploadResult {
   url: string;
   provider: 'vercel-blob' | 's3-r2' | 'local-dev';
@@ -32,6 +35,7 @@ async function uploadToVercelBlob(
       'x-add-random-suffix': '0',
     },
     body: new Uint8Array(body),
+    signal: AbortSignal.timeout(UPLOAD_TIMEOUT_MS),
   });
   if (!res.ok) {
     throw new Error(`Vercel Blob upload failed (${res.status})`);
@@ -98,6 +102,7 @@ async function uploadToS3Compatible(
       Authorization: authorization,
     },
     body: new Uint8Array(body),
+    signal: AbortSignal.timeout(UPLOAD_TIMEOUT_MS),
   });
 
   if (!res.ok) {

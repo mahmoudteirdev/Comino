@@ -19,22 +19,18 @@ export default function ErrorPage({
         maxWidth: 520,
         margin: '80px auto',
         padding: '0 20px',
-        textAlign: 'center',
       }}
     >
-      <div className="card" style={{ padding: 36 }}>
-        <span className="tag tag-accent" style={{ marginBottom: 14, display: 'inline-block' }}>
-          {isAuth ? 'Access restricted' : 'Something went wrong'}
-        </span>
+      <div>
         <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: 28, margin: '0 0 10px' }}>
           {isAuth ? 'You don’t have access to this space' : 'We hit an unexpected snag'}
         </h1>
-        <p style={{ color: 'var(--color-neutral-600)', fontSize: 15, margin: '0 0 24px', lineHeight: 1.5 }}>
+        <p style={{ color: 'var(--color-neutral-700)', fontSize: 16, margin: '0 0 24px', lineHeight: 1.5 }}>
           {isAuth
             ? 'This area is reserved for confirmed group members, organizers, or administrators.'
             : 'Please try again, or head back to Discover while we sort things out.'}
         </p>
-        <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           {!isAuth && (
             <button type="button" className="btn btn-secondary" onClick={reset}>
               Try again

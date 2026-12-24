@@ -7,13 +7,11 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import type { Trip } from '@/lib/types';
 import { FILTERS } from '@/lib/content';
-import { STATS, TESTIMONIALS } from '@/lib/content';
 import type { TripStanding } from '@/lib/dal/groups';
 import { useUrlState } from '@/lib/url-state';
 import { routes } from '@/lib/routes';
 import { TripCard } from '@/components/trips/TripCard';
 import { TripRail } from '@/components/trips/TripRail';
-import { Photo, img } from '@/components/ui/Photo';
 import { IconSearch } from '@/components/ui/Icon';
 import styles from './DiscoverScreen.module.css';
 
@@ -71,78 +69,58 @@ export function DiscoverScreen({
 
   return (
     <main className={`st-fade ${styles.main}`}>
-      <section className={styles.hero}>
-        <div>
-          <span className="tag tag-accent-2" style={{ marginBottom: 16, display: 'inline-block' }}>
-            Volunteer &amp; group travel
-          </span>
-          <h1 className={styles.h1}>
-            Travel together.
-            <br />
-            Leave it better.
-          </h1>
-          <p className={styles.lede}>
-            Join a small group, pick your route together, and spend two weeks doing something that
-            matters.
-          </p>
+      <header className={styles.head}>
+        <h1 className={styles.h1}>Open groups looking for you</h1>
+        <form
+          className={styles.searchRow}
+          onSubmit={(e) => {
+            e.preventDefault();
+            const q = searchDraft.trim();
+            router.push(q ? `${routes.search}?q=${encodeURIComponent(q)}` : routes.search);
+          }}
+        >
+          <div className={`input ${styles.searchField}`}>
+            <IconSearch size={18} color="var(--color-neutral-700)" />
+            <input
+              className={styles.searchInput}
+              placeholder="Where do you want to help?"
+              aria-label="Where do you want to help?"
+              value={searchDraft}
+              onChange={(e) => setSearchDraft(e.target.value)}
+            />
+          </div>
+          <button type="submit" className="btn btn-primary">
+            Search
+          </button>
+        </form>
+      </header>
 
-          <form
-            className={styles.searchRow}
-            onSubmit={(e) => {
-              e.preventDefault();
-              const q = searchDraft.trim();
-              router.push(q ? `${routes.search}?q=${encodeURIComponent(q)}` : routes.search);
-            }}
-          >
-            <div className={`input ${styles.searchField}`}>
-              <IconSearch size={18} stroke="var(--color-neutral-500)" />
-              <input
-                className={styles.searchInput}
-                placeholder="Where do you want to help?"
-                aria-label="Where do you want to help?"
-                value={searchDraft}
-                onChange={(e) => setSearchDraft(e.target.value)}
-              />
-            </div>
-            <button type="submit" className="btn btn-primary">
-              Search
+      <div className={styles.filters} role="group" aria-label="Filter trips">
+        {FILTERS.map((f) => {
+          const active = filter === f.id;
+          return (
+            <button
+              key={f.id}
+              type="button"
+              aria-pressed={active}
+              onClick={() => set({ cat: f.id === 'all' ? null : f.id })}
+              className={active ? styles.chipOn : styles.chipOff}
+            >
+              {f.label}
             </button>
-          </form>
-        </div>
-
-        <div className={`washed ${styles.heroMedia}`}>
-          <Photo src={img('hero', 900, 680)} alt="Volunteers on a coastal trip at sunrise" />
-        </div>
-      </section>
-
-      <div className={styles.sectionHead}>
-        <h2 className={styles.h2}>Open groups looking for you</h2>
-        <div className={styles.filters} role="group" aria-label="Filter trips">
-          {FILTERS.map((f) => {
-            const active = filter === f.id;
-            return (
-              <button
-                key={f.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => set({ cat: f.id === 'all' ? null : f.id })}
-                className={active ? styles.chipOn : styles.chipOff}
-              >
-                {f.label}
-              </button>
-            );
-          })}
-        </div>
+          );
+        })}
       </div>
 
       <div className={`wf-grid ${styles.grid}`}>
-        {shownTrips.map((trip) => (
+        {shownTrips.map((trip, i) => (
           <TripCard
             key={trip.id}
             trip={trip}
             standing={standings[trip.id]}
             saved={savedSet.has(trip.id)}
             isGuest={isGuest}
+            priority={i === 0}
           />
         ))}
       </div>
@@ -150,7 +128,6 @@ export function DiscoverScreen({
       <section className={styles.section}>
         <div className={styles.railHead}>
           <h2 className={styles.h2}>Starting soon</h2>
-          <span className={styles.railNote}>Groups still taking requests</span>
         </div>
         <TripRail items={soon} width={240} />
       </section>
@@ -167,40 +144,14 @@ export function DiscoverScreen({
         <section className={styles.section}>
           <div className={styles.railHead}>
             <h2 className={styles.h2}>Saved</h2>
-            <Link href={routes.saved} className="btn btn-ghost" style={{ padding: '6px 12px' }}>
-              See all →
+            <Link href={routes.saved} className="btn btn-ghost" style={{ paddingInline: 12 }}>
+              See all
             </Link>
           </div>
           <TripRail items={saved} />
         </section>
       )}
 
-      <section className={styles.proof}>
-        <div className={styles.stats}>
-          {STATS.map((s) => (
-            <div key={s.l}>
-              <div className={styles.statN}>{s.n}</div>
-              <div className={styles.statL}>{s.l}</div>
-            </div>
-          ))}
-        </div>
-        <div className={styles.quotes}>
-          {TESTIMONIALS.map((t) => (
-            <figure key={t.seed} className={styles.quote}>
-              <blockquote className={styles.quoteText}>“{t.q}”</blockquote>
-              <figcaption className={styles.quoteWho}>
-                <span className={styles.quoteAvatar}>
-                  <Photo src={img(t.seed, 80, 80)} alt="" />
-                </span>
-                <div style={{ fontSize: 13 }}>
-                  <b>{t.who}</b>
-                  <div style={{ opacity: 0.8 }}>{t.trip}</div>
-                </div>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-      </section>
     </main>
   );
 }

@@ -4,26 +4,14 @@
   padding: 24px 28px 80px;
 }
 
-/* The one place the palette steps outside the Organic ramps: an alarm red,
-   as the prototype specified. */
-.alertMark {
-  width: 72px;
-  height: 72px;
-  border-radius: 999px;
-  background: var(--color-danger-600);
-  color: #fff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 14px;
-}
-
 .h1 {
   font-family: var(--font-heading);
-  font-size: 30px;
+  font-size: 28px;
   margin: 0 0 6px;
 }
 
+/* The one place the palette steps outside the Organic ramps: an alarm red,
+   as the prototype specified. */
 .sos,
 .sosHolding {
   width: 100%;
@@ -33,7 +21,7 @@
   padding: 22px;
   font: inherit;
   font-weight: 800;
-  font-size: 18px;
+  font-size: 20px;
   cursor: pointer;
   margin-bottom: 20px;
   touch-action: none;
@@ -50,14 +38,37 @@
 .sosHolding {
   background: var(--color-danger-800);
   transform: scale(0.99);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* Fills over the hold time, so it is full at the moment the alert goes out. */
+.sosHolding::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-danger-600);
+  transform-origin: left;
+  animation: sosFill var(--hold) linear both;
+}
+@keyframes sosFill {
+  from { transform: scaleX(0); }
+}
+
+/* Without motion the fill would jump to full and look already sent. */
+@media (prefers-reduced-motion: reduce) {
+  .sosHolding::before {
+    display: none;
+  }
 }
 
 .contact {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--color-neutral-100);
+  padding: 14px 0;
 }
 
 .avatar {
@@ -86,8 +97,7 @@
 }
 
 .locationNote {
-  padding: 16px;
-  flex-direction: row;
+  display: flex;
   align-items: center;
   gap: 12px;
 }

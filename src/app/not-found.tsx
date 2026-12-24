@@ -9,20 +9,16 @@ export default function NotFoundPage() {
         maxWidth: 520,
         margin: '80px auto',
         padding: '0 20px',
-        textAlign: 'center',
       }}
     >
-      <div className="card" style={{ padding: 36 }}>
-        <span className="tag tag-neutral" style={{ marginBottom: 14, display: 'inline-block' }}>
-          404 · Not found
-        </span>
+      <div>
         <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: 28, margin: '0 0 10px' }}>
           We couldn’t find that page
         </h1>
-        <p style={{ color: 'var(--color-neutral-700)', fontSize: 15, margin: '0 0 24px', lineHeight: 1.5 }}>
+        <p style={{ color: 'var(--color-neutral-700)', fontSize: 16, margin: '0 0 24px', lineHeight: 1.5 }}>
           The trip, destination, or conversation you’re looking for may have moved or no longer exists.
         </p>
-        <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           <Link href={routes.discover} className="btn btn-primary">
             Explore trips
           </Link>

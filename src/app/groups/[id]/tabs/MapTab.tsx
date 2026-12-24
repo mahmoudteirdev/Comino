@@ -18,7 +18,7 @@ export function MapTab({ stops, confirmedRouteId, routes }: GroupData) {
 
   return (
     <div className={styles.split}>
-      <div className="card" style={{ padding: 10 }}>
+      <div>
         {points.length > 0 ? (
           <RouteMapLazy points={points} names={names} />
         ) : (
@@ -37,22 +37,24 @@ export function MapTab({ stops, confirmedRouteId, routes }: GroupData) {
 
         <h3 className={styles.h3}>Stops on this route</h3>
 
-        {stops.map((s) => (
-          <button
-            key={s.n}
-            type="button"
-            className={`card ${styles.stop}`}
-            onClick={() => set({ tab: 'media' })}
-          >
-            <div className={styles.stopHead}>
-              <span className={styles.stopNum}>{s.n}</span>
-              <b style={{ flex: 1 }}>{s.name}</b>
-              <span style={{ fontSize: 12, color: 'var(--color-neutral-600)' }}>{s.days}</span>
-            </div>
-            <p className={styles.stopNote}>{s.note}</p>
-            <span className={styles.stopLink}>View photos &amp; food →</span>
-          </button>
-        ))}
+        <div className="rows">
+          {stops.map((s) => (
+            <button
+              key={s.n}
+              type="button"
+              className={styles.stop}
+              onClick={() => set({ tab: 'media' })}
+            >
+              <div className={styles.stopHead}>
+                <span className={styles.stopNum}>{s.n}</span>
+                <b style={{ flex: 1 }}>{s.name}</b>
+                <span style={{ fontSize: 12, color: 'var(--color-neutral-700)' }}>{s.days}</span>
+              </div>
+              <p className={styles.stopNote}>{s.note}</p>
+              <span className={styles.stopLink}>View photos &amp; food →</span>
+            </button>
+          ))}
+        </div>
       </aside>
     </div>
   );

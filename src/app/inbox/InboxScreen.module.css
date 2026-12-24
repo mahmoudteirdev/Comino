@@ -13,33 +13,22 @@
 
 .h1 {
   font-family: var(--font-heading);
-  font-size: 32px;
+  font-size: 28px;
   margin: 0;
   flex: 1;
 }
 
 .list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
   list-style: none;
   padding: 0;
   margin: 0;
 }
 
 .row {
-  padding: 16px 18px;
-  flex-direction: row;
-  gap: 14px;
+  display: flex;
   align-items: flex-start;
-}
-
-.dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 999px;
-  flex: none;
-  margin-top: 6px;
+  gap: 14px;
+  padding: 16px 0;
 }
 
 .body {

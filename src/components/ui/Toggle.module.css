@@ -11,11 +11,11 @@
 }
 
 .on {
-  background: var(--color-accent-2);
+  background: var(--color-accent-2-700);
 }
 
 .off {
-  background: var(--color-neutral-300);
+  background: var(--color-neutral-600);
 }
 
 .knob {

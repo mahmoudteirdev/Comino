@@ -3,7 +3,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 9px 16px;
+  padding: 8px 14px;
   border-radius: 999px;
   cursor: pointer;
   font: inherit;
@@ -20,17 +20,15 @@
 .on:hover {
   border-color: var(--color-accent-2-800);
   background: var(--color-accent-2-800);
-  transform: translateY(-1px);
 }
 
 .off {
   border: 1.5px solid var(--color-neutral-300);
-  background: var(--color-surface);
+  background: transparent;
   color: var(--color-neutral-700);
 }
 .off:hover {
   background: var(--color-accent-2-100);
   border-color: var(--color-accent-2-700);
   color: var(--color-accent-2-800);
-  transform: translateY(-1px);
 }

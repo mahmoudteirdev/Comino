@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { getContactableUsers, getDmThreads } from '@/lib/dal/social';
 import { routes } from '@/lib/routes';
-import { IconChevronRight } from '@/components/ui/Icon';
 import styles from './MessagesScreen.module.css';
 
 type Threads = Awaited<ReturnType<typeof getDmThreads>>;
@@ -39,14 +38,14 @@ export function MessagesScreen({
 
       {showNew && (
         <div className="card" style={{ padding: 14, marginBottom: 16 }}>
-          <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 10 }}>Start a conversation</div>
+          <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 10 }}>Start a conversation</div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {contacts.map((c) => (
               <button
                 key={c.id}
                 type="button"
                 className="btn btn-ghost"
-                style={{ padding: '6px 12px', fontSize: 13 }}
+                style={{ padding: '6px 12px', fontSize: 14 }}
                 onClick={() => router.push(routes.dm(c.name))}
               >
                 {c.name}
@@ -61,12 +60,12 @@ export function MessagesScreen({
           <div style={{ fontFamily: 'var(--font-heading)', fontSize: 20, marginBottom: 6 }}>
             No conversations yet
           </div>
-          <p style={{ color: 'var(--color-neutral-600)', margin: 0, fontSize: 14 }}>
+          <p style={{ color: 'var(--color-neutral-700)', margin: 0, fontSize: 14 }}>
             Message an organizer or groupmate to coordinate travel plans.
           </p>
         </div>
       ) : (
-        <div className="card" style={{ padding: 6 }}>
+        <div className="rows">
           {threads.map((t) => (
             <button
               key={t.id}
@@ -79,7 +78,6 @@ export function MessagesScreen({
                 <span className={styles.name}>{t.name}</span>
                 <span className={styles.last}>{t.last}</span>
               </span>
-              <IconChevronRight size={18} strokeWidth={2.5} stroke="var(--color-neutral-400)" />
             </button>
           ))}
         </div>

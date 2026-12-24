@@ -91,10 +91,7 @@ export function DmScreen({ name, initials, otherId, threadId, messages }: DmScre
       <div className={`card ${styles.panel}`}>
         <header className={styles.head}>
           <span className={styles.avatar}>{initials}</span>
-          <div>
-            <div style={{ fontWeight: 700 }}>{name}</div>
-            <div style={{ fontSize: 12, color: 'var(--color-accent-2)' }}>Direct message</div>
-          </div>
+          <h1 style={{ fontFamily: 'inherit', fontSize: 16, fontWeight: 700, margin: 0 }}>{name}</h1>
         </header>
 
         <div className={styles.stream}>
@@ -106,7 +103,7 @@ export function DmScreen({ name, initials, otherId, threadId, messages }: DmScre
         </div>
 
         {error && (
-          <p role="alert" style={{ color: 'var(--color-danger-600)', fontSize: 13, padding: '0 4px' }}>
+          <p role="alert" style={{ color: 'var(--color-danger-600)', fontSize: 14, padding: '0 4px' }}>
             {error}
           </p>
         )}

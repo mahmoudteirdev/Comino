@@ -5,19 +5,8 @@ import { useRouter } from 'next/navigation';
 import type { Trip } from '@/lib/types';
 import { routes } from '@/lib/routes';
 import { Photo } from '@/components/ui/Photo';
-import { IconChevronLeft } from '@/components/ui/Icon';
+import { IconChevronLeft, IconShare } from '@/components/ui/Icon';
 import styles from './RecapScreen.module.css';
-
-function IconShare() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: 6, verticalAlign: -2 }} aria-hidden>
-      <circle cx="18" cy="5" r="3" />
-      <circle cx="6" cy="12" r="3" />
-      <circle cx="18" cy="19" r="3" />
-      <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" />
-    </svg>
-  );
-}
 
 export function RecapScreen({
   trip,
@@ -52,22 +41,17 @@ export function RecapScreen({
         <IconChevronLeft size={18} /> Profile
       </button>
 
-      <div className={`card elev-md ${styles.hero}`}>
-        <div className={`washed ${styles.heroMedia}`}>
-          <Photo src={trip.img} alt={trip.name} />
-          <div className={styles.heroOverlay}>
-            <div className={styles.kicker}>Trip recap</div>
-            <div className={styles.heroTitle}>{trip.name}</div>
+      <div className={`washed ${styles.heroMedia}`}>
+        <Photo src={trip.img} alt="" />
+      </div>
+      <h1 className={styles.heroTitle}>{trip.name}</h1>
+      <div className="figures" style={{ marginBottom: 32 }}>
+        {figures.map((f) => (
+          <div key={f.l}>
+            <div className="figure-n">{f.n}</div>
+            <div className="figure-l">{f.l}</div>
           </div>
-        </div>
-        <div className={styles.figures}>
-          {figures.map((f) => (
-            <div key={f.l}>
-              <div className={styles.fig}>{f.n}</div>
-              <div style={{ fontSize: 12, color: 'var(--color-neutral-600)' }}>{f.l}</div>
-            </div>
-          ))}
-        </div>
+        ))}
       </div>
 
       <div className={styles.cols}>
@@ -84,10 +68,10 @@ export function RecapScreen({
 
         <aside className={styles.aside}>
           <div className={`card ${styles.cta}`}>
-            <div style={{ fontFamily: 'var(--font-heading)', fontSize: 18, marginBottom: 4 }}>
+            <div style={{ fontFamily: 'var(--font-heading)', fontSize: 20, marginBottom: 4 }}>
               Loved it?
             </div>
-            <p style={{ fontSize: 13, color: 'var(--color-neutral-700)', margin: '0 0 12px' }}>
+            <p style={{ fontSize: 14, color: 'var(--color-neutral-700)', margin: '0 0 12px' }}>
               Leave a review to help the next group.
             </p>
             <Link href={`${routes.writeReview}?trip=${trip.id}`} className="btn btn-primary btn-block">
@@ -96,7 +80,7 @@ export function RecapScreen({
           </div>
 
           {nextTrip && (
-            <div className="card" style={{ padding: 20 }}>
+            <div>
               <div style={{ fontWeight: 700, marginBottom: 10 }}>Ready for the next one?</div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <div className={`washed ${styles.nextThumb}`}>
@@ -104,7 +88,7 @@ export function RecapScreen({
                 </div>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontWeight: 600, fontSize: 14 }}>{nextTrip.name}</div>
-                  <div style={{ fontSize: 12, color: 'var(--color-neutral-600)' }}>
+                  <div style={{ fontSize: 12, color: 'var(--color-neutral-700)' }}>
                     {nextTrip.place} · {nextTrip.spots}
                   </div>
                 </div>
@@ -120,7 +104,7 @@ export function RecapScreen({
           )}
 
           <Link href={routes.impact} className="btn btn-ghost btn-block">
-            <IconShare />
+            <IconShare size={16} />
             Share impact card
           </Link>
         </aside>

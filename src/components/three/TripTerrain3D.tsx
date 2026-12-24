@@ -362,7 +362,7 @@ export default function TripTerrain3D({
           <div style={{ fontFamily: 'var(--font-heading)', fontSize: 18, fontWeight: 700 }}>
             {tripName} — Route overview ({themeLabel})
           </div>
-          <p style={{ fontSize: 13, color: 'var(--color-neutral-600)', margin: '6px 0 12px' }}>
+          <p style={{ fontSize: 14, color: 'var(--color-neutral-700)', margin: '6px 0 12px' }}>
             WebGL 3D relief is unavailable here — stops along the route:
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>

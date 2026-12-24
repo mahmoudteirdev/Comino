@@ -91,11 +91,11 @@ export function SettingsScreen({ prefs }: { prefs: Prefs }) {
       <h1 className={styles.h1}>Settings</h1>
 
       <h2 className={styles.h2}>Billing &amp; bookings</h2>
-      <div className="card" style={{ padding: 18, marginBottom: 26 }}>
+      <div style={{ marginBottom: 36 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
           <div>
             <div style={{ fontWeight: 600, fontSize: 14 }}>Test checkout active</div>
-            <div style={{ fontSize: 12, color: 'var(--color-neutral-600)' }}>
+            <div style={{ fontSize: 12, color: 'var(--color-neutral-700)' }}>
               Deposits and balances are processed safely in simulated checkout mode. Manage receipts in your wallet.
             </div>
           </div>
@@ -106,13 +106,9 @@ export function SettingsScreen({ prefs }: { prefs: Prefs }) {
       </div>
 
       <h2 className={styles.h2}>Notifications</h2>
-      <div className="card" style={{ padding: 6, marginBottom: 26 }}>
-        {NOTIF_ROWS.map((r, i) => (
-          <div
-            key={r.key}
-            className={styles.notifRow}
-            style={{ borderBottom: i === NOTIF_ROWS.length - 1 ? 'none' : undefined }}
-          >
+      <div className="rows" style={{ marginBottom: 36 }}>
+        {NOTIF_ROWS.map((r) => (
+          <div key={r.key} className={styles.notifRow}>
             <div style={{ flex: 1 }}>
               <div style={{ fontWeight: 600, fontSize: 14 }}>{r.label}</div>
             </div>
@@ -122,7 +118,7 @@ export function SettingsScreen({ prefs }: { prefs: Prefs }) {
       </div>
 
       <h2 className={styles.h2}>Security</h2>
-      <div className="card" style={{ padding: 20, gap: 16 }}>
+      <div style={{ display: 'grid', gap: 16 }}>
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
           <button
             type="button"

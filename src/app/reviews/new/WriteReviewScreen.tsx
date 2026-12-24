@@ -70,13 +70,13 @@ export function WriteReviewScreen({
     return (
       <main className={`st-fade ${styles.main}`}>
         <div className="card" style={{ padding: 36, textAlign: 'center' }}>
-          <h1 className={styles.h1} style={{ fontSize: 24 }}>
+          <h1 className={styles.h1} style={{ fontSize: 28 }}>
             Join a trip first
           </h1>
-          <p style={{ color: 'var(--color-neutral-600)', marginBottom: 18 }}>
+          <p style={{ color: 'var(--color-neutral-700)', marginBottom: 18 }}>
             Only confirmed travellers can submit reviews so every rating reflects a real trip.
           </p>
-          <Link href={routes.discover} className="btn btn-primary">
+          <Link href={routes.discover} className="btn btn-primary" style={{ alignSelf: 'center' }}>
             Browse trips
           </Link>
         </div>
@@ -96,7 +96,6 @@ export function WriteReviewScreen({
       </button>
 
       <h1 className={styles.h1}>How was {selectedTrip?.name ?? 'your trip'}?</h1>
-      <p className={styles.lede}>Your review helps future travellers and the organiser.</p>
 
       <form className={`card ${styles.card}`} onSubmit={publish}>
         {trips.length > 1 && (
@@ -152,7 +151,7 @@ export function WriteReviewScreen({
           <div style={{ fontWeight: 600, marginBottom: 8 }}>Add photos</div>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             <label className={styles.addPhoto} style={{ cursor: 'pointer' }} aria-label="Add a photo">
-              <IconPlus size={22} strokeWidth={2.5} />
+              <IconPlus size={22} />
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
@@ -170,7 +169,7 @@ export function WriteReviewScreen({
         </div>
 
         {error && (
-          <p role="alert" style={{ color: 'var(--color-danger-600)', fontSize: 13, margin: 0 }}>
+          <p role="alert" style={{ color: 'var(--color-danger-600)', fontSize: 14, margin: 0 }}>
             {error}
           </p>
         )}

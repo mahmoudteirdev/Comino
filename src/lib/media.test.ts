@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ATLAS_COUNTRIES } from '@/db/atlas-source';
-import { resolvePhotoUrl, tripGallery } from './media';
+import { avifCopy, resolvePhotoUrl, tripGallery } from './media';
 
 const PUBLIC_DIR = path.resolve(process.cwd(), 'public');
 
@@ -119,6 +119,19 @@ describe('media photo resolver', () => {
         expect(fs.existsSync(abs), `missing gallery file ${abs}`).toBe(true);
       }
     }
+  });
+
+  it('has an AVIF copy beside every bundled JPG', () => {
+    const jpgs = fs
+      .readdirSync(path.join(PUBLIC_DIR, 'images'), { recursive: true, encoding: 'utf8' })
+      .filter((f) => f.endsWith('.jpg'));
+    expect(jpgs.length).toBeGreaterThan(0);
+    for (const f of jpgs) {
+      const avif = avifCopy(`/images/${f.replaceAll('\\', '/')}`)!;
+      expect(fs.existsSync(path.join(PUBLIC_DIR, avif)), `missing ${avif}`).toBe(true);
+    }
+    expect(avifCopy('https://example.com/images/a.jpg')).toBeUndefined();
+    expect(avifCopy('/uploads/groups/a.jpg')).toBeUndefined();
   });
 
   it('preserves uploaded blob or S3/HTTPS URLs when not picsum.photos', () => {

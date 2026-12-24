@@ -6,7 +6,7 @@
 
 .h1 {
   font-family: var(--font-heading);
-  font-size: 32px;
+  font-size: 28px;
   margin: 0 0 20px;
 }
 
@@ -14,18 +14,15 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 14px 16px;
-  border-radius: var(--radius-sm);
+  padding: 14px 0;
   cursor: pointer;
   border: none;
+  border-bottom: 1px solid var(--color-divider);
   background: none;
   font: inherit;
   color: inherit;
   width: 100%;
   text-align: left;
-}
-.row:hover {
-  background: var(--color-neutral-100);
 }
 
 .avatar {
@@ -39,7 +36,7 @@
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .body {
@@ -49,13 +46,17 @@
 
 .name {
   font-weight: 600;
-  font-size: 15px;
+  font-size: 16px;
   display: block;
 }
 
+.row:hover .name {
+  color: var(--color-accent-700);
+}
+
 .last {
-  font-size: 13px;
-  color: var(--color-neutral-600);
+  font-size: 14px;
+  color: var(--color-neutral-700);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

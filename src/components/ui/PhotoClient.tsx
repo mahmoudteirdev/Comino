@@ -4,7 +4,7 @@
    LCP loading hints for above-the-fold hero images. */
 
 import { useState } from 'react';
-import { resolvePhotoUrl } from '@/lib/media';
+import { avifCopy, resolvePhotoUrl } from '@/lib/media';
 
 interface PhotoProps {
   src: string;
@@ -35,9 +35,10 @@ export function Photo({
 }: PhotoProps) {
   const [failed, setFailed] = useState(false);
   const resolved = failed ? fallback : resolvePhotoUrl(src);
+  const avif = avifCopy(resolved);
   const fallbackSize = defaultDimensions(resolved);
 
-  return (
+  const image = (
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={resolved}
@@ -53,5 +54,16 @@ export function Photo({
       className={className}
       style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', ...style }}
     />
+  );
+
+  /* Browsers without AVIF take the JPG in `src`. `contents` keeps the wrapper
+     out of layout, so callers can still style and position the img. */
+  return avif ? (
+    <picture style={{ display: 'contents' }}>
+      <source srcSet={avif} type="image/avif" />
+      {image}
+    </picture>
+  ) : (
+    image
   );
 }

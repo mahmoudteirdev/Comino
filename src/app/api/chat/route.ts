@@ -85,6 +85,7 @@ export async function POST(req: Request) {
         ].join(' '),
         messages: modelMessages,
         stopWhen: stepCountIs(4),
+        timeout: { totalMs: 60_000, chunkMs: 15_000 },
         tools: {
           searchTrips: tool({
             description: 'Search Camino active volunteer and adventure trips by query, category, budget (EUR), or effort.',
@@ -121,7 +122,8 @@ export async function POST(req: Request) {
             const { done, value } = await reader.read();
             if (done) break;
             if (value.type === 'text-delta') emittedText = true;
-            if (value.type === 'error' && !emittedText) {
+            // A timeout arrives as 'abort' rather than 'error'.
+            if ((value.type === 'error' || value.type === 'abort') && !emittedText) {
               const fallbackId = `camino-fb-${Date.now()}`;
               const fallbackText = buildLocalConciergeReply(
                 promptText,

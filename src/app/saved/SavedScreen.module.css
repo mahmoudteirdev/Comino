@@ -6,23 +6,18 @@
 
 .h1 {
   font-family: var(--font-heading);
-  font-size: 32px;
+  font-size: 28px;
   margin: 0 0 20px;
 }
 
 .grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
+  gap: 32px 24px;
 }
 
 .card {
-  padding: 0;
-  gap: 0;
   min-width: 0;
-  width: 100%;
-  overflow: hidden;
-  cursor: pointer;
 }
 
 .link {
@@ -35,6 +30,7 @@
 
 .media {
   aspect-ratio: 16 / 10;
+  border-radius: var(--radius-md);
   width: 100%;
   flex: 0 0 auto;
   overflow: hidden;
@@ -64,7 +60,7 @@
 
 .name {
   font-family: var(--font-heading);
-  font-size: 19px;
+  font-size: 20px;
   margin: 0 0 2px;
   line-height: 1.1;
 }

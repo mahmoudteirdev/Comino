@@ -104,7 +104,6 @@ export function TopNav() {
             key={l.label}
             href={l.href}
             className="btn btn-ghost"
-            style={{ borderRadius: 999 }}
             aria-current={pathname && l.match(pathname) ? 'page' : undefined}
           >
             {l.label}
@@ -134,10 +133,10 @@ export function TopNav() {
         </div>
       ) : (
         <div className={styles.right}>
-          <Link href={routes.login} className="btn btn-ghost" style={{ padding: '7px 14px' }}>
+          <Link href={routes.login} className="btn btn-ghost" style={{ paddingInline: 14 }}>
             Sign in
           </Link>
-          <Link href={routes.signup} className="btn btn-primary" style={{ padding: '7px 16px' }}>
+          <Link href={routes.signup} className="btn btn-primary">
             Get started
           </Link>
         </div>

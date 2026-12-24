@@ -1,5 +1,7 @@
 import 'server-only';
 
+import { after } from 'next/server';
+
 /* Transactional email sender backed by Resend's REST API.
    Never fails user mutations if Resend is unreachable or running inside tests;
    skips real network calls under Vitest or synthetic test domains. */
@@ -57,6 +59,13 @@ function wrapLayout(title: string, bodyHtml: string, ctaLabel?: string, ctaHref?
 </html>`;
 }
 
+/** Send once the response is out, keeping the server alive until it finishes. */
+export function sendAfterResponse(send: () => Promise<boolean>): void {
+  // Unit tests call actions outside a request, where after() throws.
+  if (process.env.VITEST) return;
+  after(send);
+}
+
 export async function sendTransactionalEmail(payload: EmailPayload): Promise<boolean> {
   if (shouldSkipSend(payload.to)) return false;
 
@@ -75,6 +84,7 @@ export async function sendTransactionalEmail(payload: EmailPayload): Promise<boo
         html: payload.html,
         text: payload.text,
       }),
+      signal: AbortSignal.timeout(10_000),
     });
     if (!res.ok) {
       const errText = await res.text().catch(() => '');

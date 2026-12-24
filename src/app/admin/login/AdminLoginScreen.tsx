@@ -27,7 +27,6 @@ export function AdminLoginScreen() {
       </Link>
 
       <h1 className={styles.h1}>Team sign-in</h1>
-      <p className={styles.lede}>Manage trips, content and payouts.</p>
 
       <form className={`card ${styles.card}`} action={action}>
         <input type="hidden" name="redirectTo" value={routes.admin} />
@@ -57,7 +56,7 @@ export function AdminLoginScreen() {
         </div>
 
         {state?.error && (
-          <p role="alert" style={{ color: 'var(--color-danger-600)', fontSize: 13, margin: 0 }}>
+          <p role="alert" style={{ color: 'var(--color-danger-600)', fontSize: 14, margin: 0 }}>
             {state.error}
           </p>
         )}
@@ -66,7 +65,7 @@ export function AdminLoginScreen() {
           {pending ? 'Signing in…' : 'Sign in'}
         </button>
 
-        <p style={{ fontSize: 12, color: 'var(--color-neutral-600)', margin: 0 }}>
+        <p style={{ fontSize: 12, color: 'var(--color-neutral-700)', margin: 0 }}>
           Organizer: marta@seawatch.org · Admin: admin@camino.app · password “{DEMO_PASSWORD}”
         </p>
       </form>

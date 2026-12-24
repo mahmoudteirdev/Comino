@@ -11,6 +11,7 @@ import { toggleSaveTrip } from '@/lib/actions/social';
 import { useCamino } from '@/lib/state/store';
 import { routes } from '@/lib/routes';
 import { Photo } from '@/components/ui/Photo';
+import { clearOpeningTrip, getOpeningTrip, TripMorph } from '@/components/trips/TripMorph';
 import { TripTerrainLazy } from '@/components/three/TripTerrainLazy';
 import type { TerrainStop } from '@/components/three/TripTerrain3D';
 import { IconBookmark, IconChevronLeft, IconPlay, IconX } from '@/components/ui/Icon';
@@ -51,6 +52,10 @@ export function TripScreen({
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [optimisticSaved, setOptimisticSaved] = useState<boolean | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
+
+  /* Opened from a card, the photo's own transition brings the page in. */
+  const [fromCard] = useState(() => getOpeningTrip()?.id === trip.id);
+  useEffect(() => clearOpeningTrip(), []);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -111,7 +116,7 @@ export function TripScreen({
   }
 
   return (
-    <main className={`st-fade ${styles.main}`}>
+    <main className={`${fromCard ? '' : 'st-fade'} ${styles.main}`}>
       <button
         type="button"
         className="btn btn-ghost"
@@ -122,38 +127,35 @@ export function TripScreen({
       </button>
 
       <header className={styles.head}>
-        <h1 className={styles.h1}>{trip.name}</h1>
-        <span className={`tag ${trip.tagClass}`}>{trip.kind}</span>
-        <span className="tag tag-outline">{trip.place}</span>
-        <Link
-          href={`${routes.reviews}?trip=${trip.id}`}
-          className="btn btn-ghost"
-          style={{ padding: '6px 12px' }}
-        >
-          <span className={styles.star}>★</span> {reviews.avg} · {reviews.count} reviews
-        </Link>
-        <div style={{ display: 'flex', gap: 8, marginLeft: 'auto' }}>
+        <div className={styles.headText}>
+          <h1 className={styles.h1}>{trip.name}</h1>
+          <div className={styles.headMeta}>
+            {trip.kind} · {trip.place} ·{' '}
+            <Link href={`${routes.reviews}?trip=${trip.id}`}>
+              ★ {reviews.avg} ({reviews.count} reviews)
+            </Link>
+          </div>
+        </div>
+        <div style={{ display: 'flex', gap: 8 }}>
           <button
             type="button"
             className="btn btn-secondary"
-            style={{ padding: '6px 12px' }}
             onClick={() => setShareOpen((v) => !v)}
           >
             Share
           </button>
           <button
             type="button"
-            className="btn btn-secondary"
-            style={{ padding: '6px 12px' }}
+            className={`btn btn-secondary ${optimisticSaved ? 'pop' : ''}`}
             onClick={onToggleSave}
             aria-pressed={isSaved}
           >
             <IconBookmark
-              size={15}
-              fill={isSaved ? 'var(--color-accent)' : 'none'}
-              stroke={isSaved ? 'var(--color-accent)' : 'currentColor'}
+              size={16}
+              weight={isSaved ? 'fill' : 'bold'}
+              color={isSaved ? 'var(--color-accent)' : 'currentColor'}
             />
-            <span style={{ marginLeft: 6 }}>{isSaved ? 'Saved' : 'Save'}</span>
+            {isSaved ? 'Saved' : 'Save'}
           </button>
         </div>
       </header>
@@ -170,11 +172,8 @@ export function TripScreen({
             flexWrap: 'wrap',
           }}
         >
-          <div style={{ flex: 1, minWidth: 220 }}>
-            <div style={{ fontWeight: 700, fontSize: 14 }}>Invite friends to {trip.name}</div>
-            <div style={{ fontSize: 12, color: 'var(--color-neutral-600)' }}>
-              Share your personal referral link — previews automatically with a live trip card.
-            </div>
+          <div style={{ flex: 1, minWidth: 220, fontWeight: 600 }}>
+            Invite friends to {trip.name}
           </div>
           <input
             readOnly
@@ -199,15 +198,17 @@ export function TripScreen({
       )}
 
       <div className={styles.gallery}>
-        <button
-          type="button"
-          className={`washed ${styles.gMain}`}
-          style={{ border: 'none', padding: 0, cursor: 'pointer' }}
-          onClick={() => setLightboxIndex(0)}
-          aria-label="Open trip photo gallery"
-        >
-          <Photo src={gallery[0] ?? trip.img} alt={`${trip.name} — main photo`} priority />
-        </button>
+        <TripMorph tripId={trip.id}>
+          <button
+            type="button"
+            className={`washed ${styles.gMain}`}
+            style={{ border: 'none', padding: 0, cursor: 'pointer' }}
+            onClick={() => setLightboxIndex(0)}
+            aria-label="Open trip photo gallery"
+          >
+            <Photo src={gallery[0] ?? trip.img} alt={`${trip.name} — main photo`} priority />
+          </button>
+        </TripMorph>
         {[1, 2, 3, 4].map((idx) => (
           <button
             key={idx}
@@ -315,12 +316,10 @@ export function TripScreen({
               <h2 className={styles.h2} style={{ marginBottom: 16 }}>
                 Itinerary
               </h2>
-              <div className={styles.stack}>
+              <div className="rows">
                 {detail.itinerary.map((d) => (
-                  <div key={d.day} className={`card ${styles.dayCard}`}>
-                    <span className="tag tag-accent" style={{ whiteSpace: 'nowrap', marginTop: 2 }}>
-                      {d.day}
-                    </span>
+                  <div key={d.day} className={styles.dayRow}>
+                    <span className={styles.dayLabel}>{d.day}</span>
                     <div>
                       <h3 className={styles.dayTitle}>{d.title}</h3>
                       <p className={styles.dayBody}>{d.body}</p>
@@ -333,17 +332,15 @@ export function TripScreen({
 
           {tripRoutes.length > 0 && (
             <>
-              <h2 className={styles.h2} style={{ marginTop: 28, marginBottom: 14 }}>
-                Route options
-              </h2>
-              <div className={styles.stack} style={{ marginBottom: 28 }}>
+              <h2 className={`${styles.h2} ${styles.h2Next}`}>Route options</h2>
+              <div className="rows">
                 {tripRoutes.map((r) => (
-                  <div key={r.id} className="card" style={{ padding: 16 }}>
-                    <div style={{ fontWeight: 700, marginBottom: 2 }}>{r.name}</div>
-                    <div style={{ fontSize: 12, color: 'var(--color-neutral-600)', marginBottom: 6 }}>
-                      {r.meta}
+                  <div key={r.id} className={styles.route}>
+                    <div className={styles.routeHead}>
+                      <h3 className={styles.dayTitle}>{r.name}</h3>
+                      <span>{r.meta}</span>
                     </div>
-                    <div style={{ fontSize: 14, color: 'var(--color-neutral-700)' }}>{r.desc}</div>
+                    <p className={styles.dayBody}>{r.desc}</p>
                   </div>
                 ))}
               </div>
@@ -352,13 +349,11 @@ export function TripScreen({
 
           {priceTiers.length > 0 && (
             <>
-              <h2 className={styles.h2} style={{ marginTop: 12, marginBottom: 14 }}>
-                Where your contribution goes
-              </h2>
-              <div className="card" style={{ padding: 18, marginBottom: 28, display: 'grid', gap: 10 }}>
+              <h2 className={`${styles.h2} ${styles.h2Next}`}>Where your contribution goes</h2>
+              <div style={{ display: 'grid', gap: 14 }}>
                 {priceTiers.map((tier) => (
                   <div key={tier.name}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, fontWeight: 600 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, fontWeight: 600 }}>
                       <span>{tier.name}</span>
                       <span>
                         {tier.amount} ({tier.pct}%)
@@ -368,7 +363,7 @@ export function TripScreen({
                       style={{
                         height: 7,
                         borderRadius: 999,
-                        background: 'var(--color-neutral-100)',
+                        background: 'var(--color-neutral-300)',
                         overflow: 'hidden',
                         marginTop: 5,
                       }}
@@ -393,27 +388,25 @@ export function TripScreen({
               <span className={styles.star}>★</span>
               {reviews.avg}
             </h2>
-            <span style={{ color: 'var(--color-neutral-600)' }}>
+            <span style={{ color: 'var(--color-neutral-700)' }}>
               from {reviews.count} {reviews.count === 1 ? 'traveller' : 'travellers'}
             </span>
             <span style={{ flex: 1 }} />
             <Link
               href={`${routes.reviews}?trip=${trip.id}`}
               className="btn btn-ghost"
-              style={{ padding: '6px 12px' }}
+              style={{ paddingInline: 12 }}
             >
-              Read all reviews →
+              Read all reviews
             </Link>
           </div>
 
           {reviews.items.length === 0 ? (
-            <div className="card" style={{ padding: 20, color: 'var(--color-neutral-600)', fontSize: 14 }}>
-              No published reviews for this trip yet.
-            </div>
+            <p style={{ color: 'var(--color-neutral-700)' }}>No published reviews for this trip yet.</p>
           ) : (
-            <div className={styles.stack}>
+            <div className="rows">
               {reviews.items.slice(0, 2).map((r) => (
-                <article key={r.seed} className={`card ${styles.review}`}>
+                <article key={r.seed} className={styles.review}>
                   <div className={styles.reviewTop}>
                     <span className={styles.reviewAvatar}>{r.initials}</span>
                     <b style={{ fontSize: 14, flex: 1 }}>{r.who}</b>
@@ -429,7 +422,7 @@ export function TripScreen({
         </div>
 
         <aside className={styles.aside}>
-          <div className={`card elev-md ${styles.book}`}>
+          <div className={`card ${styles.book}`}>
             <div className={styles.dates}>{detail?.dates ?? 'Dates TBC'}</div>
             <dl className={styles.facts}>
               <div className={styles.fact}>
@@ -477,11 +470,11 @@ export function TripScreen({
             <p className={styles.note}>An organizer reviews every request within 48h.</p>
           </div>
 
-          <div className={`card ${styles.organizer}`}>
+          <div className={styles.organizer}>
             <span className={styles.orgAvatar}>{organizerInitials}</span>
             <div style={{ flex: 1 }}>
               <div style={{ fontWeight: 700 }}>{organizerName}</div>
-              <div style={{ fontSize: 13, color: 'var(--color-neutral-600)' }}>
+              <div style={{ fontSize: 14, color: 'var(--color-neutral-700)' }}>
                 {meta?.orgId ? (
                   <Link href={routes.ngo(meta.orgId)} style={{ color: 'inherit', textDecoration: 'underline' }}>
                     {orgName}
@@ -503,7 +496,6 @@ export function TripScreen({
                     : routes.messages
               }
               className="btn btn-secondary"
-              style={{ padding: '8px 12px' }}
             >
               Message
             </Link>

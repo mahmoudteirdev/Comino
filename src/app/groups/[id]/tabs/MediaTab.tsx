@@ -68,7 +68,7 @@ export function MediaTab({ tripId, media }: GroupData) {
 
       {media.length === 0 ? (
         <div className="card" style={{ padding: 38, textAlign: 'center' }}>
-          <p style={{ color: 'var(--color-neutral-600)', margin: 0, fontSize: 14 }}>
+          <p style={{ color: 'var(--color-neutral-700)', margin: 0, fontSize: 14 }}>
             No photos or clips yet — upload the first memory from the trip.
           </p>
         </div>
@@ -134,9 +134,9 @@ export function MediaTab({ tripId, media }: GroupData) {
                 <Photo src={selected.url} alt={selected.caption || ''} />
               )}
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 12, fontSize: 13 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 12, fontSize: 14 }}>
               <b>{selected.caption || 'Shared moment'}</b>
-              <span style={{ color: 'var(--color-neutral-600)' }}>
+              <span style={{ color: 'var(--color-neutral-700)' }}>
                 {selected.uploaderName} · {selected.when}
               </span>
             </div>

@@ -104,7 +104,7 @@ export function GuidedTour() {
       </span>
       <div style={{ flex: 1 }}>
         <div className={styles.stepCount}>
-          Guided demo · {state.tourStep + 1} / {TOUR.length}
+          {state.tourStep + 1} of {TOUR.length}
         </div>
         <div className={styles.caption}>{state.tourCaption}</div>
       </div>

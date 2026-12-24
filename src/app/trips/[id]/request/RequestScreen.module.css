@@ -13,7 +13,7 @@
 
 .h1 {
   font-family: var(--font-heading);
-  font-size: 32px;
+  font-size: 28px;
   margin: 0 0 6px;
 }
 
@@ -47,34 +47,13 @@
 /* — submitted / approved — */
 
 .state {
-  padding: 32px;
-  text-align: center;
-  align-items: center;
+  padding: 28px;
+  align-items: flex-start;
   gap: 14px;
 }
 
 .approved {
   border: 2px solid var(--color-accent-2);
-}
-
-.iconPending,
-.iconApproved {
-  width: 64px;
-  height: 64px;
-  border-radius: 999px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.iconPending {
-  background: var(--color-accent-100);
-  color: var(--color-accent-700);
-}
-
-.iconApproved {
-  background: var(--color-accent-2);
-  color: #fff;
 }
 
 .stateTitle {
@@ -108,7 +87,7 @@
 .fieldError,
 .formError {
   margin: 6px 0 0;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-danger-700);
 }
 

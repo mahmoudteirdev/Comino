@@ -19,27 +19,8 @@ import { useCamino } from '@/lib/state/store';
 import { routes } from '@/lib/routes';
 import { TripSummaryAside } from '@/components/trips/TripSummaryAside';
 import { FilePicker } from '@/components/ui/FilePicker';
-import { IconCheck, IconChevronLeft } from '@/components/ui/Icon';
+import { IconChevronLeft } from '@/components/ui/Icon';
 import styles from './RequestScreen.module.css';
-
-function IconClock({ size = 30 }: { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2.75}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 7v5l3 2" />
-    </svg>
-  );
-}
 
 interface RequestScreenProps {
   trip: Trip;
@@ -186,7 +167,7 @@ export function RequestScreen({
                       onChange={onUploadInsurance}
                     />
                     {insuranceDocUrl && (
-                      <div style={{ fontSize: 12, color: 'var(--color-accent-2)', marginTop: 4 }}>
+                      <div style={{ fontSize: 12, color: 'var(--color-accent-2-700)', marginTop: 4 }}>
                         ✓ Insurance proof attached
                       </div>
                     )}
@@ -226,9 +207,6 @@ export function RequestScreen({
 
           {isPending && (
             <div className={`card ${styles.state}`}>
-              <span className={styles.iconPending}>
-                <IconClock />
-              </span>
               <h1 className={styles.stateTitle}>Request submitted</h1>
               <p className={styles.stateBody}>
                 {organizerFirstName} usually responds within 48 hours. We’ll notify you the moment
@@ -279,9 +257,6 @@ function ApprovedPanel({
 
   return (
     <div className={`card ${styles.state} ${styles.approved}`}>
-      <span className={styles.iconApproved}>
-        <IconCheck size={30} strokeWidth={3} />
-      </span>
       <h1 className={styles.stateTitle}>You’re approved!</h1>
       <p className={styles.stateBody}>
         {organizerFirstName} approved your request. Secure your spot with a deposit — the balance

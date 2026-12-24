@@ -46,19 +46,15 @@ export function RosterScreen({ roster: ROSTER }: { roster: Awaited<ReturnType<ty
         </button>
       </div>
 
-      <div className="card" style={{ padding: 8 }}>
-        {ROSTER.map((m, i) => (
-          <div
-            key={m.name}
-            className={styles.row}
-            style={{ borderBottom: i === ROSTER.length - 1 ? 'none' : undefined }}
-          >
+      <div className="rows">
+        {ROSTER.map((m) => (
+          <div key={m.name} className={styles.row}>
             <span className={styles.avatar}>{m.initials}</span>
             <div style={{ flex: 1 }}>
               <div style={{ fontWeight: 600, fontSize: 14 }}>{m.name}</div>
-              <div style={{ fontSize: 12, color: 'var(--color-neutral-600)' }}>{m.role}</div>
+              <div style={{ fontSize: 12, color: 'var(--color-neutral-700)' }}>{m.role}</div>
             </div>
-            <span className={`tag ${m.statusClass}`} style={{ padding: '2px 10px', fontSize: 11 }}>
+            <span className={`tag ${m.statusClass}`} style={{ padding: '2px 10px', fontSize: 12 }}>
               {m.status}
             </span>
           </div>

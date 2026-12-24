@@ -6,13 +6,8 @@
 
 .h1 {
   font-family: var(--font-heading);
-  font-size: 30px;
-  margin: 0 0 6px;
-}
-
-.lede {
-  color: var(--color-neutral-700);
-  margin: 0 0 22px;
+  font-size: 28px;
+  margin: 0 0 20px;
 }
 
 .card {
@@ -39,13 +34,13 @@
   border: none;
   background: none;
   cursor: pointer;
-  font-size: 34px;
+  font-size: 40px;
   line-height: 1;
   padding: 0;
 }
 
 .starOn {
-  color: var(--color-accent);
+  color: var(--color-accent-700);
 }
 
 .starOff {
@@ -60,13 +55,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
   cursor: pointer;
   background: none;
 }
 .addPhoto:hover {
   border-color: var(--color-accent);
-  color: var(--color-accent);
+  color: var(--color-accent-700);
 }
 
 .photo {

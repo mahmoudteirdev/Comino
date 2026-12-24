@@ -1,9 +1,9 @@
 'use client';
 
 /* Shared deduplicated /api/nav-state store so TopNav and MobileTabbar share a
-   single request per navigation or session change instead of double-fetching. */
+   single request per navigation or sign-in change instead of double-fetching. */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { useSession } from 'next-auth/react';
 import { useClientPathname } from './useClientPathname';
 
@@ -28,42 +28,62 @@ const DEFAULT_STATE: NavStatePayload = {
 };
 
 let cachedState: NavStatePayload = DEFAULT_STATE;
-let lastKey = '';
-let inFlight: Promise<NavStatePayload | null> | null = null;
-const listeners = new Set<(next: NavStatePayload) => void>();
+let lastPath = '';
+let inFlight: Promise<void> | null = null;
+const listeners = new Set<() => void>();
 
-function fetchSharedNavState(key: string): Promise<NavStatePayload | null> {
-  if (inFlight && key === lastKey) return inFlight;
-  lastKey = key;
-  inFlight = fetch('/api/nav-state', { cache: 'no-store' })
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+/* Always asks afresh: an answer still on its way may predate a sign-in, so only
+   the newest request is allowed to update the store. */
+function refreshNavState(): void {
+  const request = fetch('/api/nav-state', { cache: 'no-store' })
     .then((r) => (r.ok ? (r.json() as Promise<NavStatePayload>) : null))
+    .catch(() => null)
     .then((d) => {
+      if (inFlight !== request) return;
+      inFlight = null;
       if (d) {
         cachedState = d;
-        listeners.forEach((fn) => fn(d));
+        listeners.forEach((fn) => fn());
       }
-      return d;
-    })
-    .catch(() => null)
-    .finally(() => {
-      inFlight = null;
     });
-  return inFlight;
+  inFlight = request;
 }
 
 export function useNavState(): NavStatePayload {
   const pathname = useClientPathname();
-  const { data: session } = useSession();
-  const [state, setState] = useState<NavStatePayload>(cachedState);
+  const { status } = useSession();
+  const state = useSyncExternalStore(
+    subscribe,
+    () => cachedState,
+    () => DEFAULT_STATE
+  );
 
+  /* The path is empty until hydration, and every consumer runs this effect, so
+     only the first one to see a new path asks. */
   useEffect(() => {
-    listeners.add(setState);
-    const key = `${session?.user?.id ?? 'anon'}:${pathname ?? ''}`;
-    void fetchSharedNavState(key);
-    return () => {
-      listeners.delete(setState);
-    };
-  }, [session?.user?.id, pathname]);
+    if (!pathname || pathname === lastPath) return;
+    lastPath = pathname;
+    refreshNavState();
+  }, [pathname]);
+
+  /* Signing in or out without changing page: ask again only if the answer we
+     have disagrees with the session. */
+  useEffect(() => {
+    if (status === 'loading') return;
+    void (async () => {
+      await inFlight;
+      if (!inFlight && cachedState.authenticated !== (status === 'authenticated')) {
+        refreshNavState();
+      }
+    })();
+  }, [status]);
 
   return state;
 }

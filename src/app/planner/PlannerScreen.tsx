@@ -15,33 +15,11 @@ import { movePlanDay, proposeItinerary, togglePlan } from '@/lib/actions/social'
 import { useCamino } from '@/lib/state/store';
 import { routes } from '@/lib/routes';
 import { Photo, img } from '@/components/ui/Photo';
-import { IconChevronLeft } from '@/components/ui/Icon';
+import { IconChevronDown, IconChevronLeft, IconChevronUp, IconSend } from '@/components/ui/Icon';
 import styles from './PlannerScreen.module.css';
 
 type PlannerItems = Awaited<ReturnType<typeof getPlanner>>;
 type FavItems = Awaited<ReturnType<typeof getFavorites>>;
-
-function IconUp() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="m18 15-6-6-6 6" />
-    </svg>
-  );
-}
-function IconDown() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="m6 9 6 6 6-6" />
-    </svg>
-  );
-}
-function IconSend() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.75} strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: 6, verticalAlign: -3 }} aria-hidden>
-      <path d="M22 2 11 13M22 2l-7 20-4-9-9-4z" />
-    </svg>
-  );
-}
 
 interface PlannerScreenProps {
   plannerItems: PlannerItems;
@@ -143,15 +121,16 @@ export function PlannerScreen({ plannerItems, favItems, groups }: PlannerScreenP
 
       {items.length === 0 ? (
         <div className="card" style={{ padding: 44, textAlign: 'center' }}>
-          <div style={{ fontFamily: 'var(--font-heading)', fontSize: 22, marginBottom: 6 }}>
+          <div style={{ fontFamily: 'var(--font-heading)', fontSize: 20, marginBottom: 6 }}>
             Nothing planned yet
           </div>
-          <p style={{ color: 'var(--color-neutral-600)', margin: '0 0 16px', fontSize: 14 }}>
+          <p style={{ color: 'var(--color-neutral-700)', margin: '0 0 16px', fontSize: 14 }}>
             Explore places and tap “Add to planner” to build your trip.
           </p>
           <button
             type="button"
             className="btn btn-primary"
+            style={{ alignSelf: 'center' }}
             onClick={() => router.push(routes.explore)}
           >
             Start exploring
@@ -160,9 +139,6 @@ export function PlannerScreen({ plannerItems, favItems, groups }: PlannerScreenP
       ) : (
         <>
           <div className={styles.actions}>
-            <span className={styles.hint}>
-              Assign places to days, then propose the itinerary to a group.
-            </span>
             {groups.length > 1 && (
               <select
                 className="input"
@@ -179,7 +155,7 @@ export function PlannerScreen({ plannerItems, favItems, groups }: PlannerScreenP
               </select>
             )}
             <button type="button" className="btn btn-primary" onClick={propose}>
-              <IconSend />
+              <IconSend size={16} />
               Propose to group
             </button>
           </div>
@@ -187,13 +163,10 @@ export function PlannerScreen({ plannerItems, favItems, groups }: PlannerScreenP
           <div className={styles.days}>
             {dayGroups.map((g) => (
               <div key={g.day}>
-                <div className={styles.dayHead}>
-                  <span className={styles.dayNum}>{g.day}</span>
-                  <h2 className={styles.dayLabel}>{g.label}</h2>
-                </div>
-                <div className={styles.dayItems}>
+                <h2 className={styles.dayLabel}>{g.label}</h2>
+                <div className="rows">
                   {g.items.map((p) => (
-                    <div key={p.id} className={`card ${styles.item}`}>
+                    <div key={p.id} className={styles.item}>
                       <button
                         type="button"
                         className={`washed ${styles.thumb}`}
@@ -204,7 +177,7 @@ export function PlannerScreen({ plannerItems, favItems, groups }: PlannerScreenP
                       </button>
                       <button type="button" className={styles.itemText} onClick={() => openPlace(p.id)}>
                         <span style={{ fontWeight: 600, display: 'block' }}>{p.name}</span>
-                        <span style={{ fontSize: 13, color: 'var(--color-neutral-600)' }}>
+                        <span style={{ fontSize: 14, color: 'var(--color-neutral-700)' }}>
                           {p.cat} · {p.city}
                         </span>
                       </button>
@@ -215,7 +188,7 @@ export function PlannerScreen({ plannerItems, favItems, groups }: PlannerScreenP
                           aria-label={`Move ${p.name} to an earlier day`}
                           onClick={() => move(p.id, -1)}
                         >
-                          <IconUp />
+                          <IconChevronUp size={16} />
                         </button>
                         <button
                           type="button"
@@ -223,7 +196,7 @@ export function PlannerScreen({ plannerItems, favItems, groups }: PlannerScreenP
                           aria-label={`Move ${p.name} to a later day`}
                           onClick={() => move(p.id, 1)}
                         >
-                          <IconDown />
+                          <IconChevronDown size={16} />
                         </button>
                         <button
                           type="button"
@@ -248,14 +221,14 @@ export function PlannerScreen({ plannerItems, favItems, groups }: PlannerScreenP
           <h2 className={styles.h2}>Favourites</h2>
           <div className={styles.favGrid}>
             {favItems.map((f) => (
-              <article key={f.id} className={`card elev-sm ${styles.fav}`}>
+              <article key={f.id} className={styles.fav}>
                 <button type="button" className={styles.favBtn} onClick={() => openPlace(f.id)}>
                   <div className={`washed ${styles.favMedia}`}>
                     <Photo src={img(`poi-${f.id}`, 200, 160)} alt="" />
                   </div>
-                  <div style={{ padding: '12px 14px' }}>
-                    <div style={{ fontWeight: 600, fontSize: 15 }}>{f.name}</div>
-                    <div style={{ fontSize: 12, color: 'var(--color-neutral-600)' }}>{f.city}</div>
+                  <div style={{ paddingTop: 10 }}>
+                    <div style={{ fontWeight: 600, fontSize: 16 }}>{f.name}</div>
+                    <div style={{ fontSize: 12, color: 'var(--color-neutral-700)' }}>{f.city}</div>
                   </div>
                 </button>
               </article>
