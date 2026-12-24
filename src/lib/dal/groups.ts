@@ -5,6 +5,7 @@ import { cacheLife, cacheTag } from 'next/cache';
 import { db } from '@/db';
 import * as schema from '@/db/schema';
 import { tags } from '@/lib/cache-tags';
+import { PAGE_SIZE } from '@/lib/paging';
 
 /* Reads for a trip's group space.
 
@@ -34,46 +35,67 @@ export function relativeTime(at: Date, now = new Date()): string {
   return at.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 }
 
-export async function getGroupMessages(tripId: string, viewerId: string) {
+/** Sorted rather than reversed, so rows sharing a timestamp keep their order. */
+export function oldestFirst<T extends { createdAt: Date }>(rows: T[]): T[] {
+  return rows.toSorted((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+}
+
+/** The newest `limit` messages, oldest first. */
+export async function getGroupMessages(tripId: string, viewerId: string, limit = PAGE_SIZE) {
   'use cache';
   cacheTag(tags.groupMessages(tripId));
   cacheLife('max');
-  const rows = await db.query.groupMessages.findMany({
-    where: eq(schema.groupMessages.tripId, tripId),
-    orderBy: (m) => asc(m.createdAt),
-    with: { author: true },
-  });
-
-  const organizers = await db.query.groupMembers.findMany({
-    where: (m, { and, eq: e }) => and(e(m.tripId, tripId), e(m.role, 'organizer')),
-  });
+  const [newest, organizers] = await Promise.all([
+    db.query.groupMessages.findMany({
+      where: eq(schema.groupMessages.tripId, tripId),
+      orderBy: (m) => desc(m.createdAt),
+      // One extra row tells us whether there are older ones.
+      limit: limit + 1,
+      with: { author: { columns: { name: true, initials: true } } },
+    }),
+    db.query.groupMembers.findMany({
+      where: (m, { and, eq: e }) => and(e(m.tripId, tripId), e(m.role, 'organizer')),
+      columns: { userId: true },
+    }),
+  ]);
   const organizerIds = new Set(organizers.map((o) => o.userId));
 
-  return rows.map((m) => ({
-    who: m.userId === viewerId ? 'You' : m.author.name,
-    initials: m.author.initials,
-    text: m.body,
-    mine: m.userId === viewerId,
-    isOrg: organizerIds.has(m.userId),
-  }));
+  return {
+    messages: oldestFirst(newest.slice(0, limit)).map((m) => ({
+      who: m.userId === viewerId ? 'You' : m.author.name,
+      initials: m.author.initials,
+      text: m.body,
+      mine: m.userId === viewerId,
+      isOrg: organizerIds.has(m.userId),
+    })),
+    hasOlder: newest.length > limit,
+  };
 }
 
-export async function getRouteComments(routeId: string, viewerId: string) {
+/** Every route's discussion in one query, keyed by route id. */
+export async function getRouteCommentsByRoute(routeIds: string[], viewerId: string) {
   'use cache';
-  cacheTag(tags.routeComments(routeId));
+  cacheTag(...routeIds.map(tags.routeComments));
   cacheLife('max');
   const rows = await db.query.routeComments.findMany({
-    where: eq(schema.routeComments.routeId, routeId),
+    where: inArray(schema.routeComments.routeId, routeIds),
     orderBy: (c) => asc(c.createdAt),
-    with: { author: true },
+    with: { author: { columns: { name: true, initials: true } } },
   });
 
-  return rows.map((c) => ({
-    who: c.userId === viewerId ? 'You' : c.author.name,
-    initials: c.author.initials,
-    ago: relativeTime(c.createdAt),
-    text: c.body,
-  }));
+  return Object.fromEntries(
+    routeIds.map((id) => [
+      id,
+      rows
+        .filter((c) => c.routeId === id)
+        .map((c) => ({
+          who: c.userId === viewerId ? 'You' : c.author.name,
+          initials: c.author.initials,
+          ago: relativeTime(c.createdAt),
+          text: c.body,
+        })),
+    ])
+  );
 }
 
 export async function getGroupUpdates(tripId: string) {
@@ -85,7 +107,13 @@ export async function getGroupUpdates(tripId: string) {
     orderBy: (u) => desc(u.createdAt),
   });
 
-  const authors = await db.query.users.findMany();
+  const authors = await db.query.users.findMany({
+    where: inArray(
+      schema.users.id,
+      rows.map((u) => u.authorId)
+    ),
+    columns: { id: true, name: true, initials: true },
+  });
   const byId = new Map(authors.map((a) => [a.id, a]));
 
   return rows.map((u) => ({
@@ -104,7 +132,7 @@ export async function getPendingRequests(tripId: string) {
   const rows = await db.query.joinRequests.findMany({
     where: (r, { and, eq: e }) => and(e(r.tripId, tripId), e(r.status, 'pending')),
     orderBy: (r) => asc(r.createdAt),
-    with: { user: true },
+    with: { user: { columns: { name: true, initials: true, home: true } } },
   });
 
   return rows.map((r) => ({
@@ -166,7 +194,7 @@ export async function getMembers(tripId: string) {
   const rows = await db.query.groupMembers.findMany({
     where: eq(schema.groupMembers.tripId, tripId),
     orderBy: (m) => asc(m.joinedAt),
-    with: { user: true },
+    with: { user: { columns: { name: true, initials: true } } },
   });
 
   return rows.map((m) => ({
@@ -219,7 +247,7 @@ export async function getExpenses(tripId: string, viewerId: string) {
   const rows = await db.query.expenses.findMany({
     where: eq(schema.expenses.tripId, tripId),
     orderBy: (e) => asc(e.createdAt),
-    with: { payer: true },
+    with: { payer: { columns: { name: true, initials: true } } },
   });
 
   const items = rows.map((e) => ({
@@ -275,7 +303,7 @@ export async function getGroupMedia(tripId: string) {
   const rows = await db.query.groupMedia.findMany({
     where: eq(schema.groupMedia.tripId, tripId),
     orderBy: (m) => desc(m.createdAt),
-    with: { uploader: true },
+    with: { uploader: { columns: { name: true, initials: true } } },
   });
   return rows.map((m) => ({
     id: m.id,
@@ -322,7 +350,7 @@ export async function getRouteProposals(tripId: string) {
   });
   if (proposals.length === 0) return [];
 
-  const [items, users, places] = await Promise.all([
+  const [items, users] = await Promise.all([
     db.query.routeProposalItems.findMany({
       where: inArray(
         schema.routeProposalItems.proposalId,
@@ -335,9 +363,16 @@ export async function getRouteProposals(tripId: string) {
         schema.users.id,
         proposals.map((p) => p.userId)
       ),
+      columns: { id: true, name: true, initials: true },
     }),
-    db.query.places.findMany(),
   ]);
+  const places = await db.query.places.findMany({
+    where: inArray(
+      schema.places.id,
+      items.map((i) => i.placeId)
+    ),
+    columns: { id: true, name: true, cat: true },
+  });
 
   const userById = new Map(users.map((u) => [u.id, u]));
   const placeById = new Map(places.map((p) => [p.id, p]));

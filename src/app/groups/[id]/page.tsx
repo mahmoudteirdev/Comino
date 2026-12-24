@@ -11,7 +11,7 @@ import {
   getMyTripStandings,
   getPackingProgress,
   getPendingRequests,
-  getRouteComments,
+  getRouteCommentsByRoute,
   getRouteDecision,
   getRouteProposals,
   getRouteVotes,
@@ -26,6 +26,7 @@ import {
   getTripDocs,
   getTripMeta,
 } from '@/lib/dal/trips';
+import { shownCount } from '@/lib/paging';
 import { routes } from '@/lib/routes';
 import { GroupScreen } from './GroupScreen';
 
@@ -34,7 +35,13 @@ export const metadata: Metadata = {
   description: 'Chat, route, itinerary, packing and shared expenses for your trip.',
 };
 
-export default async function GroupPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function GroupPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ show?: string | string[] }>;
+}) {
   const { id } = await params;
 
   const trip = await getTrip(id);
@@ -69,10 +76,11 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
     );
   }
 
+  const { show } = await searchParams;
   const [
     detail,
     meta,
-    messages,
+    { messages, hasOlder: hasOlderMessages },
     updates,
     pendingRequests,
     members,
@@ -90,7 +98,7 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
   ] = await Promise.all([
     getTripDetail(id),
     getTripMeta(id),
-    getGroupMessages(id, actor.id),
+    getGroupMessages(id, actor.id, shownCount(show)),
     getGroupUpdates(id),
     getPendingRequests(id),
     getMembers(id),
@@ -110,10 +118,10 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
   const isOrganizer = members.some((m) => m.id === actor.id && m.org) || actor.role === 'admin';
   const discussionRoute = tripRoutes.find((r) => r.id === decision?.routeId) ?? tripRoutes[0];
 
-  const commentsEntries = await Promise.all(
-    tripRoutes.map(async (r) => [r.id, await getRouteComments(r.id, actor.id)] as const)
+  const commentsByRoute = await getRouteCommentsByRoute(
+    tripRoutes.map((r) => r.id),
+    actor.id
   );
-  const commentsByRoute = Object.fromEntries(commentsEntries);
 
   return (
     <GroupScreen
@@ -130,6 +138,7 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
       isMember={isMember}
       isOrganizer={isOrganizer}
       messages={messages}
+      hasOlderMessages={hasOlderMessages}
       updates={updates}
       pendingRequests={isOrganizer ? pendingRequests : []}
       members={members}

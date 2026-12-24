@@ -12,7 +12,9 @@
 import { useEffect, useOptimistic, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { openDm, sendDm } from '@/lib/actions/social';
+import { PAGE_SIZE } from '@/lib/paging';
 import { routes } from '@/lib/routes';
+import { useUrlState } from '@/lib/url-state';
 import { IconChevronLeft } from '@/components/ui/Icon';
 import styles from './DmScreen.module.css';
 
@@ -22,10 +24,12 @@ interface DmScreenProps {
   otherId: string;
   threadId: string | null;
   messages: { mine: boolean; text: string }[];
+  hasOlder: boolean;
 }
 
-export function DmScreen({ name, initials, otherId, threadId, messages }: DmScreenProps) {
+export function DmScreen({ name, initials, otherId, threadId, messages, hasOlder }: DmScreenProps) {
   const router = useRouter();
+  const { set: setUrl } = useUrlState();
   const [draft, setDraft] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -95,6 +99,16 @@ export function DmScreen({ name, initials, otherId, threadId, messages }: DmScre
         </header>
 
         <div className={styles.stream}>
+          {hasOlder && (
+            <button
+              type="button"
+              className="btn btn-ghost"
+              style={{ alignSelf: 'center', flexShrink: 0 }}
+              onClick={() => setUrl({ show: messages.length + PAGE_SIZE })}
+            >
+              Load older
+            </button>
+          )}
           {optimistic.map((m, i) => (
             <div key={i} className={m.mine ? styles.mine : styles.other}>
               {m.text}

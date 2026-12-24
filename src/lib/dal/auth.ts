@@ -39,7 +39,19 @@ export const getSessionUser = cache(async (): Promise<Actor | null> => {
   const session = await auth();
   if (!session?.user?.id) return null;
 
-  const row = await db.query.users.findFirst({ where: eq(users.id, session.user.id) });
+  const row = await db.query.users.findFirst({
+    where: eq(users.id, session.user.id),
+    columns: {
+      id: true,
+      name: true,
+      initials: true,
+      email: true,
+      home: true,
+      role: true,
+      avatarUrl: true,
+      bio: true,
+    },
+  });
   if (!row) return null;
 
   return {

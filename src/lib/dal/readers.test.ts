@@ -41,8 +41,8 @@ describeDb('viewer-scoped reads', () => {
      not be able to receive each other's view of the same data. If a reader ever
      closes over the session instead of taking it as an argument, this fails. */
   it('marks a different set of messages as "mine" per viewer', async () => {
-    const asSam = await getGroupMessages('turtle', sam);
-    const asBen = await getGroupMessages('turtle', ben);
+    const { messages: asSam } = await getGroupMessages('turtle', sam);
+    const { messages: asBen } = await getGroupMessages('turtle', ben);
 
     expect(asSam).toHaveLength(asBen.length);
     expect(asSam.map((m) => m.mine)).not.toEqual(asBen.map((m) => m.mine));
@@ -56,7 +56,7 @@ describeDb('viewer-scoped reads', () => {
   });
 
   it('flags the organizer on their own messages only', async () => {
-    const msgs = await getGroupMessages('turtle', sam);
+    const { messages: msgs } = await getGroupMessages('turtle', sam);
     const org = msgs.filter((m) => m.isOrg);
     expect(org).toHaveLength(1);
     expect(org[0].text).toContain('Welcome everyone');
@@ -119,7 +119,7 @@ describeDb('social reads', () => {
 
   it('marks seeded notifications unread where the prototype did', async () => {
     const rows = await db.select().from(users).where(eq(users.email, 'sam@rivera.co'));
-    const notifs = await getNotifications(rows[0].id);
+    const { items: notifs } = await getNotifications(rows[0].id);
     expect(notifs).toHaveLength(4);
     expect(notifs.filter((n) => n.unread)).toHaveLength(2);
   });

@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getCurrentUser } from '@/lib/dal/auth';
 import { getDmConversation } from '@/lib/dal/social';
+import { shownCount } from '@/lib/paging';
 import { DmScreen } from './DmScreen';
 import styles from './DmScreen.module.css';
 
@@ -11,18 +12,24 @@ export const metadata: Metadata = { title: 'Message — Camino' };
 /* Per-viewer and keyed by the correspondent's name, so it reads on demand; the
    Suspense boundary shows the skeleton while that read resolves on navigation. */
 
-export default function DmPage({ params }: { params: Promise<{ name: string }> }) {
+interface DmPageProps {
+  params: Promise<{ name: string }>;
+  searchParams: Promise<{ show?: string | string[] }>;
+}
+
+export default function DmPage(props: DmPageProps) {
   return (
     <Suspense fallback={<DmFallback />}>
-      <DmThread params={params} />
+      <DmThread {...props} />
     </Suspense>
   );
 }
 
-async function DmThread({ params }: { params: Promise<{ name: string }> }) {
+async function DmThread({ params, searchParams }: DmPageProps) {
   const { name } = await params;
+  const { show } = await searchParams;
   const actor = await getCurrentUser();
-  const convo = await getDmConversation(actor.id, decodeURIComponent(name));
+  const convo = await getDmConversation(actor.id, decodeURIComponent(name), shownCount(show));
   if (!convo) notFound();
 
   return (
@@ -32,6 +39,7 @@ async function DmThread({ params }: { params: Promise<{ name: string }> }) {
       otherId={convo.otherId}
       threadId={convo.threadId}
       messages={convo.messages}
+      hasOlder={convo.hasOlder}
     />
   );
 }

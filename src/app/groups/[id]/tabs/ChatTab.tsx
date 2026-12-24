@@ -4,6 +4,7 @@ import { useEffect, useOptimistic, useRef, useState, useTransition } from 'react
 import { useRouter } from 'next/navigation';
 import { resolveRequest } from '@/lib/actions/trips';
 import { sendMessage } from '@/lib/actions/groups';
+import { PAGE_SIZE } from '@/lib/paging';
 import { useCamino } from '@/lib/state/store';
 import { useUrlState } from '@/lib/url-state';
 import { Photo, img } from '@/components/ui/Photo';
@@ -18,6 +19,7 @@ export function ChatTab({
   tripPlace,
   confirmedRouteId,
   messages,
+  hasOlderMessages,
   pendingRequests,
   isOrganizer,
 }: GroupData) {
@@ -85,6 +87,16 @@ export function ChatTab({
     <div className={styles.split}>
       <div className={`card ${styles.panel}`}>
         <div className={styles.stream}>
+          {hasOlderMessages && (
+            <button
+              type="button"
+              className="btn btn-ghost"
+              style={{ alignSelf: 'center', flexShrink: 0 }}
+              onClick={() => setUrl({ show: messages.length + PAGE_SIZE })}
+            >
+              Load older
+            </button>
+          )}
           {optimistic.length === 0 ? (
             <p style={{ color: 'var(--color-neutral-700)', fontSize: 14, textAlign: 'center', margin: 'auto 0' }}>
               No messages yet — say hello to your travel crew!

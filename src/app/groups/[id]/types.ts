@@ -7,7 +7,7 @@ import type {
   getGroupUpdates,
   getMembers,
   getPendingRequests,
-  getRouteComments,
+  getRouteCommentsByRoute,
   getRouteProposals,
   getRouteVotes,
 } from '@/lib/dal/groups';
@@ -33,7 +33,8 @@ export interface GroupData {
   effortLabel: string;
   isMember: boolean;
   isOrganizer: boolean;
-  messages: Resolved<typeof getGroupMessages>;
+  messages: Resolved<typeof getGroupMessages>['messages'];
+  hasOlderMessages: boolean;
   updates: Resolved<typeof getGroupUpdates>;
   pendingRequests: Resolved<typeof getPendingRequests>;
   members: Resolved<typeof getMembers>;
@@ -43,7 +44,7 @@ export interface GroupData {
   /** The route whose discussion opens by default — confirmed, else the first. */
   discussionRouteId: string | null;
   confirmedRouteId: string | null;
-  commentsByRoute: Record<string, Resolved<typeof getRouteComments>>;
+  commentsByRoute: Resolved<typeof getRouteCommentsByRoute>;
   stops: Resolved<typeof getStops>;
   itinerary: Resolved<typeof getItinerary>;
   packingTemplate: Resolved<typeof getPackingTemplate>;

@@ -352,6 +352,7 @@ export async function triggerSos(input: unknown): Promise<ActionResult<{ id: str
     });
     const admins = await db.query.users.findMany({
       where: eq(schema.users.role, 'admin'),
+      columns: { id: true },
     });
     const recipients = new Set([
       ...organizers.map((o) => o.userId),

@@ -167,7 +167,10 @@ export async function resolveRequest(input: unknown): Promise<ActionResult> {
     );
     refresh(tags.trip(request.tripId), tags.trips);
 
-    const applicant = await db.query.users.findFirst({ where: eq(schema.users.id, request.userId) });
+    const applicant = await db.query.users.findFirst({
+      where: eq(schema.users.id, request.userId),
+      columns: { name: true, email: true },
+    });
     if (applicant?.email) {
       sendAfterResponse(() =>
         sendRequestResolvedEmail({

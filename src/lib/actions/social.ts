@@ -212,7 +212,10 @@ export async function openDm(input: unknown): Promise<ActionResult<{ threadId: s
 
     if (withUserId === actor.id) throw new ActionError('You cannot message yourself');
 
-    const other = await db.query.users.findFirst({ where: eq(schema.users.id, withUserId) });
+    const other = await db.query.users.findFirst({
+      where: eq(schema.users.id, withUserId),
+      columns: { id: true },
+    });
     if (!other) throw new NotFoundError('That person no longer has an account');
 
     // The table's check constraint requires user_a < user_b, so order the pair.

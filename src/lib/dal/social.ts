@@ -1,14 +1,15 @@
 import 'server-only';
 
-import { and, asc, desc, eq, inArray, isNull, or } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull, ne, or } from 'drizzle-orm';
 import { cacheLife, cacheTag } from 'next/cache';
 import { db } from '@/db';
 import * as schema from '@/db/schema';
 import { IMPACT, REVIEWS } from '@/data/social';
 import { tags } from '@/lib/cache-tags';
 import { resolvePhotoUrl } from '@/lib/media';
+import { PAGE_SIZE } from '@/lib/paging';
 import type { Impact, Trip } from '@/data/types';
-import { relativeTime } from './groups';
+import { oldestFirst, relativeTime } from './groups';
 
 /* Reviews, notifications, messaging, favourites and the planner.
 
@@ -48,7 +49,7 @@ export async function getReviews(tripId: string): Promise<ReviewSetView> {
   const rows = await db.query.reviews.findMany({
     where: (r, { and, eq: e }) => and(e(r.tripId, tripId), e(r.status, 'published')),
     orderBy: (r) => desc(r.createdAt),
-    with: { author: true, photos: true },
+    with: { author: { columns: { name: true, initials: true } }, photos: true },
   });
 
   const count = rows.length;
@@ -91,23 +92,28 @@ export async function getImpact(): Promise<Impact> {
   return IMPACT;
 }
 
-export async function getNotifications(userId: string) {
+export async function getNotifications(userId: string, limit = PAGE_SIZE) {
   'use cache';
   cacheTag(tags.userNotifications(userId));
   cacheLife('max');
   const rows = await db.query.notifications.findMany({
     where: eq(schema.notifications.userId, userId),
     orderBy: (n) => desc(n.createdAt),
+    // One extra row tells us whether there are older ones.
+    limit: limit + 1,
   });
 
-  return rows.map((n) => ({
-    id: n.id,
-    kind: n.kind,
-    title: n.title,
-    body: n.body,
-    when: relativeTime(n.createdAt),
-    unread: n.readAt === null,
-  }));
+  return {
+    items: rows.slice(0, limit).map((n) => ({
+      id: n.id,
+      kind: n.kind,
+      title: n.title,
+      body: n.body,
+      when: relativeTime(n.createdAt),
+      unread: n.readAt === null,
+    })),
+    hasOlder: rows.length > limit,
+  };
 }
 
 /** The notification switches for the settings screen, keyed as it renders them. */
@@ -143,6 +149,7 @@ export async function getDmThreads(userId: string) {
   const otherIds = threads.map((t) => (t.userA === userId ? t.userB : t.userA));
   const others = await db.query.users.findMany({
     where: inArray(schema.users.id, otherIds),
+    columns: { id: true, name: true, initials: true },
   });
   const byId = new Map(others.map((u) => [u.id, u]));
 
@@ -159,21 +166,30 @@ export async function getDmThreads(userId: string) {
 }
 
 export async function getContactableUsers(userId: string) {
-  const rows = await db.query.users.findMany({ orderBy: (u) => asc(u.name) });
-  return rows
-    .filter((u) => u.id !== userId && u.role !== 'admin')
-    .map((u) => ({ id: u.id, name: u.name, initials: u.initials, role: u.role }));
+  return db.query.users.findMany({
+    where: and(ne(schema.users.id, userId), ne(schema.users.role, 'admin')),
+    orderBy: (u) => asc(u.name),
+    columns: { id: true, name: true, initials: true, role: true },
+  });
 }
 
-export async function getDmMessages(threadId: string, viewerId: string) {
+/** The newest `limit` messages, oldest first. */
+export async function getDmMessages(threadId: string, viewerId: string, limit = PAGE_SIZE) {
   'use cache';
   cacheTag(tags.dmMessages(threadId));
   cacheLife('max');
   const rows = await db.query.dmMessages.findMany({
     where: eq(schema.dmMessages.threadId, threadId),
-    orderBy: (m) => asc(m.createdAt),
+    orderBy: (m) => desc(m.createdAt),
+    limit: limit + 1,
   });
-  return rows.map((m) => ({ mine: m.senderId === viewerId, text: m.body }));
+  return {
+    messages: oldestFirst(rows.slice(0, limit)).map((m) => ({
+      mine: m.senderId === viewerId,
+      text: m.body,
+    })),
+    hasOlder: rows.length > limit,
+  };
 }
 
 /* The conversation for one DM screen, resolved from the correspondent's name.
@@ -182,20 +198,32 @@ export async function getDmMessages(threadId: string, viewerId: string) {
    user, then to the thread. A thread may not exist yet — the first message
    creates it — so threadId is nullable and the messages start empty. Returns
    null when no such person exists, which the page turns into a 404. */
-export async function getDmConversation(viewerId: string, name: string) {
+export async function getDmConversation(viewerId: string, name: string, limit = PAGE_SIZE) {
   'use cache';
   cacheLife('max');
   // A send from either side invalidates dmThreads for both correspondents, so
   // the viewer's thread tag alone catches new messages in either direction.
   cacheTag(tags.dmThreads(viewerId));
 
-  const other = await db.query.users.findFirst({ where: eq(schema.users.name, name) });
+  const other = await db.query.users.findFirst({
+    where: eq(schema.users.name, name),
+    columns: { id: true, name: true, initials: true },
+  });
   if (!other || other.id === viewerId) return null;
 
   const threadId = await findDmThread(viewerId, other.id);
   if (threadId) cacheTag(tags.dmMessages(threadId));
-  const messages = threadId ? await getDmMessages(threadId, viewerId) : [];
-  return { otherId: other.id, name: other.name, initials: other.initials, threadId, messages };
+  const { messages, hasOlder } = threadId
+    ? await getDmMessages(threadId, viewerId, limit)
+    : { messages: [], hasOlder: false };
+  return {
+    otherId: other.id,
+    name: other.name,
+    initials: other.initials,
+    threadId,
+    messages,
+    hasOlder,
+  };
 }
 
 /** Find an existing thread between two people, ordering the pair as stored. */
@@ -405,7 +433,18 @@ export async function getNavSummary(userId: string) {
 
 export async function getUserProfileData(userId: string) {
   const [user, memberships, bookings, checkins] = await Promise.all([
-    db.query.users.findFirst({ where: eq(schema.users.id, userId) }),
+    db.query.users.findFirst({
+      where: eq(schema.users.id, userId),
+      columns: {
+        name: true,
+        initials: true,
+        avatarUrl: true,
+        bio: true,
+        home: true,
+        createdAt: true,
+        referralCode: true,
+      },
+    }),
     db.query.groupMembers.findMany({
       where: eq(schema.groupMembers.userId, userId),
       with: { trip: { with: { detail: true } } },

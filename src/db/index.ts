@@ -15,7 +15,7 @@ const globalForDb = globalThis as unknown as {
 };
 
 /* A larger pool than the scripts' default: the console reads fan out to ~30
-   queries per load (getConsoleData, with getAnalytics querying per trip), and
+   queries per load (getConsoleData), and
    they share this one pool with every other in-flight request. 20 keeps that
    burst from starving other requests against Neon's pooler. */
 const instance = globalForDb.caminoDb ?? createDb(env.DATABASE_URL, { max: 20 });

@@ -154,12 +154,16 @@ export async function getAlerts(orgId: string) {
   const tripIds = trips.map((t) => t.id);
   const alerts: { kind: string; text: string; cta: string }[] = [];
 
-  const pending = tripIds.length
-    ? await db.query.joinRequests.findMany({
-        where: (r, { and, eq: e }) => and(e(r.status, 'pending')),
-      })
-    : [];
-  const mine = pending.filter((r) => tripIds.includes(r.tripId));
+  const [mine, decisions] = await Promise.all([
+    db.query.joinRequests.findMany({
+      where: (r, { and, eq: e }) => and(inArray(r.tripId, tripIds), e(r.status, 'pending')),
+      columns: { id: true },
+    }),
+    db.query.routeDecisions.findMany({
+      where: inArray(schema.routeDecisions.tripId, tripIds),
+      columns: { tripId: true },
+    }),
+  ]);
 
   if (mine.length > 0) {
     alerts.push({
@@ -169,23 +173,14 @@ export async function getAlerts(orgId: string) {
     });
   }
 
-  const undecided = await Promise.all(
-    trips.map(async (t) => ({
-      trip: t,
-      decision: await db.query.routeDecisions.findFirst({
-        where: eq(schema.routeDecisions.tripId, t.id),
-      }),
-    }))
-  );
-  for (const { trip, decision } of undecided) {
-    if (!decision) {
-      alerts.push({
-        kind: 'info',
-        text: `${trip.name} has no confirmed route yet.`,
-        cta: 'Confirm a route',
-      });
-      break;
-    }
+  const decided = new Set(decisions.map((d) => d.tripId));
+  const undecided = trips.find((t) => !decided.has(t.id));
+  if (undecided) {
+    alerts.push({
+      kind: 'info',
+      text: `${undecided.name} has no confirmed route yet.`,
+      cta: 'Confirm a route',
+    });
   }
 
   const nearlyFull = trips.filter((t) => t.capacity - t.seatsTaken === 1);
@@ -202,23 +197,22 @@ export async function getAlerts(orgId: string) {
 
 export async function getOrgActivity(orgId: string) {
   const trips = await db.query.trips.findMany({ where: eq(schema.trips.orgId, orgId) });
-  const tripIds = new Set(trips.map((t) => t.id));
-
   const messages = await db.query.groupMessages.findMany({
+    where: inArray(
+      schema.groupMessages.tripId,
+      trips.map((t) => t.id)
+    ),
     orderBy: (m) => desc(m.createdAt),
-    limit: 20,
-    with: { author: true },
+    limit: 4,
+    with: { author: { columns: { name: true, initials: true } } },
   });
 
-  return messages
-    .filter((m) => tripIds.has(m.tripId))
-    .slice(0, 4)
-    .map((m) => ({
-      initials: m.author.initials,
-      who: m.author.name,
-      text: 'posted in the group chat',
-      when: relativeTime(m.createdAt),
-    }));
+  return messages.map((m) => ({
+    initials: m.author.initials,
+    who: m.author.name,
+    text: 'posted in the group chat',
+    when: relativeTime(m.createdAt),
+  }));
 }
 
 /** Signups per week, for the dashboard sparkline. */
@@ -278,7 +272,7 @@ export async function getRoster(tripId: string) {
   const members = await db.query.groupMembers.findMany({
     where: eq(schema.groupMembers.tripId, tripId),
     orderBy: (m) => asc(m.joinedAt),
-    with: { user: true },
+    with: { user: { columns: { name: true, initials: true } } },
   });
 
   const bookings = await db.query.bookings.findMany({
@@ -305,7 +299,7 @@ export async function getModerationQueue() {
   const rows = await db.query.reviews.findMany({
     where: eq(schema.reviews.status, 'pending'),
     orderBy: (r) => desc(r.createdAt),
-    with: { author: true, trip: true },
+    with: { author: { columns: { name: true } }, trip: { columns: { name: true } } },
   });
 
   return rows.map((r) => ({
@@ -323,7 +317,7 @@ export async function getFlaggedReviews() {
     where: (r, { and, eq: e, isNotNull }) =>
       and(e(r.status, 'published'), isNotNull(r.flagReason)),
     orderBy: (r) => desc(r.createdAt),
-    with: { author: true, trip: true },
+    with: { author: { columns: { name: true } }, trip: { columns: { name: true } } },
   });
 
   return rows.map((r) => ({
@@ -341,7 +335,7 @@ export async function getFlaggedReviews() {
 export async function getOrgs() {
   const rows = await db.query.orgs.findMany({
     orderBy: (o) => asc(o.name),
-    with: { trips: true },
+    with: { trips: { columns: { id: true } } },
   });
 
   return rows.map((o) => ({
@@ -377,7 +371,10 @@ export async function getNgoProfile(idOrSlug: string) {
   ]);
 
   const contactUser = orgMember
-    ? await db.query.users.findFirst({ where: eq(schema.users.id, orgMember.userId) })
+    ? await db.query.users.findFirst({
+        where: eq(schema.users.id, orgMember.userId),
+        columns: { name: true },
+      })
     : null;
 
   return {
@@ -434,13 +431,17 @@ export async function getOrgTrips(orgId: string) {
 }
 
 export async function getPlatformUsers() {
-  const rows = await db.query.users.findMany({ orderBy: (u) => asc(u.name) });
-
-  const memberships = await db.select().from(schema.groupMembers);
-  const tripsByUser = new Map<string, number>();
-  for (const m of memberships) {
-    tripsByUser.set(m.userId, (tripsByUser.get(m.userId) ?? 0) + 1);
-  }
+  const [rows, memberships] = await Promise.all([
+    db.query.users.findMany({
+      orderBy: (u) => asc(u.name),
+      columns: { id: true, name: true, initials: true, role: true, status: true, createdAt: true },
+    }),
+    db
+      .select({ userId: schema.groupMembers.userId, c: sql<number>`count(*)::int` })
+      .from(schema.groupMembers)
+      .groupBy(schema.groupMembers.userId),
+  ]);
+  const tripsByUser = new Map(memberships.map((m) => [m.userId, m.c]));
 
   return rows.map((u) => ({
     name: u.name,
@@ -459,30 +460,40 @@ export async function getAnalytics(orgId: string) {
     orderBy: (t) => asc(t.id),
   });
 
-  return Promise.all(
-    trips.map(async (t) => {
-      const requests = await db
-        .select({ c: sql<number>`count(*)::int` })
-        .from(schema.joinRequests)
-        .where(eq(schema.joinRequests.tripId, t.id));
+  const tripIds = trips.map((t) => t.id);
 
-      const booked = await db
-        .select({ c: sql<number>`count(*)::int`, paid: sql<number>`coalesce(sum(${schema.bookings.paidCents}),0)::int` })
-        .from(schema.bookings)
-        .where(eq(schema.bookings.tripId, t.id));
+  const [requests, booked] = await Promise.all([
+    db
+      .select({ tripId: schema.joinRequests.tripId, c: sql<number>`count(*)::int` })
+      .from(schema.joinRequests)
+      .where(inArray(schema.joinRequests.tripId, tripIds))
+      .groupBy(schema.joinRequests.tripId),
+    db
+      .select({
+        tripId: schema.bookings.tripId,
+        c: sql<number>`count(*)::int`,
+        paid: sql<number>`coalesce(sum(${schema.bookings.paidCents}),0)::int`,
+      })
+      .from(schema.bookings)
+      .where(inArray(schema.bookings.tripId, tripIds))
+      .groupBy(schema.bookings.tripId),
+  ]);
+  const requestsByTrip = new Map(requests.map((r) => [r.tripId, r.c]));
+  const bookedByTrip = new Map(booked.map((b) => [b.tripId, b]));
 
-      const req = requests[0].c;
-      const bk = booked[0].c;
+  return trips.map((t) => {
+    // Trips with no rows are absent from the grouped results.
+    const req = requestsByTrip.get(t.id) ?? 0;
+    const bk = bookedByTrip.get(t.id)?.c ?? 0;
 
-      return {
-        name: t.name,
-        requests: req,
-        booked: bk,
-        revenue: euro(booked[0].paid),
-        conv: req === 0 ? '—' : `${Math.round((bk / req) * 100)}%`,
-      };
-    })
-  );
+    return {
+      name: t.name,
+      requests: req,
+      booked: bk,
+      revenue: euro(bookedByTrip.get(t.id)?.paid ?? 0),
+      conv: req === 0 ? '—' : `${Math.round((bk / req) * 100)}%`,
+    };
+  });
 }
 
 /* The organizer's finances view: committed funds, what has paid out, the next
@@ -513,6 +524,7 @@ export async function getFinances(orgId: string) {
   const bookers = bookingRows.length
     ? await db.query.users.findMany({
         where: inArray(schema.users.id, bookingRows.map((b) => b.userId)),
+        columns: { id: true, name: true },
       })
     : [];
   const bookerName = new Map(bookers.map((u) => [u.id, u.name]));
@@ -638,6 +650,7 @@ export async function getConsoleData(isAdmin: boolean, orgId: string) {
           schema.users.id,
           teamRows.map((t) => t.userId)
         ),
+        columns: { id: true, name: true, initials: true, email: true },
       })
     : [];
   const teamUserById = new Map(teamUsers.map((u) => [u.id, u]));

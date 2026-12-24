@@ -11,16 +11,26 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { getNotifications } from '@/lib/dal/social';
 import { markNotificationsRead } from '@/lib/actions/social';
+import { PAGE_SIZE } from '@/lib/paging';
 import { routes } from '@/lib/routes';
+import { useUrlState } from '@/lib/url-state';
 import styles from './InboxScreen.module.css';
 
-type Notifications = Awaited<ReturnType<typeof getNotifications>>;
+type Notifications = Awaited<ReturnType<typeof getNotifications>>['items'];
 
-export function InboxScreen({ notifications }: { notifications: Notifications }) {
+export function InboxScreen({
+  notifications,
+  hasOlder,
+}: {
+  notifications: Notifications;
+  hasOlder: boolean;
+}) {
   const router = useRouter();
+  const { set: setUrl } = useUrlState();
   const [pending, startTransition] = useTransition();
 
-  const anyUnread = notifications.some((n) => n.unread);
+  // Older notifications that are not loaded may still be unread.
+  const anyUnread = hasOlder || notifications.some((n) => n.unread);
 
   function markAllRead() {
     startTransition(async () => {
@@ -71,6 +81,16 @@ export function InboxScreen({ notifications }: { notifications: Notifications })
             </li>
           ))}
         </ul>
+      )}
+      {hasOlder && (
+        <button
+          type="button"
+          className="btn btn-ghost"
+          style={{ display: 'block', margin: '14px auto 0' }}
+          onClick={() => setUrl({ show: notifications.length + PAGE_SIZE })}
+        >
+          Load older
+        </button>
       )}
     </main>
   );

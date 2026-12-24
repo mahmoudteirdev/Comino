@@ -242,7 +242,7 @@ export async function getTripMeta(tripId: string) {
 
   const orgMember = await db.query.groupMembers.findFirst({
     where: (m, { and, eq: e }) => and(e(m.tripId, tripId), e(m.role, 'organizer')),
-    with: { user: true },
+    with: { user: { columns: { name: true, initials: true } } },
   });
 
   return {
