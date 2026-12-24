@@ -5,6 +5,7 @@ import '@/styles/shell.css';
 import { SessionProvider } from 'next-auth/react';
 import { CaminoProvider } from '@/lib/state/store';
 import { AppShell } from '@/components/shell/AppShell';
+import { SpeedMonitor } from '@/components/shell/SpeedMonitor';
 
 /* The design system pairs Caprasimo headings with Figtree body text, bundled
    locally so builds never fail when external Google Font servers flake. */
@@ -61,6 +62,8 @@ export default function RootLayout({
             <AppShell>{children}</AppShell>
           </CaminoProvider>
         </SessionProvider>
+        {/* The script it loads is only served by Vercel. */}
+        {process.env.VERCEL && <SpeedMonitor />}
       </body>
     </html>
   );
