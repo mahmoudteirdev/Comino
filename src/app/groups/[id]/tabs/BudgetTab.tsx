@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { addExpense, settleExpense } from '@/lib/actions/groups';
-import { useCamino } from '@/lib/state/store';
+import { useCaminoActions } from '@/lib/state/store';
 import type { GroupData } from '../types';
 import styles from './Tabs.module.css';
 
@@ -11,7 +11,7 @@ const euro = (cents: number) => `€${(cents / 100).toLocaleString('en-IE')}`;
 
 export function BudgetTab({ tripId, expenses, members }: GroupData) {
   const router = useRouter();
-  const { showToast } = useCamino();
+  const { showToast } = useCaminoActions();
   const [, startTransition] = useTransition();
 
   const [showAdd, setShowAdd] = useState(false);

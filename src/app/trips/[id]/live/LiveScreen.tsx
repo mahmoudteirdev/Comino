@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { ScheduleItem, Trip } from '@/lib/types';
 import { checkIn } from '@/lib/actions/groups';
-import { useCamino } from '@/lib/state/store';
+import { useCaminoActions } from '@/lib/state/store';
 import { routes } from '@/lib/routes';
 import { IconAlert, IconCheck, IconChevronLeft } from '@/components/ui/Icon';
 import styles from './LiveScreen.module.css';
@@ -27,7 +27,7 @@ export function LiveScreen({
   checkedIn,
   onsite,
 }: LiveScreenProps) {
-  const { showToast } = useCamino();
+  const { showToast } = useCaminoActions();
   const router = useRouter();
   const [optimisticIn, setOptimisticIn] = useState(false);
   const [pending, startTransition] = useTransition();

@@ -1,12 +1,12 @@
 'use client';
 
-import { useCamino } from '@/lib/state/store';
+import { useCaminoActions } from '@/lib/state/store';
 import { RouteMapLazy } from '@/components/map/RouteMapLazy';
 import type { GroupData } from '../types';
 import styles from './Tabs.module.css';
 
 export function MapTab({ stops, confirmedRouteId, routes }: GroupData) {
-  const { set } = useCamino();
+  const { set } = useCaminoActions();
 
   /* Coordinates come from the stops table now, not a hard-coded array — a trip
      with different stops maps correctly instead of always plotting Costa Rica. */

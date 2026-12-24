@@ -8,7 +8,7 @@ import { useRouter } from 'next/navigation';
 import type { Trip } from '@/lib/types';
 import type { TripStanding } from '@/lib/dal/groups';
 import { toggleSaveTrip } from '@/lib/actions/social';
-import { useCamino } from '@/lib/state/store';
+import { useCaminoActions } from '@/lib/state/store';
 import { routes } from '@/lib/routes';
 import { Photo } from '@/components/ui/Photo';
 import { IconBookmark } from '@/components/ui/Icon';
@@ -43,7 +43,7 @@ export function TripCard({
   priority?: boolean;
 }) {
   const router = useRouter();
-  const { showToast } = useCamino();
+  const { showToast } = useCaminoActions();
   const [, startTransition] = useTransition();
   const [optimisticSaved, setOptimisticSaved] = useState<boolean | null>(null);
   const isSaved = optimisticSaved ?? saved;

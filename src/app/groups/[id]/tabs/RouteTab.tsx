@@ -3,7 +3,7 @@
 import { useOptimistic, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { addComment, confirmRoute, toggleRouteVote } from '@/lib/actions/groups';
-import { useCamino } from '@/lib/state/store';
+import { useCaminoActions } from '@/lib/state/store';
 import { Photo } from '@/components/ui/Photo';
 import { TripTerrainLazy } from '@/components/three/TripTerrainLazy';
 import { IconHeart, IconMessage } from '@/components/ui/Icon';
@@ -24,7 +24,7 @@ export function RouteTab({
   isOrganizer,
 }: GroupData) {
   const router = useRouter();
-  const { showToast } = useCamino();
+  const { showToast } = useCaminoActions();
   const [selectedRouteId, setSelectedRouteId] = useState<string | null>(
     discussionRouteId ?? routes[0]?.id ?? null
   );

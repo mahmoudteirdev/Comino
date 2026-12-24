@@ -19,7 +19,7 @@ import { useRouter } from 'next/navigation';
 import type { Place } from '@/lib/types';
 import type { AtlasTree } from '@/lib/dal/atlas';
 import { toggleFavorite, togglePlan } from '@/lib/actions/social';
-import { useCamino } from '@/lib/state/store';
+import { useCaminoActions } from '@/lib/state/store';
 import { useUrlState } from '@/lib/url-state';
 import { routes } from '@/lib/routes';
 import { Photo, img } from '@/components/ui/Photo';
@@ -66,7 +66,7 @@ export function ExploreScreen({
   tripPins = [],
   isGuest = false,
 }: ExploreScreenProps) {
-  const { showToast } = useCamino();
+  const { showToast } = useCaminoActions();
   const { get, set } = useUrlState();
   const router = useRouter();
   const [, startTransition] = useTransition();

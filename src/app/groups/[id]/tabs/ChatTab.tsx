@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { resolveRequest } from '@/lib/actions/trips';
 import { sendMessage } from '@/lib/actions/groups';
 import { PAGE_SIZE } from '@/lib/paging';
-import { useCamino } from '@/lib/state/store';
+import { useCaminoActions } from '@/lib/state/store';
 import { useUrlState } from '@/lib/url-state';
 import { Photo, img } from '@/components/ui/Photo';
 import { IconCheck, IconX } from '@/components/ui/Icon';
@@ -23,8 +23,8 @@ export function ChatTab({
   pendingRequests,
   isOrganizer,
 }: GroupData) {
-  const { set } = useCamino();
-  const { set: setUrl } = useUrlState();
+  const { set } = useCaminoActions();
+  const { set: setUrl, setLocal } = useUrlState();
   const router = useRouter();
   const [draft, setDraft] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -48,7 +48,7 @@ export function ChatTab({
 
   function goTab(tab: string) {
     set({ tab });
-    setUrl({ tab });
+    setLocal({ tab });
   }
 
   async function send(e: React.FormEvent) {

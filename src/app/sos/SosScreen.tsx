@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { triggerSos } from '@/lib/actions/groups';
-import { useCaminoActions } from '@/lib/state/actions';
+import { useCaminoActions } from '@/lib/state/store';
 import { routes } from '@/lib/routes';
 import { IconChevronLeft, IconMapPin, IconPhone } from '@/components/ui/Icon';
 import styles from './SosScreen.module.css';

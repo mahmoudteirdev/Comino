@@ -7,7 +7,10 @@
    state (open tab/section, draft filters, the tour position, a toast) and
    persists nothing — that all lives in Postgres. `hydrated` remains as the
    "client has mounted and handlers are attached" signal the E2E waits on, so a
-   test never clicks a button whose handler is not wired yet. */
+   test never clicks a button whose handler is not wired yet.
+
+   Three contexts, so a component re-renders only for what it reads: the state,
+   the actions (which never change), and the toast. */
 
 import {
   createContext,
@@ -17,6 +20,7 @@ import {
   useMemo,
   useReducer,
   useRef,
+  useState,
   type ReactNode,
 } from 'react';
 import { INITIAL_STATE } from './initial';
@@ -45,21 +49,28 @@ function reducer(store: Store, action: Action): Store {
   }
 }
 
-interface CaminoContextValue {
+interface CaminoStateValue {
   state: CaminoState;
-  /** Mirrors the prototype's `set(patch)` / `setState(fn)` pair. */
-  set: (patch: Patch) => void;
-  update: (fn: (s: CaminoState) => Patch) => void;
-  showToast: (msg: string) => void;
   /** False until the client has mounted, so screens avoid acting on dead markup. */
   hydrated: boolean;
 }
 
-const CaminoContext = createContext<CaminoContextValue | null>(null);
+interface CaminoActions {
+  /** Mirrors the prototype's `set(patch)` / `setState(fn)` pair. */
+  set: (patch: Patch) => void;
+  update: (fn: (s: CaminoState) => Patch) => void;
+  /** Shows a message briefly; an empty one dismisses it. */
+  showToast: (msg: string) => void;
+}
+
+const StateContext = createContext<CaminoStateValue | null>(null);
+const ActionsContext = createContext<CaminoActions | null>(null);
+const ToastContext = createContext('');
 
 export function CaminoProvider({ children }: { children: ReactNode }) {
   const [store, dispatch] = useReducer(reducer, { data: INITIAL_STATE, hydrated: false });
   const { data: state, hydrated } = store;
+  const [toast, setToast] = useState('');
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   // Flip `hydrated` once the client has mounted.
@@ -76,24 +87,38 @@ export function CaminoProvider({ children }: { children: ReactNode }) {
   );
 
   const showToast = useCallback((msg: string) => {
-    dispatch({ type: 'patch', patch: { toast: msg } });
+    setToast(msg);
     clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(
-      () => dispatch({ type: 'patch', patch: { toast: '' } }),
-      TOAST_MS
-    );
+    toastTimer.current = setTimeout(() => setToast(''), TOAST_MS);
   }, []);
 
-  const value = useMemo(
-    () => ({ state, set, update, showToast, hydrated }),
-    [state, set, update, showToast, hydrated]
-  );
+  const stateValue = useMemo(() => ({ state, hydrated }), [state, hydrated]);
+  const actions = useMemo(() => ({ set, update, showToast }), [set, update, showToast]);
 
-  return <CaminoContext.Provider value={value}>{children}</CaminoContext.Provider>;
+  return (
+    <ActionsContext.Provider value={actions}>
+      <StateContext.Provider value={stateValue}>
+        <ToastContext.Provider value={toast}>{children}</ToastContext.Provider>
+      </StateContext.Provider>
+    </ActionsContext.Provider>
+  );
 }
 
-export function useCamino(): CaminoContextValue {
-  const ctx = useContext(CaminoContext);
+/** State and actions. Re-renders on every state change; prefer useCaminoActions
+    when the component only calls them. */
+export function useCamino(): CaminoStateValue & CaminoActions {
+  const ctx = useContext(StateContext);
+  const actions = useCaminoActions();
   if (!ctx) throw new Error('useCamino must be used inside <CaminoProvider>');
+  return { ...ctx, ...actions };
+}
+
+export function useCaminoActions(): CaminoActions {
+  const ctx = useContext(ActionsContext);
+  if (!ctx) throw new Error('useCaminoActions must be used inside <CaminoProvider>');
   return ctx;
+}
+
+export function useToast(): string {
+  return useContext(ToastContext);
 }

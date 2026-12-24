@@ -10,8 +10,7 @@ const fileEnv = loadEnv('development', process.cwd(), '');
 
 export default defineConfig({
   plugins: [react()],
-  // Vite resolves the "@/*" paths from tsconfig natively; the vite-tsconfig-paths
-  // plugin is no longer needed for this.
+  // Vite resolves the "@/*" paths from tsconfig natively.
   resolve: {
     tsconfigPaths: true,
     alias: {

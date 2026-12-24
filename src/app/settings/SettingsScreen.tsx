@@ -9,7 +9,7 @@ import { useRouter } from 'next/navigation';
 import type { getPreferences } from '@/lib/dal/social';
 import { updatePreferences } from '@/lib/actions/social';
 import { changePassword, signOutAction } from '@/lib/actions/auth';
-import { useCamino } from '@/lib/state/store';
+import { useCaminoActions } from '@/lib/state/store';
 import { routes } from '@/lib/routes';
 import { Toggle } from '@/components/ui/Toggle';
 import { IconChevronLeft } from '@/components/ui/Icon';
@@ -33,7 +33,7 @@ const FIELD: Record<PrefKey, 'notifyRequests' | 'notifyMessages' | 'notifyRoute'
 };
 
 export function SettingsScreen({ prefs }: { prefs: Prefs }) {
-  const { showToast } = useCamino();
+  const { showToast } = useCaminoActions();
   const router = useRouter();
   const [, startTransition] = useTransition();
 

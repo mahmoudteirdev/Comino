@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { submitReview } from '@/lib/actions/social';
-import { useCaminoActions } from '@/lib/state/actions';
+import { useCaminoActions } from '@/lib/state/store';
 import { routes } from '@/lib/routes';
 import { Photo } from '@/components/ui/Photo';
 import { IconChevronLeft, IconPlus } from '@/components/ui/Icon';

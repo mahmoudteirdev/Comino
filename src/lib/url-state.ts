@@ -25,7 +25,7 @@ export function useUrlState() {
     [searchParams]
   );
 
-  const set = useCallback(
+  const hrefWith = useCallback(
     (patch: Record<string, string | number | null>) => {
       const next = new URLSearchParams(searchParams.toString());
       for (const [key, value] of Object.entries(patch)) {
@@ -33,10 +33,23 @@ export function useUrlState() {
         else next.set(key, String(value));
       }
       const qs = next.toString();
-      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+      return qs ? `${pathname}?${qs}` : pathname;
     },
-    [searchParams, router, pathname]
+    [searchParams, pathname]
   );
 
-  return { get, set };
+  const set = useCallback(
+    (patch: Record<string, string | number | null>) =>
+      router.replace(hrefWith(patch), { scroll: false }),
+    [router, hrefWith]
+  );
+
+  /** Like `set`, without asking the server: for params only the client reads. */
+  const setLocal = useCallback(
+    (patch: Record<string, string | number | null>) =>
+      window.history.replaceState(null, '', hrefWith(patch)),
+    [hrefWith]
+  );
+
+  return { get, set, setLocal };
 }

@@ -35,7 +35,7 @@ const VALID_TABS = new Set<string>(TABS.map((t) => t.id));
 
 export function GroupScreen(props: GroupData & { trip: Trip }) {
   const { state, set } = useCamino();
-  const { get, set: setUrl } = useUrlState();
+  const { get, setLocal } = useUrlState();
   const urlTab = get('tab');
 
   /* Sync deep-linked `?tab=` (e.g. from Planner or Tour) into store on arrival. */
@@ -49,7 +49,8 @@ export function GroupScreen(props: GroupData & { trip: Trip }) {
 
   const selectTab = (nextTab: string) => {
     set({ tab: nextTab });
-    setUrl({ tab: nextTab === 'chat' ? null : nextTab });
+    // Always named, even for chat: the effect above follows the URL's tab.
+    setLocal({ tab: nextTab });
   };
 
   /* Tell the sliding underline where the active tab is. */

@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { resolveRequest } from '@/lib/actions/trips';
 import { postUpdate } from '@/lib/actions/groups';
 import { submitOrgKyc } from '@/lib/actions/organizer';
-import { useCamino } from '@/lib/state/store';
+import { useCaminoActions } from '@/lib/state/store';
 import type { getPendingRequests, getGroupUpdates } from '@/lib/dal/groups';
 import type { getRoster } from '@/lib/dal/organizer';
 import { routes } from '@/lib/routes';
@@ -47,7 +47,7 @@ export function OrganizerScreen({
   updates,
   docs,
 }: OrganizerScreenProps) {
-  const { showToast } = useCamino();
+  const { showToast } = useCaminoActions();
   const router = useRouter();
   const [, startTransition] = useTransition();
 

@@ -11,7 +11,6 @@ export const INITIAL_STATE: CaminoState = {
   reviewText: '',
   reviewRating: 5,
 
-  toast: '',
   searching: false,
   tourOn: false,
   tourStep: 0,

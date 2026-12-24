@@ -6,7 +6,7 @@
 import { useActionState, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createTrip, publishTrip } from '@/lib/actions/organizer';
-import { useCamino } from '@/lib/state/store';
+import { useCaminoActions } from '@/lib/state/store';
 import { routes } from '@/lib/routes';
 import { Photo } from '@/components/ui/Photo';
 import { IconChevronLeft } from '@/components/ui/Icon';
@@ -15,7 +15,7 @@ import styles from './CreateTripScreen.module.css';
 type FormState = { error?: string; fieldErrors?: Record<string, string[]> } | null;
 
 export function CreateTripScreen() {
-  const { showToast } = useCamino();
+  const { showToast } = useCaminoActions();
   const router = useRouter();
   const [coverUrl, setCoverUrl] = useState<string>('');
   const [uploading, setUploading] = useState(false);

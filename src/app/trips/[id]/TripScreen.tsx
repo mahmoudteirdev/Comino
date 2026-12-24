@@ -8,7 +8,7 @@ import type { TripStanding } from '@/lib/dal/groups';
 import type { ReviewSetView } from '@/lib/dal/social';
 import type { getTripMeta } from '@/lib/dal/trips';
 import { toggleSaveTrip } from '@/lib/actions/social';
-import { useCamino } from '@/lib/state/store';
+import { useCaminoActions } from '@/lib/state/store';
 import { routes } from '@/lib/routes';
 import { Photo } from '@/components/ui/Photo';
 import { clearOpeningTrip, getOpeningTrip, TripMorph } from '@/components/trips/TripMorph';
@@ -47,7 +47,7 @@ export function TripScreen({
   isGuest = false,
 }: TripScreenProps) {
   const router = useRouter();
-  const { showToast } = useCamino();
+  const { showToast } = useCaminoActions();
   const [, startTransition] = useTransition();
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [optimisticSaved, setOptimisticSaved] = useState<boolean | null>(null);

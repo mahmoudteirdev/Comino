@@ -12,7 +12,7 @@ import { useMemo, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import type { getFavorites, getPlanner } from '@/lib/dal/social';
 import { movePlanDay, proposeItinerary, togglePlan } from '@/lib/actions/social';
-import { useCamino } from '@/lib/state/store';
+import { useCaminoActions } from '@/lib/state/store';
 import { routes } from '@/lib/routes';
 import { Photo, img } from '@/components/ui/Photo';
 import { IconChevronDown, IconChevronLeft, IconChevronUp, IconSend } from '@/components/ui/Icon';
@@ -28,7 +28,7 @@ interface PlannerScreenProps {
 }
 
 export function PlannerScreen({ plannerItems, favItems, groups }: PlannerScreenProps) {
-  const { showToast } = useCamino();
+  const { showToast } = useCaminoActions();
   const router = useRouter();
   const [, startTransition] = useTransition();
   const [targetTripId, setTargetTripId] = useState(groups[0]?.id ?? 'turtle');

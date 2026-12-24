@@ -9,7 +9,7 @@ import { useRouter } from 'next/navigation';
 import { signIn } from 'next-auth/react';
 import { registerUser } from '@/lib/actions/auth';
 import { OB_INTERESTS } from '@/lib/content';
-import { useCamino } from '@/lib/state/store';
+import { useCaminoActions } from '@/lib/state/store';
 import { routes } from '@/lib/routes';
 import { Chip } from '@/components/ui/Chip';
 import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
@@ -24,7 +24,7 @@ interface OnboardScreenProps {
 }
 
 export function OnboardScreen({ googleEnabled = false }: OnboardScreenProps) {
-  const { showToast } = useCamino();
+  const { showToast } = useCaminoActions();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
 

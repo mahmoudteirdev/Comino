@@ -2,7 +2,7 @@
 
    After the backend migration it holds only ephemeral UI state — which tab or
    console section is open, draft filter and composer values, the guided-tour
-   position, a toast. Everything that was user data (requests, messages, packing,
+   position. Everything that was user data (requests, messages, packing,
    favourites, the planner, identity, preferences) now lives in Postgres and is
    read through the DAL, so none of it is here and nothing is persisted. */
 
@@ -16,7 +16,6 @@ export interface CaminoState {
   reviewRating: number;
 
   /* transient UI */
-  toast: string;
   searching: boolean;
   tourOn: boolean;
   tourStep: number;

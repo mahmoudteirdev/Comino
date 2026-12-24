@@ -19,8 +19,7 @@ import {
 } from '@/lib/actions/organizer';
 import { addGroupMedia } from '@/lib/actions/groups';
 import { routes } from '@/lib/routes';
-import { useCamino } from '@/lib/state/store';
-import { useCaminoActions } from '@/lib/state/actions';
+import { useCamino, useCaminoActions } from '@/lib/state/store';
 import { Photo, img } from '@/components/ui/Photo';
 import type { ConsoleData } from '../types';
 import styles from './ConsoleSection.module.css';

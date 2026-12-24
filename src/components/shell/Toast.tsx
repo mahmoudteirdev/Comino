@@ -2,13 +2,14 @@
 
 /* Centered status toast pill that clears the mobile tabbar and dismisses cleanly on click. */
 
-import { useCamino } from '@/lib/state/store';
+import { useCaminoActions, useToast } from '@/lib/state/store';
 import { IconCheck } from '@/components/ui/Icon';
 import styles from './Toast.module.css';
 
 export function Toast() {
-  const { state, set } = useCamino();
-  if (!state.toast) return null;
+  const toast = useToast();
+  const { showToast } = useCaminoActions();
+  if (!toast) return null;
 
   return (
     <div className={styles.wrap}>
@@ -17,13 +18,13 @@ export function Toast() {
         role="status"
         aria-live="polite"
         className={styles.pill}
-        onClick={() => set({ toast: '' })}
+        onClick={() => showToast('')}
         title="Dismiss"
       >
         <span className={styles.icon}>
           <IconCheck size={17} />
         </span>
-        <span>{state.toast}</span>
+        <span>{toast}</span>
       </button>
     </div>
   );

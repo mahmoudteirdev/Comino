@@ -15,7 +15,7 @@ import { useActionState, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Trip, TripDetail } from '@/lib/types';
 import { submitRequest, payDeposit } from '@/lib/actions/trips';
-import { useCamino } from '@/lib/state/store';
+import { useCaminoActions } from '@/lib/state/store';
 import { routes } from '@/lib/routes';
 import { TripSummaryAside } from '@/components/trips/TripSummaryAside';
 import { FilePicker } from '@/components/ui/FilePicker';
@@ -38,7 +38,7 @@ export function RequestScreen({
   status,
 }: RequestScreenProps) {
   const router = useRouter();
-  const { showToast } = useCamino();
+  const { showToast } = useCaminoActions();
   const [consented, setConsented] = useState(false);
   const [insuranceDocUrl, setInsuranceDocUrl] = useState<string | null>(null);
   const [insuranceFileName, setInsuranceFileName] = useState<string | null>(null);

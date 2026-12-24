@@ -8,7 +8,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import type { getBookings } from '@/lib/dal/social';
 import { cancelBooking, payBalance } from '@/lib/actions/trips';
-import { useCamino } from '@/lib/state/store';
+import { useCaminoActions } from '@/lib/state/store';
 import { routes } from '@/lib/routes';
 import { Photo, img } from '@/components/ui/Photo';
 import { IconChevronLeft, IconX } from '@/components/ui/Icon';
@@ -19,7 +19,7 @@ type BookingItem = Bookings[number];
 
 export function WalletScreen({ bookings }: { bookings: Bookings }) {
   const router = useRouter();
-  const { showToast } = useCamino();
+  const { showToast } = useCaminoActions();
   const [, startTransition] = useTransition();
   const [busyId, setBusyId] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<BookingItem | null>(null);

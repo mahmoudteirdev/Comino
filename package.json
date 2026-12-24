@@ -10,6 +10,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:slow": "playwright test -c playwright.slow.config.ts",
     "typecheck": "tsc --noEmit",
     "verify": "npm run typecheck && npm run lint -- --max-warnings=0 && npm run test && npm run build && npm run test:e2e",
     "db:generate": "drizzle-kit generate",
@@ -22,7 +23,6 @@
   "dependencies": {
     "@ai-sdk/react": "^3.0.353",
     "@phosphor-icons/react": "^2.1.10",
-    "@types/three": "^0.187.0",
     "ai": "^6.0.350",
     "bcryptjs": "^3.0.3",
     "botid": "^1.5.16",
@@ -42,12 +42,12 @@
     "@playwright/test": "^1.61.1",
     "@testing-library/jest-dom": "^7.0.0",
     "@testing-library/react": "^16.3.2",
-    "@testing-library/user-event": "^14.6.1",
     "@types/bcryptjs": "^2.4.6",
     "@types/leaflet": "^1.9.21",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.0.4",
     "drizzle-kit": "^0.31.10",
     "eslint": "^9",
@@ -55,7 +55,6 @@
     "jsdom": "^29.1.1",
     "tsx": "^4.23.1",
     "typescript": "^5",
-    "vite-tsconfig-paths": "^6.1.1",
     "vitest": "^4.1.10"
   }
 }

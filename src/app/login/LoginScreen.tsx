@@ -17,7 +17,7 @@ import {
 } from '@/lib/actions/auth';
 import { DEMO_PASSWORD, DEMO_PERSONAS } from '@/lib/demo-credentials';
 import { routes } from '@/lib/routes';
-import { useCamino } from '@/lib/state/store';
+import { useCaminoActions } from '@/lib/state/store';
 import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
 import { IconBrand } from '@/components/ui/Icon';
 import styles from './LoginScreen.module.css';
@@ -29,7 +29,7 @@ interface LoginScreenProps {
 export function LoginScreen({ googleEnabled = false }: LoginScreenProps) {
   const router = useRouter();
   const [state, action, pending] = useActionState(signInWithCredentials, null);
-  const { showToast } = useCamino();
+  const { showToast } = useCaminoActions();
   const [resetEmail, setResetEmail] = useState('');
   const [showReset, setShowReset] = useState(false);
   const resetTokenFromUrl = useSyncExternalStore(

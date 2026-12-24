@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { signOutAction } from '@/lib/actions/auth';
 import { updateProfile } from '@/lib/actions/social';
 import type { getUserProfileData } from '@/lib/dal/social';
-import { useCamino } from '@/lib/state/store';
+import { useCaminoActions } from '@/lib/state/store';
 import { routes } from '@/lib/routes';
 import { Photo } from '@/components/ui/Photo';
 import styles from './ProfileScreen.module.css';
@@ -22,7 +22,7 @@ const LINKS = [
 
 export function ProfileScreen({ profile }: { profile: ProfileData }) {
   const router = useRouter();
-  const { showToast } = useCamino();
+  const { showToast } = useCaminoActions();
   const [, startTransition] = useTransition();
 
   const [editing, setEditing] = useState(false);

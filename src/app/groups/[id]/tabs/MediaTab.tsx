@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { addGroupMedia } from '@/lib/actions/groups';
-import { useCamino } from '@/lib/state/store';
+import { useCaminoActions } from '@/lib/state/store';
 import { Photo } from '@/components/ui/Photo';
 import { IconPlay, IconX } from '@/components/ui/Icon';
 import type { GroupData } from '../types';
@@ -11,7 +11,7 @@ import styles from './Tabs.module.css';
 
 export function MediaTab({ tripId, media }: GroupData) {
   const router = useRouter();
-  const { showToast } = useCamino();
+  const { showToast } = useCaminoActions();
   const [, startTransition] = useTransition();
   const [uploading, setUploading] = useState(false);
   const [selected, setSelected] = useState<GroupData['media'][number] | null>(null);
